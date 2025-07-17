@@ -14,6 +14,6 @@ class AdminDashboardController extends Controller
 {
     public function index():View
     {
-        return view('dashboard.admin.index');
+        return view('admin.dashboard');
     }
 }

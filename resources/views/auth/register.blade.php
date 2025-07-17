@@ -33,10 +33,7 @@
         <div class="auth-card">
             <div class="auth-header">
                 <div class="auth-logo">
-                    <a class="navbar-brand" href="/">
-                        <i class="fas fa-vial text-primary me-2"></i>
-                        <span class="fw-bold">QA-ScenarioHub</span>
-                    </a>
+                    <x-application-logo />
                 </div>
                 <h2 class="auth-title">Créer un compte</h2>
                 <p class="auth-subtitle">Rejoignez la plateforme de gestion de tests</p>
@@ -74,27 +71,6 @@
                         placeholder="votre@email.com" required autocomplete="username">
                     @if ($errors->get('email'))
                         <div class="field-error">{{ $errors->first('email') }}</div>
-                    @endif
-                </div>
-
-                <!-- Role Selection -->
-                <div class="form-group">
-                    <label class="form-label" for="role">Rôle</label>
-                    <select id="role" name="role" class="form-select {{ $errors->get('role') ? 'error' : '' }}"
-                        required>
-                        <option value="">Sélectionnez votre rôle</option>
-                        <option value="admin" {{ old('role') === 'admin' ? 'selected' : '' }}>
-                            Administrateur
-                        </option>
-                        <option value="manager" {{ old('role') === 'manager' ? 'selected' : '' }}>
-                            Manager
-                        </option>
-                        <option value="testeur_junior" {{ old('role') === 'testeur_junior' ? 'selected' : '' }}>
-                            Testeur Junior
-                        </option>
-                    </select>
-                    @if ($errors->get('role'))
-                        <div class="field-error">{{ $errors->first('role') }}</div>
                     @endif
                 </div>
 

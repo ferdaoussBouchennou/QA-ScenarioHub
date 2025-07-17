@@ -14,6 +14,6 @@ class ManagerDashboardController extends Controller
 {
     public function index():View
     {
-        return view('dashboard.manager.index');
+        return view('manager.dashboard');
     }
 }

@@ -32,10 +32,7 @@
     <header>
         <nav class="navbar navbar-expand-lg navbar-light navbar-custom fixed-top">
             <div class="container-fluid px-5">
-                <a class="navbar-brand" href="/">
-                    <i class="fas fa-vial text-primary me-2"></i>
-                    <span class="fw-bold">QA-ScenarioHub</span>
-                </a>
+                <x-application-logo />
 
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                     <span class="navbar-toggler-icon"></span>

@@ -18,7 +18,6 @@ class RegisterRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'confirmed', Password::min(8)],
-            'role' => ['required', 'in:admin,manager,testeur_junior'],
         ];
     }
 
@@ -32,8 +31,6 @@ class RegisterRequest extends FormRequest
             'password.required' => 'Le mot de passe est obligatoire.',
             'password.confirmed' => 'La confirmation du mot de passe ne correspond pas.',
             'password.min' => 'Le mot de passe doit contenir au moins 8 caractères.',
-            'role.required' => 'Le rôle est obligatoire.',
-            'role.in' => 'Rôle invalide.',
         ];
     }
 }

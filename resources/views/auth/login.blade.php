@@ -32,10 +32,7 @@
         <div class="auth-card">
             <div class="auth-header">
                 <div class="auth-logo">
-                    <a class="navbar-brand" href="/">
-                        <i class="fas fa-vial text-primary me-2"></i>
-                        <span class="fw-bold">QA-ScenarioHub</span>
-                    </a>
+                    <x-application-logo />
                 </div>
                 <h2 class="auth-title">Connexion à votre compte </h2>
                 <p class="auth-subtitle">Accédez à votre plateforme de gestion de tests</p>

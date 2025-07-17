@@ -14,6 +14,6 @@ class TesteurDashboardController extends Controller
 {
     public function index():View
     {
-        return view('dashboard.testeur.index');
+        return view('testeur.dashboard');
     }
 }

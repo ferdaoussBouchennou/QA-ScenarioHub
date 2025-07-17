@@ -85,7 +85,7 @@
                             </h1>
                             <p class="hero-subtitle">
                                 QA-ScenarioHub est la plateforme collaborative ultime pour créer, gérer et
-                                exécuter vos scénarios de test avec l'aide d'un assistant intelligent.
+                                partager vos scénarios de test manuels avec l'aide d'un assistant intelligent.
                                 Optimisez votre productivité et améliorez la qualité de vos tests.
                             </p>
                             <div class="hero-buttons">
@@ -159,7 +159,7 @@
                     </div>
                 </div>
                 <div class="row g-4 ">
-                    <div class="col-12 col-lg-4 col-sm-6">
+                    <div class=" col-6 col-12 col-lg-4 col-sm-6">
                         <div class="feature-card">
                             <div class="feature-icon">
                                 <i class="fas fa-robot"></i>
@@ -174,7 +174,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-12 col-lg-4 col-sm-6">
+                    <div class="col-6 col-12 col-lg-4 col-sm-6">
                         <div class="feature-card">
                             <div class="feature-icon">
                                 <i class="fas fa-users"></i>
@@ -189,7 +189,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-12 col-lg-4 col-sm-6">
+                    <div class="col-6 col-12 col-lg-4 col-sm-6">
                         <div class="feature-card">
                             <div class="feature-icon">
                                 <i class="fas fa-chart-line"></i>
@@ -204,7 +204,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-12 col-lg-4 col-sm-6">
+                    <div class="col-6 col-12 col-lg-4 col-sm-6">
                         <div class="feature-card">
                             <div class="feature-icon">
                                 <i class="fas fa-shield-alt"></i>
@@ -219,7 +219,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-12 col-lg-4 col-sm-6">
+                    <div class="col-6 col-12 col-lg-4 col-sm-6">
                         <div class="feature-card">
                             <div class="feature-icon">
                                 <i class="fas fa-project-diagram"></i>
@@ -234,7 +234,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-12 col-lg-4 col-sm-6">
+                    <div class="col-6 col-12 col-lg-4 col-sm-6">
                         <div class="feature-card">
                             <div class="feature-icon">
                                 <i class="fas fa-graduation-cap"></i>
@@ -267,7 +267,7 @@
                     </div>
                 </div>
                 <div class="row g-4">
-                    <div class="col-lg-3 col-md-6">
+                    <div class=" col-6 col-lg-3 col-md-6">
                         <div class="stat-card">
                             <div class="stat-icon">
                                 <i class="fas fa-vial"></i>
@@ -276,7 +276,7 @@
                             <div class="stat-label">Scénarios générés</div>
                         </div>
                     </div>
-                    <div class="col-lg-3 col-md-6">
+                    <div class="col-6 col-lg-3 col-md-6">
                         <div class="stat-card">
                             <div class="stat-icon">
                                 <i class="fas fa-users"></i>
@@ -285,7 +285,7 @@
                             <div class="stat-label">Équipes actives</div>
                         </div>
                     </div>
-                    <div class="col-lg-3 col-md-6">
+                    <div class="col-6 col-lg-3 col-md-6">
                         <div class="stat-card">
                             <div class="stat-icon">
                                 <i class="fas fa-heart"></i>
@@ -294,7 +294,7 @@
                             <div class="stat-label">Satisfaction client</div>
                         </div>
                     </div>
-                    <div class="col-lg-3 col-md-6">
+                    <div class="col-6 col-lg-3 col-md-6">
                         <div class="stat-card">
                             <div class="stat-icon">
                                 <i class="fas fa-clock"></i>

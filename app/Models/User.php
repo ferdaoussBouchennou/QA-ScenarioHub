@@ -2,43 +2,78 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasFactory, Notifiable;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
+    // Constantes pour les rôles
+    const ROLE_ADMIN = 'admin';
+    const ROLE_MANAGER = 'manager';
+    const ROLE_TESTEUR_JUNIOR = 'testeur_junior';
+
     protected $fillable = [
         'name',
         'email',
         'password',
+        'role',
+        'is_active',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var array<int, string>
-     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * The attributes that should be cast.
-     *
-     * @var array<string, string>
-     */
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'is_active' => 'boolean',
     ];
+
+    // Méthodes pour vérifier les rôles
+    public function isAdmin(): bool
+    {
+        return $this->role === self::ROLE_ADMIN;
+    }
+
+    public function isManager(): bool
+    {
+        return $this->role === self::ROLE_MANAGER;
+    }
+
+    public function isTesteurJunior(): bool
+    {
+        return $this->role === self::ROLE_TESTEUR_JUNIOR;
+    }
+
+    // Méthode pour obtenir tous les rôles disponibles
+    public static function getAllRoles(): array
+    {
+        return [
+            self::ROLE_ADMIN => 'Administrateur',
+            self::ROLE_MANAGER => 'Manager',
+            self::ROLE_TESTEUR_JUNIOR => 'Testeur Junior',
+        ];
+    }
+
+    // Méthode pour obtenir le nom du rôle
+    public function getRoleName(): string
+    {
+        return self::getAllRoles()[$this->role] ?? 'Inconnu';
+    }
+
+    // Relations
+    public function projects()
+    {
+        return $this->belongsToMany(Project::class, 'project_user');
+    }
+
+    public function ownedProjects()
+    {
+        return $this->hasMany(Project::class, 'owner_id');
+    }
 }

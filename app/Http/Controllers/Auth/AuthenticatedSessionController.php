@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use App\Models\User;
 
 class AuthenticatedSessionController extends Controller
 {
@@ -29,7 +30,35 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(RouteServiceProvider::HOME);
+        $user = Auth::user();
+
+        // Vérifier si l'utilisateur est actif
+        if (!$user->is_active) {
+            Auth::logout();
+            return back()->withErrors([
+                'email' => 'Votre compte a été désactivé. Contactez l\'administrateur.',
+            ]);
+        }
+
+        // Redirection selon le rôle
+        return $this->redirectBasedOnRole($user);
+    }
+
+    /**
+     * Redirect user based on their role
+     */
+    private function redirectBasedOnRole(User $user): RedirectResponse
+    {
+        switch ($user->role) {
+            case User::ROLE_ADMIN:
+                return redirect()->intended(route('admin.dashboard'));
+            case User::ROLE_MANAGER:
+                return redirect()->intended(route('manager.dashboard'));
+            case User::ROLE_TESTEUR_JUNIOR:
+                return redirect()->intended(route('testeur.dashboard'));
+            default:
+                return redirect()->intended('/dashboard');
+        }
     }
 
     /**

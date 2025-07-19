@@ -407,7 +407,7 @@
         position: absolute;
         top: -8px;
         right: -8px;
-        background: var(--gradient-accent);
+        background: #dc2626;
         color: white;
         border-radius: 50%;
         width: 20px;

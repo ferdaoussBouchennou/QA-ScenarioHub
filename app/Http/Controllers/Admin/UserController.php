@@ -13,14 +13,12 @@ class UserController extends Controller
      */
     public function index()
     {
-        $users = User::all();
-
-    $totalUsers = User::count();
-    $activeUsers = User::where('is_active', true)->count();
-    $newUsers = User::whereMonth('created_at', now()->month)->count();
-    $adminCount = User::where('role', 'admin')->count();
-
-    return view('admin.users.index', compact('users', 'totalUsers', 'activeUsers', 'newUsers', 'adminCount'));
+        $users=User::all();
+        $totalUsers=User::count();
+        $newUsers=User::whereMonth('created_at',now()->month)->count();
+        $managerCount=User::where('role','manager')->count();
+        $juniorCount=User::where('role','testeur_junior')->count();
+        return view('admin.users.index',compact('users','totalUsers','newUsers','managerCount','juniorCount'));
     }
 
     /**

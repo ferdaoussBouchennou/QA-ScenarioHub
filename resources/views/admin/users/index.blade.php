@@ -26,24 +26,24 @@
         <div class="col-md-3">
             <div class="card text-center shadow-sm">
                 <div class="card-body">
-                    <h5>Utilisateurs actifs</h5>
-                    <h3>{{ $activeUsers }}</h3>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card text-center shadow-sm">
-                <div class="card-body">
                     <h5>Nouveaux ce mois</h5>
                     <h3>{{ $newUsers }}</h3>
                 </div>
             </div>
         </div>
+         <div class="col-md-3">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <h5>Managers</h5>
+                    <h3>{{ $managerCount }}</h3>
+                </div>
+            </div>
+        </div>
         <div class="col-md-3">
             <div class="card text-center shadow-sm">
                 <div class="card-body">
-                    <h5>Administrateurs</h5>
-                    <h3>{{ $adminCount }}</h3>
+                    <h5>Testeurs junior</h5>
+                    <h3>{{ $juniorCount }}</h3>
                 </div>
             </div>
         </div>

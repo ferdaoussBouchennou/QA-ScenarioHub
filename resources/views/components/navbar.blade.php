@@ -11,6 +11,7 @@
         <div class="collapse navbar-collapse" id="navbarNav">
             {{-- Partie droite de la navbar --}}
             <ul class="navbar-nav ms-auto">
+                @if(auth()->user()->role === 'testeur' || auth()->user()->role==='manager')
                 {{-- Notifications --}}
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle position-relative nav-icon-hover" href="#"
@@ -30,6 +31,7 @@
                                 Notifications
                             </div>
                         </li>
+                        
                         {{-- Notifications selon le rôle --}}
                         @if (auth()->user()->role === 'manager')
                             <li><a class="dropdown-item custom-dropdown-item" href="#">
@@ -66,6 +68,7 @@
                             </a></li>
                     </ul>
                 </li>
+                @endif
 
                 {{-- Profil utilisateur --}}
                 <li class="nav-item dropdown">

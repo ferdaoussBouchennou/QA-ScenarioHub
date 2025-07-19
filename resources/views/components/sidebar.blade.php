@@ -1,6 +1,15 @@
 {{-- resources/views/components/sidebar.blade.php --}}
 <div class="sidebar-modern" style="min-height: 100vh; width: 250px;">
     <div class="sidebar-header">
+        {{-- Ajouter le logo --}}
+        <div class="sidebar-logo">
+            <a href="{{ route('dashboard') }}" class="logo-link">
+                <div class="brand-icon">
+                <i class="fas fa-vial"></i>
+            </div>
+            <span class="brand-text">QA-ScenarioHub</span>
+            </a>
+        </div>
         <div class="role-indicator">
             @if (auth()->user()->role === 'admin')
                 <div class="role-icon admin">
@@ -315,12 +324,15 @@
         border-right: 1px solid var(--border-light);
         box-shadow: var(--shadow-lg);
         position: fixed;
-        top: 76px;
+        top: 0;
+        /* Commencer en haut au lieu de 76px */
         left: 0;
-        height: calc(100vh - 76px);
+        height: 100vh;
+        /* Hauteur complète */
         overflow-y: auto;
         transition: var(--transition);
-        z-index: 1020;
+        z-index: 1040;
+        /* Plus élevé que la navbar */
         width: 280px;
     }
 
@@ -331,10 +343,10 @@
         left: 0;
         right: 0;
         height: 100%;
-        background: linear-gradient(180deg, 
-            rgba(255, 255, 255, 0.8) 0%, 
-            rgba(248, 250, 252, 0.9) 50%, 
-            rgba(241, 245, 249, 0.95) 100%);
+        background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.8) 0%,
+                rgba(248, 250, 252, 0.9) 50%,
+                rgba(241, 245, 249, 0.95) 100%);
         z-index: -1;
         pointer-events: none;
     }
@@ -357,8 +369,30 @@
         background: linear-gradient(180deg, var(--primary-light), var(--primary-color));
     }
 
+    /* Nouveau CSS pour le logo dans la sidebar */
+    .sidebar-logo {
+        margin-bottom: 24px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .logo-link {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        text-decoration: none;
+        color: var(--text-primary);
+        transition: var(--transition);
+        padding: 8px 0;
+    }
+
+    .logo-link:hover {
+        transform: translatey(-2px);
+    }
+
     .sidebar-header {
-        padding: 28px 24px;
+        padding: 24px 24px 28px 24px;
+        /* Augmenter le padding top */
         background: var(--bg-white);
         border-bottom: 1px solid var(--border-subtle);
         position: relative;
@@ -598,8 +632,15 @@
     }
 
     @keyframes pulse {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0.8; }
+
+        0%,
+        100% {
+            opacity: 1;
+        }
+
+        50% {
+            opacity: 0.8;
+        }
     }
 
     .nav-divider {
@@ -665,6 +706,7 @@
             transform: translateX(-100%);
             transition: transform 0.3s ease;
             width: 280px;
+            z-index: 1050;/* Plus élevé sur mobile */
         }
 
         .sidebar-modern.show {
@@ -678,6 +720,7 @@
             transform: translateX(-30px);
             opacity: 0;
         }
+
         to {
             transform: translateX(0);
             opacity: 1;
@@ -689,6 +732,7 @@
             transform: translateY(20px);
             opacity: 0;
         }
+
         to {
             transform: translateY(0);
             opacity: 1;
@@ -699,16 +743,45 @@
         animation: slideInLeft 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    .nav-item:nth-child(1) { animation-delay: 0.05s; }
-    .nav-item:nth-child(2) { animation-delay: 0.1s; }
-    .nav-item:nth-child(3) { animation-delay: 0.15s; }
-    .nav-item:nth-child(4) { animation-delay: 0.2s; }
-    .nav-item:nth-child(5) { animation-delay: 0.25s; }
-    .nav-item:nth-child(6) { animation-delay: 0.3s; }
-    .nav-item:nth-child(7) { animation-delay: 0.35s; }
-    .nav-item:nth-child(8) { animation-delay: 0.4s; }
-    .nav-item:nth-child(9) { animation-delay: 0.45s; }
-    .nav-item:nth-child(10) { animation-delay: 0.5s; }
+    .nav-item:nth-child(1) {
+        animation-delay: 0.05s;
+    }
+
+    .nav-item:nth-child(2) {
+        animation-delay: 0.1s;
+    }
+
+    .nav-item:nth-child(3) {
+        animation-delay: 0.15s;
+    }
+
+    .nav-item:nth-child(4) {
+        animation-delay: 0.2s;
+    }
+
+    .nav-item:nth-child(5) {
+        animation-delay: 0.25s;
+    }
+
+    .nav-item:nth-child(6) {
+        animation-delay: 0.3s;
+    }
+
+    .nav-item:nth-child(7) {
+        animation-delay: 0.35s;
+    }
+
+    .nav-item:nth-child(8) {
+        animation-delay: 0.4s;
+    }
+
+    .nav-item:nth-child(9) {
+        animation-delay: 0.45s;
+    }
+
+    .nav-item:nth-child(10) {
+        animation-delay: 0.5s;
+    }
 
     .role-indicator {
         animation: fadeInUp 0.5s cubic-bezier(0.4, 0, 0.2, 1);
@@ -726,7 +799,7 @@
     }
 
     /* Amélioration des interactions */
-    .nav-item:hover ~ .nav-item .nav-link-modern {
+    .nav-item:hover~.nav-item .nav-link-modern {
         opacity: 0.5;
         transform: translateX(0);
     }
@@ -760,8 +833,13 @@
     }
 
     @keyframes shimmer {
-        0% { left: -100%; }
-        100% { left: 100%; }
+        0% {
+            left: -100%;
+        }
+
+        100% {
+            left: 100%;
+        }
     }
 
     /* Améliorations supplémentaires */

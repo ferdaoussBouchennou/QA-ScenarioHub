@@ -1,13 +1,7 @@
 {{-- resources/views/components/navbar.blade.php --}}
 <nav class="navbar navbar-expand-lg navbar-glass shadow-lg">
     <div class="container-fluid">
-        {{-- Logo et nom de l'application --}}
-        <a class="navbar-brand d-flex align-items-center brand-hover" href="{{ route('dashboard') }}">
-            <div class="brand-icon">
-                <i class="fas fa-vial"></i>
-            </div>
-            <span class="brand-text">QA-ScenarioHub</span>
-        </a>
+
 
         {{-- Bouton toggle pour mobile --}}
         <button class="navbar-toggler custom-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
@@ -152,6 +146,7 @@
         position: fixed;
         top: 0;
         left: 0;
+        /* Commencer à gauche pour couvrir la sidebar */
         right: 0;
         z-index: 1030;
         height: 76px;
@@ -184,7 +179,9 @@
     }
 
     .navbar-glass .container-fluid {
-        padding: 0 32px;
+        padding-left: 280px;
+        /* Largeur de la sidebar */
+        padding-right: 32px;
         height: 100%;
         display: flex;
         align-items: center;
@@ -234,9 +231,10 @@
         align-items: center;
         gap: 0.5rem;
     }
+
     .navbar-brand:hover {
-    transform: translatey(-1px);
-}
+        transform: translatey(-1px);
+    }
 
     /* Toggle button pour mobile */
     .custom-toggler {
@@ -686,7 +684,7 @@
     /* Responsive */
     @media (max-width: 768px) {
         .navbar-glass .container-fluid {
-            padding: 0 16px;
+            padding-left: 16px;/* Reset sur mobile */
         }
 
         .brand-text {

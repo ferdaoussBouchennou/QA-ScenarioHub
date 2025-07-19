@@ -1,47 +1,151 @@
 <?php
+// routes/web.php
 
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\TestCampaignController;
+use App\Http\Controllers\TestCaseController;
+use App\Http\Controllers\TestExecutionController;
+use App\Http\Controllers\TestScenarioController;
+use App\Http\Controllers\WelcomeController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Manager\ManagerDashboardController;
 use App\Http\Controllers\Testeur\TesteurDashboardController;
-use App\Http\Controllers\WelcomeController;
-use App\Http\Controllers\ProfileController;
-use Illuminate\Database\Capsule\Manager;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
 | Web Routes
 |--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider and all of them will
-| be assigned to the "web" middleware group. Make something great!
-|
 */
 
-Route::get('/',[WelcomeController::class, 'index'])->name('welcome');
+// Route publique
+Route::get('/', [WelcomeController::class, 'index'])->name('welcome');
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+// Routes d'authentification (générées par Breeze)
+require __DIR__.'/auth.php';
 
-// Routes Admin
-Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->group(function () {
-    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard'); 
-});
-// Routes Manager
-Route::middleware(['auth', 'verified', 'role:manager'])->prefix('manager')->group(function () {
-    Route::get('/dashboard', [ManagerDashboardController::class, 'index'])->name('manager.dashboard'); 
-});
-// Routes Testeur
-Route::middleware(['auth', 'verified', 'role:testeur_junior'])->prefix('testeur')->group(function () {
-    Route::get('/dashboard', [TesteurDashboardController::class, 'index'])->name('testeur.dashboard'); 
-});
+// Routes protégées par authentification
+Route::middleware(['auth', 'verified'])->group(function () {
+    
+    // Dashboard principal - redirige selon le rôle
+    Route::get('/dashboard', function () {
+        $user = auth()->user();
+        
+        switch ($user->role) {
+            case 'admin':
+                return redirect()->route('admin.dashboard');
+            case 'manager':
+                return redirect()->route('manager.dashboard');
+            case 'testeur':
+                return redirect()->route('testeur.dashboard');
+            default:
+                return redirect()->route('welcome');
+        }
+    })->name('dashboard');
 
-Route::middleware('auth')->group(function () {
+    // Profil utilisateur (commun à tous les rôles)
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-require __DIR__.'/auth.php';
+// Routes ADMIN
+Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+    
+    // Gestion des utilisateurs
+    Route::get('/users', [AdminDashboardController::class, 'users'])->name('users.index');
+    Route::get('/users/create', [AdminDashboardController::class, 'createUser'])->name('users.create');
+    Route::post('/users', [AdminDashboardController::class, 'storeUser'])->name('users.store');
+    Route::get('/users/{user}/edit', [AdminDashboardController::class, 'editUser'])->name('users.edit');
+    Route::patch('/users/{user}', [AdminDashboardController::class, 'updateUser'])->name('users.update');
+    Route::delete('/users/{user}', [AdminDashboardController::class, 'destroyUser'])->name('users.destroy');
+    
+    // Voir tous les projets
+    Route::get('/projects', [AdminDashboardController::class, 'projects'])->name('projects.index');
+    Route::get('/projects/{project}', [AdminDashboardController::class, 'showProject'])->name('projects.show');
+});
+
+// Routes MANAGER
+Route::middleware(['auth', 'verified', 'role:manager'])->prefix('manager')->name('manager.')->group(function () {
+    Route::get('/dashboard', [ManagerDashboardController::class, 'index'])->name('dashboard');
+    
+    // Gestion des testeurs
+    Route::get('/testers', [ManagerDashboardController::class, 'testers'])->name('testers.index');
+    Route::post('/testers/assign', [ManagerDashboardController::class, 'assignTester'])->name('testers.assign');
+    Route::delete('/testers/unassign', [ManagerDashboardController::class, 'unassignTester'])->name('testers.unassign');
+});
+
+// Routes TESTEUR
+Route::middleware(['auth', 'verified', 'role:testeur'])->prefix('testeur')->name('testeur.')->group(function () {
+    Route::get('/dashboard', [TesteurDashboardController::class, 'index'])->name('dashboard');
+    
+    // Projets assignés (lecture seule)
+    Route::get('/projects', [TesteurDashboardController::class, 'projects'])->name('projects.index');
+    Route::get('/projects/{project}', [TesteurDashboardController::class, 'showProject'])->name('projects.show');
+    
+    // Scénarios assignés
+    Route::get('/scenarios', [TesteurDashboardController::class, 'scenarios'])->name('scenarios.index');
+    Route::get('/scenarios/{scenario}', [TesteurDashboardController::class, 'showScenario'])->name('scenarios.show');
+    
+    // Exécution des tests
+    Route::get('/execute', [TesteurDashboardController::class, 'executeIndex'])->name('execute.index');
+    Route::get('/execute/{scenario}', [TesteurDashboardController::class, 'executeScenario'])->name('execute.scenario');
+    Route::post('/execute/{scenario}', [TesteurDashboardController::class, 'submitExecution'])->name('execute.submit');
+    
+    // Résultats des tests
+    Route::get('/results', [TesteurDashboardController::class, 'results'])->name('results.index');
+    Route::get('/results/{execution}', [TesteurDashboardController::class, 'showResult'])->name('results.show');
+});
+
+// Routes PROJETS (Manager + Admin)
+Route::middleware(['auth', 'verified', 'role:manager,admin'])->group(function () {
+    Route::resource('projects', ProjectController::class);
+    Route::post('/projects/{project}/assign-user', [ProjectController::class, 'assignUser'])->name('projects.assign-user');
+    Route::delete('/projects/{project}/unassign-user', [ProjectController::class, 'unassignUser'])->name('projects.unassign-user');
+});
+
+// Routes SCÉNARIOS DE TEST (Manager + Admin)
+Route::middleware(['auth', 'verified', 'role:manager,admin'])->group(function () {
+    Route::resource('test-scenarios', TestScenarioController::class);
+    Route::post('/test-scenarios/{scenario}/duplicate', [TestScenarioController::class, 'duplicate'])->name('test-scenarios.duplicate');
+    Route::post('/test-scenarios/generate', [TestScenarioController::class, 'generate'])->name('test-scenarios.generate');
+});
+
+// Routes CAMPAGNES DE TEST (Manager + Admin)
+Route::middleware(['auth', 'verified', 'role:manager,admin'])->group(function () {
+    Route::resource('test-campaigns', TestCampaignController::class);
+    Route::post('/test-campaigns/{campaign}/start', [TestCampaignController::class, 'start'])->name('test-campaigns.start');
+    Route::post('/test-campaigns/{campaign}/stop', [TestCampaignController::class, 'stop'])->name('test-campaigns.stop');
+    Route::get('/test-campaigns/{campaign}/export', [TestCampaignController::class, 'export'])->name('test-campaigns.export');
+});
+
+// Routes CAS DE TEST (Manager + Admin)
+Route::middleware(['auth', 'verified', 'role:manager,admin'])->group(function () {
+    Route::resource('test-cases', TestCaseController::class);
+    Route::post('/test-cases/{testCase}/duplicate', [TestCaseController::class, 'duplicate'])->name('test-cases.duplicate');
+});
+
+// Routes EXÉCUTIONS DE TEST (Tous les rôles authentifiés)
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::resource('test-executions', TestExecutionController::class)->except(['create', 'store', 'edit', 'update', 'destroy']);
+    Route::get('/test-executions/{execution}/export', [TestExecutionController::class, 'export'])->name('test-executions.export');
+});
+
+
+// Route pour télécharger les exports
+Route::middleware(['auth', 'verified'])->get('/downloads/{file}', function ($file) {
+    $path = storage_path('app/exports/' . $file);
+    
+    if (!file_exists($path)) {
+        abort(404);
+    }
+    
+    return response()->download($path);
+})->name('downloads');
+
+// Route de fallback pour les 404 personnalisées
+Route::fallback(function () {
+    return response()->view('errors.404', [], 404);
+});

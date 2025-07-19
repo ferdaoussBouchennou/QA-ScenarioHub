@@ -9,6 +9,7 @@ use App\Http\Controllers\TestExecutionController;
 use App\Http\Controllers\TestScenarioController;
 use App\Http\Controllers\WelcomeController;
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Manager\ManagerDashboardController;
 use App\Http\Controllers\Testeur\TesteurDashboardController;
 use Illuminate\Support\Facades\Route;
@@ -42,7 +43,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             default:
                 return redirect()->route('welcome');
         }
-    })->name('dashboard');
+    })->name('dashboard'); // route generale qui redirige selon le role de user
 
     // Profil utilisateur (commun à tous les rôles)
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -51,20 +52,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 // Routes ADMIN
-Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
-    
-    // Gestion des utilisateurs
-    Route::get('/users', [AdminDashboardController::class, 'users'])->name('users.index');
-    Route::get('/users/create', [AdminDashboardController::class, 'createUser'])->name('users.create');
-    Route::post('/users', [AdminDashboardController::class, 'storeUser'])->name('users.store');
-    Route::get('/users/{user}/edit', [AdminDashboardController::class, 'editUser'])->name('users.edit');
-    Route::patch('/users/{user}', [AdminDashboardController::class, 'updateUser'])->name('users.update');
-    Route::delete('/users/{user}', [AdminDashboardController::class, 'destroyUser'])->name('users.destroy');
-    
-    // Voir tous les projets
-    Route::get('/projects', [AdminDashboardController::class, 'projects'])->name('projects.index');
-    Route::get('/projects/{project}', [AdminDashboardController::class, 'showProject'])->name('projects.show');
+Route::middleware(['auth','verified','role:admin'])->prefix('admin')->name('admin.')->group(function (){
+    Route::get('/dashboard',[AdminDashboardController::class,'index'])->name('dashboard');
+
+    //Gestion des utilisateurs
+    Route::get('/users',[UserController::class,'index'])->name('users.index');
+    Route::get('/users/create',[UserController::class,'create'])->name('users.create');
+    Route::post('/users',[UserController::class,'store'])->name('users.store');
+    Route::get('/users/{user}/edit',[UserController::class,'edit'])->name('users.edit');
+    Route::patch('/users/{user}',[UserController::class,'update'])->name('users.update');
+    Route::delete('/users/{user}',[UserController::class,'destroy'])->name('users.destroy');
 });
 
 // Routes MANAGER
@@ -78,7 +75,7 @@ Route::middleware(['auth', 'verified', 'role:manager'])->prefix('manager')->name
 });
 
 // Routes TESTEUR
-Route::middleware(['auth', 'verified', 'role:testeur'])->prefix('testeur')->name('testeur.')->group(function () {
+Route::middleware(['auth', 'verified', 'role:testeur_junior'])->prefix('testeur')->name('testeur.')->group(function () {
     Route::get('/dashboard', [TesteurDashboardController::class, 'index'])->name('dashboard');
     
     // Projets assignés (lecture seule)

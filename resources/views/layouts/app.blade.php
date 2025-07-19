@@ -921,7 +921,7 @@
 
             <!-- Page Content -->
             <div class="content-wrapper">
-                {{ $slot }}
+                @yield('content')
             </div>
         </div>
 

@@ -167,7 +167,7 @@
         pointer-events: none;
     }
 
-    .navbar-glass::after {
+    /*.navbar-glass::after {
         content: '';
         position: absolute;
         bottom: 0;
@@ -176,7 +176,7 @@
         height: 3px;
         background: var(--gradient-primary);
         opacity: 0.6;
-    }
+    }*/
 
     .navbar-glass .container-fluid {
         padding-left: 280px;

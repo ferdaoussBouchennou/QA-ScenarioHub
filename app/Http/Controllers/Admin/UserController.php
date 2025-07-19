@@ -13,8 +13,14 @@ class UserController extends Controller
      */
     public function index()
     {
-        $users = User::all(); // ou paginate(10) si tu veux la pagination
-    return view('admin.users.index', compact('users'));
+        $users = User::all();
+
+    $totalUsers = User::count();
+    $activeUsers = User::where('is_active', true)->count();
+    $newUsers = User::whereMonth('created_at', now()->month)->count();
+    $adminCount = User::where('role', 'admin')->count();
+
+    return view('admin.users.index', compact('users', 'totalUsers', 'activeUsers', 'newUsers', 'adminCount'));
     }
 
     /**

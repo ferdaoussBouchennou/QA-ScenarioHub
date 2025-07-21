@@ -4,4 +4,12 @@
             {{ __('Dashboard Administrateur') }}
         </h2>
     </x-slot>
+
+    <div class="py-4 px-4">
+        <div class="alert alert-info">
+            Bienvenue sur le tableau de bord administrateur !
+        </div>
+
+        
+    </div>
 </x-app-layout>

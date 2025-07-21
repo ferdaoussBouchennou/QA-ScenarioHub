@@ -20,9 +20,9 @@
 
     <!-- Styles supplémentaires -->
     <style>
-        /* Ton CSS ici, inchangé */
+        /* CSS ici, inchangé */
         body {
-            font-family: 'Figtree', sans-serif;
+            font-family: 'Inter', sans-serif;
             background-color: #f8f9fa;
         }
         .main-content {
@@ -88,8 +88,6 @@
     {{-- Slot pour header additionnel dans <head> --}}
     {{ $header ?? '' }}
 
-    {{-- Stack pour styles additionnels --}}
-    @stack('styles')
 </head>
 <body>
     <div id="app">
@@ -101,36 +99,6 @@
 
         {{-- Main Content --}}
         <div class="main-content">
-            {{-- Breadcrumb --}}
-            @if(isset($breadcrumbs))
-                <nav aria-label="breadcrumb" class="mb-4">
-                    <ol class="breadcrumb">
-                        @foreach($breadcrumbs as $breadcrumb)
-                            @if($loop->last)
-                                <li class="breadcrumb-item active" aria-current="page">{{ $breadcrumb['title'] }}</li>
-                            @else
-                                <li class="breadcrumb-item">
-                                    <a href="{{ $breadcrumb['url'] }}">{{ $breadcrumb['title'] }}</a>
-                                </li>
-                            @endif
-                        @endforeach
-                    </ol>
-                </nav>
-            @endif
-
-            {{-- Page Header --}}
-            @if(isset($headerContent))
-                <div class="page-header mb-4">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <h1 class="page-title">{{ $headerContent }}</h1>
-                        @if(isset($headerActions))
-                            <div class="page-actions">
-                                {!! $headerActions !!}
-                            </div>
-                        @endif
-                    </div>
-                </div>
-            @endif
 
             {{-- Flash Messages --}}
             @if(session('success'))
@@ -167,34 +135,8 @@
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
-    <!-- JavaScript pour la sidebar mobile -->
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const sidebarToggle = document.querySelector('.navbar-toggler');
-            const sidebar = document.querySelector('.sidebar');
-
-            if (sidebarToggle && sidebar) {
-                sidebarToggle.addEventListener('click', function() {
-                    sidebar.classList.toggle('show');
-                });
-            }
-
-            document.addEventListener('click', function(event) {
-                if (window.innerWidth <= 768) {
-                    if (!sidebar.contains(event.target) && !sidebarToggle.contains(event.target)) {
-                        sidebar.classList.remove('show');
-                    }
-                }
-            });
-
-            setTimeout(function() {
-                const alerts = document.querySelectorAll('.alert:not(.alert-permanent)');
-                alerts.forEach(function(alert) {
-                    const bsAlert = new bootstrap.Alert(alert);
-                    bsAlert.close();
-                });
-            }, 5000);
-        });
+        
     </script>
 
     @stack('scripts')

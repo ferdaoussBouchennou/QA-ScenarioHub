@@ -13,13 +13,6 @@
                 --light-gradient: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
             }
 
-            /* Container principal avec fond dégradé */
-            .container {
-                background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-                min-height: 100vh;
-                padding: 2rem 1rem;
-            }
-
             /* En-tête de la page */
             .container h2 {
                 color: #2c3e50;

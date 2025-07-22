@@ -367,7 +367,7 @@
         </style>
     </x-slot>
 
-    <div class="container-modern">
+    <div class="container">
         <div class="container py-4">
             {{-- Messages de succès ou d'erreur --}}
             @if (session('success'))

@@ -23,7 +23,7 @@
         /* CSS ici, inchangé */
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #f8f9fa;
+            background-color: #eef6fc;
         }
         .main-content {
             margin-left: 250px;

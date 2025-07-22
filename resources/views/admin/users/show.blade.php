@@ -3,394 +3,302 @@
         <link rel="stylesheet" href="{{ asset('css/admin-users.css') }}">
         <style>
             :root {
+                /* Couleurs principales */
                 --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-                --success-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-                --warning-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-                --info-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-                --danger-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-                --secondary-gradient: linear-gradient(135deg, #6c757d 0%, #adb5bd 100%);
-                --light-gradient: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+                --primary-color: #2563eb;
+                --primary-light: #3b82f6;
+                --primary-dark: #1d4ed8;
+
+                /* Couleurs secondaires */
+                --secondary-color: #64748b;
+                --success-color: #059669;
+                --warning-color: #068fd9;
+                --danger-color: #dc2626;
+                --info-color: #1108b2;
+
+                /* Couleurs neutres */
+                --gray-50: #f8fafc;
+                --gray-100: #f1f5f9;
+                --gray-200: #e2e8f0;
+                --gray-300: #cbd5e1;
+                --gray-400: #94a3b8;
+                --gray-500: #64748b;
+                --gray-600: #475569;
+                --gray-700: #334155;
+                --gray-800: #1e293b;
+                --gray-900: #0f172a;
+
+                /* Ombres */
+                --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+                --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+                --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+
+                /* Rayons */
+                --radius: 0.5rem;
+                --radius-lg: 0.75rem;
+                --radius-xl: 1rem;
             }
 
-            /* En-tête de la page */
-            .container h2 {
-                color: #2c3e50;
+            .container {
+                background: var(--gray-50);
+                min-height: 100vh;
+                padding: 2rem 1rem;
+                border-radius: 7px;
+            }
+
+            /* En-tête de page */
+            .page-header {
+                color: var(--gray-900);
                 font-weight: 700;
-                font-size: 1.8rem;
-                background: var(--primary-gradient);
-                -webkit-background-clip: text;
-                -webkit-text-fill-color: transparent;
-                background-clip: text;
+                font-size: 1.875rem;
+                margin-bottom: 0;
+                display: flex;
+                align-items: center;
             }
 
-            .container h2 i {
-                background: var(--primary-gradient);
-                -webkit-background-clip: text;
-                -webkit-text-fill-color: transparent;
-                background-clip: text;
+            .page-header i {
+                color: var(--primary-color);
             }
 
-            /* Card moderne */
-            .card {
-                border: none;
-                border-radius: 20px;
-                box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
-                backdrop-filter: blur(10px);
-                background: rgba(255, 255, 255, 0.95);
-                overflow: hidden;
-                transition: transform 0.3s ease, box-shadow 0.3s ease;
+            /* Cartes principales */
+            .profile-card {
+                background: white;
+                border: 1px solid var(--gray-200);
+                border-radius: var(--radius-xl);
+                box-shadow: var(--shadow);
+                transition: all 0.2s ease-in-out;
             }
 
-            .card:hover {
-                transform: translateY(-2px);
-                box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+            .profile-card:hover {
+                box-shadow: var(--shadow-lg);
             }
 
-            /* Headers avec différents gradients */
-            .card-header {
-                border: none;
-                padding: 1.5rem;
-                position: relative;
-                color: white !important;
+            .profile-card .card-header {
+                background: var(--gray-50);
+                border-bottom: 1px solid var(--gray-200);
+                border-radius: var(--radius-xl) var(--radius-xl) 0 0 !important;
+                padding: 1.25rem 1.5rem;
             }
 
-            .card-header::before {
-                content: '';
-                position: absolute;
-                top: 0;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                opacity: 0.9;
-            }
-
-            .card-header.bg-info {
-                background: var(--info-gradient) !important;
-            }
-
-            .card-header.bg-info::before {
-                background: var(--info-gradient);
-            }
-
-            .card-header.bg-primary {
-                background: var(--primary-gradient) !important;
-            }
-
-            .card-header.bg-primary::before {
-                background: var(--primary-gradient);
-            }
-
-            .card-header.bg-success {
-                background: var(--success-gradient) !important;
-            }
-
-            .card-header.bg-success::before {
-                background: var(--success-gradient);
-            }
-
-            .card-header.bg-light {
-                background: var(--light-gradient) !important;
-                color: #495057 !important;
-            }
-
-            .card-header.bg-light::before {
-                background: var(--light-gradient);
-            }
-
-            .card-header.bg-light * {
-                color: #495057 !important;
-            }
-
-            .card-header * {
-                position: relative;
-                z-index: 2;
-                color: white !important;
-            }
-
-            .card-header h5 {
+            .profile-card .card-header h5 {
+                color: var(--gray-800);
                 font-weight: 600;
-                font-size: 1.2rem;
+                margin: 0;
+                font-size: 1.125rem;
+            }
+
+            .profile-card .card-header i {
+                color: var(--primary-color);
+            }
+
+            .profile-card .card-body {
+                padding: 1.5rem;
+            }
+
+            /* Avatar principal */
+            .main-avatar {
+                width: 80px;
+                height: 80px;
+                border-radius: 50%;
+                background: var(--primary-gradient);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: white;
+                font-weight: bold;
+                font-size: 2rem;
+                margin-bottom: 1rem;
+                box-shadow: var(--shadow-md);
+            }
+
+            /* Champs d'information */
+            .info-field {
+                margin-bottom: 1.5rem;
+            }
+
+            .info-field label {
+                font-size: 0.875rem;
+                font-weight: 600;
+                color: var(--gray-600);
+                margin-bottom: 0.5rem;
+                display: flex;
+                align-items: center;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+            }
+
+            .info-field label i {
+                color: var(--gray-500);
+                margin-right: 0.5rem;
+                width: 16px;
+            }
+
+            .info-field .info-value {
+                font-size: 1rem;
+                color: var(--gray-900);
+                font-weight: 500;
                 margin: 0;
             }
 
-            .card-body {
-                padding: 2rem;
-            }
-
-            /* Labels avec styling spécial pour les informations */
-            label.text-muted.small {
-                font-weight: 600;
-                color: #6c757d !important;
-                font-size: 0.8rem;
-                text-transform: uppercase;
-                letter-spacing: 0.5px;
-                margin-bottom: 0.5rem;
-                display: block;
-            }
-
-            label.text-muted.small i {
-                color: #9ca3af;
-                margin-right: 0.5rem;
-            }
-
-            /* Paragraphes d'informations */
-            .card-body p {
-                font-weight: 500;
-                color: #374151;
-                margin-bottom: 1rem;
-            }
-
-            .card-body p.fs-5 {
-                font-size: 1.1rem !important;
-                font-weight: 600;
-            }
-
-            .card-body p.fw-semibold {
-                font-weight: 600 !important;
-            }
-
-            .card-body p.fw-bold {
-                font-weight: 700 !important;
-            }
-
-            /* Liens email */
-            .card-body a {
-                color: #667eea;
+            .info-field .info-value a {
+                color: var(--primary-color);
                 text-decoration: none;
-                font-weight: 500;
-                transition: all 0.3s ease;
             }
 
-            .card-body a:hover {
-                color: #764ba2;
+            .info-field .info-value a:hover {
                 text-decoration: underline;
             }
 
             /* Badges modernes */
-            .badge {
-                padding: 0.6rem 1rem;
-                border-radius: 12px;
-                font-weight: 600;
-                font-size: 0.85rem !important;
-                position: relative;
-                overflow: hidden;
+            .badge-modern {
+                padding: 0.5rem 1rem;
+                border-radius: 20px;
+                font-weight: 500;
+                font-size: 0.875rem;
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
             }
 
-            .badge::before {
-                content: '';
-                position: absolute;
-                top: 0;
-                left: -100%;
-                width: 100%;
-                height: 100%;
-                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-                transition: left 0.5s;
+            .badge-admin {
+                background: var(--secondary-color);
+                color: white;
             }
 
-            .badge:hover::before {
-                left: 100%;
+            .badge-manager {
+                background: var(--warning-color);
+                color: white;
             }
 
-            .badge.bg-danger {
-                background: var(--danger-gradient) !important;
-                border: none;
+            .badge-junior {
+                background: var(--info-color);
+                color: white;
             }
 
-            .badge.bg-warning {
-                background: var(--warning-gradient) !important;
-                border: none;
-                color: white !important;
+            .badge-active {
+                background: var(--success-color);
+                color: white;
             }
 
-            .badge.bg-secondary {
-                background: var(--secondary-gradient) !important;
-                border: none;
-            }
-
-            .badge.bg-primary {
-                background: var(--primary-gradient) !important;
-                border: none;
-            }
-
-            .badge.bg-success {
-                background: var(--success-gradient) !important;
-                border: none;
+            .badge-inactive {
+                background: var(--gray-400);
+                color: white;
             }
 
             /* Boutons modernes */
-            .btn {
-                border-radius: 12px;
-                padding: 0.7rem 1.5rem;
-                font-weight: 600;
-                font-size: 0.9rem;
-                transition: all 0.3s ease;
-                border: 2px solid transparent;
-                position: relative;
-                overflow: hidden;
-            }
-
-            .btn::before {
-                content: '';
-                position: absolute;
-                top: 0;
-                left: -100%;
-                width: 100%;
-                height: 100%;
-                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-                transition: left 0.5s;
-            }
-
-            .btn:hover::before {
-                left: 100%;
-            }
-
-            .btn-warning {
-                background: var(--warning-gradient);
-                border: none;
-                color: white;
-            }
-
-            .btn-warning:hover {
-                transform: translateY(-2px);
-                box-shadow: 0 8px 25px rgba(240, 147, 251, 0.3);
-                color: white;
-            }
-
-            .btn-secondary {
-                background: var(--secondary-gradient);
-                border: none;
-                color: white;
-            }
-
-            .btn-secondary:hover {
-                transform: translateY(-2px);
-                box-shadow: 0 8px 25px rgba(108, 117, 125, 0.3);
-                color: white;
-            }
-
-            .btn-outline-secondary {
-                border: 2px solid #6c757d;
-                color: #6c757d;
-                background: transparent;
-            }
-
-            .btn-outline-secondary:hover {
-                background: var(--secondary-gradient);
-                border-color: transparent;
-                color: white;
-                transform: translateY(-2px);
-                box-shadow: 0 8px 25px rgba(108, 117, 125, 0.3);
-            }
-
-            .btn-outline-success {
-                border: 2px solid #11998e;
-                color: #11998e;
-                background: transparent;
-            }
-
-            .btn-outline-success:hover {
-                background: var(--success-gradient);
-                border-color: transparent;
-                color: white;
-                transform: translateY(-2px);
-                box-shadow: 0 8px 25px rgba(17, 153, 142, 0.3);
-            }
-
-            .btn-outline-danger {
-                border: 2px solid #fa709a;
-                color: #fa709a;
-                background: transparent;
-            }
-
-            .btn-outline-danger:hover {
-                background: var(--danger-gradient);
-                border-color: transparent;
-                color: white;
-                transform: translateY(-2px);
-                box-shadow: 0 8px 25px rgba(250, 112, 154, 0.3);
-            }
-
-            /* Grid de boutons */
-            .d-grid.gap-2 {
-                gap: 1rem !important;
-            }
-
-            /* Alertes modernes */
-            .alert {
-                border-radius: 12px;
-                border: none;
-                padding: 1rem;
+            .btn-modern {
+                border-radius: var(--radius);
+                padding: 0.625rem 1.25rem;
                 font-weight: 500;
+                font-size: 0.875rem;
+                transition: all 0.15s ease-in-out;
+                border: 1px solid transparent;
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+                text-decoration: none;
             }
 
-            .alert-warning {
-                background: linear-gradient(135deg, rgba(255, 193, 7, 0.1) 0%, rgba(255, 193, 7, 0.05) 100%);
-                color: #856404;
-                border-left: 4px solid #ffc107;
+            .btn-modern:hover {
+                transform: translateY(-1px);
+                text-decoration: none;
             }
 
-            /* Statistiques avec bordures */
-            .border-bottom {
-                border-color: #e9ecef !important;
+            .btn-primary-modern {
+                background: var(--primary-gradient);
+                color: white;
+                border-color: var(--primary-color);
             }
 
-            .text-center h6 {
+            .btn-primary-modern:hover {
+                background: var(--primary-light);
+                color: white;
+                box-shadow: var(--shadow-md);
+            }
+
+            .btn-secondary-modern {
+                background: var(--gray-500);
+                color: white;
+                border-color: var(--gray-500);
+            }
+
+            .btn-secondary-modern:hover {
+                background: var(--gray-600);
+                color: white;
+            }
+
+            .btn-warning-modern {
+                background: var(--warning-color);
+                color: white;
+                border-color: var(--warning-color);
+            }
+
+            .btn-warning-modern:hover {
+                background: #0b9ff5;
+                color: white;
+            }
+
+            .btn-outline-danger-modern {
+                background: transparent;
+                color: var(--danger-color);
+                border-color: var(--danger-color);
+            }
+
+            .btn-outline-danger-modern:hover {
+                background: var(--danger-color);
+                color: white;
+            }
+
+            .btn-outline-success-modern {
+                background: transparent;
+                color: var(--success-color);
+                border-color: var(--success-color);
+            }
+
+            .btn-outline-success-modern:hover {
+                background: var(--success-color);
+                color: white;
+            }
+
+            /* Carte statistiques */
+            .stats-item {
+                text-align: center;
+                padding: 1rem;
+                border-right: 1px solid var(--gray-200);
+            }
+
+            .stats-item:last-child {
+                border-right: none;
+            }
+
+            .stats-item h6 {
+                font-size: 0.75rem;
                 font-weight: 600;
-                color: #6c757d;
-                font-size: 0.9rem;
+                color: var(--gray-600);
                 text-transform: uppercase;
-                letter-spacing: 0.5px;
+                letter-spacing: 0.05em;
+                margin-bottom: 0.5rem;
             }
 
-            .text-center p.fw-bold {
-                font-size: 1.1rem;
-                color: #374151;
+            .stats-item .stats-value {
+                font-size: 1.125rem;
+                font-weight: 700;
+                color: var(--gray-900);
+                margin: 0;
             }
 
-            /* Section historique avec état vide */
-            .card-body.text-center.py-5 {
-                padding: 3rem 2rem !important;
+            /* Alert moderne */
+            .alert-modern {
+                border-radius: var(--radius-lg);
+                border: 1px solid var(--warning-color);
+                background: rgba(6, 143, 217, 0.1);
+                color: var(--warning-color);
+                padding: 1rem;
+                font-size: 0.875rem;
             }
 
-            .card-body.text-center.py-5 i.fa-3x {
-                font-size: 3rem;
-                opacity: 0.4;
-            }
-
-            .card-body.text-center.py-5 p.text-muted {
-                font-size: 1rem;
-                font-style: italic;
-                max-width: 400px;
-                margin: 0 auto;
-            }
-
-            /* Animations */
-            @keyframes fadeInUp {
-                from {
-                    opacity: 0;
-                    transform: translateY(30px);
-                }
-
-                to {
-                    opacity: 1;
-                    transform: translateY(0);
-                }
-            }
-
-            .card {
-                animation: fadeInUp 0.6s ease-out;
-            }
-
-            .card:nth-child(1) {
-                animation-delay: 0.1s;
-            }
-
-            .card:nth-child(2) {
-                animation-delay: 0.2s;
-            }
-
-            .card:nth-child(3) {
-                animation-delay: 0.3s;
+            .alert-modern i {
+                margin-right: 0.5rem;
             }
 
             /* Responsive */
@@ -399,229 +307,169 @@
                     padding: 1rem 0.5rem;
                 }
 
-                .card-body {
-                    padding: 1.5rem;
+                .page-header {
+                    font-size: 1.5rem;
+                    flex-direction: column;
+                    align-items: flex-start;
+                    gap: 0.5rem;
                 }
 
-                .container h2 {
-                    font-size: 1.4rem;
+                .main-avatar {
+                    width: 60px;
+                    height: 60px;
+                    font-size: 1.5rem;
+                }
+
+                .btn-modern {
+                    padding: 0.5rem 1rem;
+                    font-size: 0.8rem;
+                }
+
+                .stats-item {
+                    border-right: none;
+                    border-bottom: 1px solid var(--gray-200);
+                }
+
+                .stats-item:last-child {
+                    border-bottom: none;
+                }
+            }
+
+            @media (max-width: 576px) {
+                .profile-card .card-header,
+                .profile-card .card-body {
+                    padding: 1rem;
                 }
 
                 .d-flex.justify-content-between {
                     flex-direction: column;
                     gap: 1rem;
-                    align-items: flex-start !important;
                 }
 
-                .d-flex.justify-content-between>div {
-                    width: 100%;
+                .btn-group {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 0.5rem;
                 }
-
-                .d-flex.justify-content-between .btn {
-                    width: 100%;
-                    margin-bottom: 0.5rem;
-                }
-
-                .row .col-md-6 {
-                    margin-bottom: 1rem;
-                }
-
-                .col-md-4 .card {
-                    margin-top: 1.5rem;
-                }
-
-                .badge.fs-6 {
-                    font-size: 0.8rem !important;
-                }
-
-                .fs-5 {
-                    font-size: 1rem !important;
-                }
-            }
-
-            /* États de focus améliorés */
-            .btn:focus {
-                outline: none;
-                box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
-            }
-
-            /* Spacing amélioré */
-            .mb-3 {
-                margin-bottom: 1.25rem !important;
-            }
-
-            .mb-4 {
-                margin-bottom: 1.5rem !important;
-            }
-
-            .mt-3 {
-                margin-top: 1.25rem !important;
-            }
-
-            .mt-4 {
-                margin-top: 1.5rem !important;
-            }
-
-            /* Card header icons */
-            .card-header i {
-                font-size: 1.1rem;
-            }
-
-            /* Hover effects sur les cards */
-            .card-body .row:hover {
-                background: rgba(102, 126, 234, 0.02);
-                border-radius: 8px;
-                transition: background 0.3s ease;
-            }
-
-            /* Style pour les sections d'informations */
-            .card-body .row .col-md-6 {
-                padding: 0.75rem;
-            }
-
-            /* Style spécial pour les badges avec icônes */
-            .badge i {
-                margin-right: 0.5rem;
-            }
-
-            /* Amélioration visuelle pour les formulaires inline */
-            form {
-                display: inline-block;
-                width: 100%;
-            }
-
-            /* Couleurs des icônes dans les statistiques */
-            .text-center i.fa-3x.text-muted {
-                background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
-                -webkit-background-clip: text;
-                -webkit-text-fill-color: transparent;
-                background-clip: text;
             }
         </style>
     </x-slot>
 
     <div class="container py-4">
         {{-- En-tête --}}
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2>
-                <i class="fas fa-user me-2"></i>
+        <div class="d-flex justify-content-between align-items-center mb-5">
+            <h1 class="page-header">
+                <i class="fas fa-user me-3"></i>
                 Profil de {{ $user->name }}
-            </h2>
-            <div>
-                <a href="{{ route('admin.users.edit', $user->id) }}" class="btn btn-warning me-2">
-                    <i class="fas fa-edit me-1"></i>
+            </h1>
+            <div class="d-flex gap-2">
+                <a href="{{ route('admin.users.edit', $user->id) }}" class="btn btn-modern btn-warning-modern">
+                    <i class="fas fa-edit"></i>
                     Modifier
                 </a>
-                <a href="{{ route('admin.users.index') }}" class="btn btn-secondary">
-                    <i class="fas fa-arrow-left me-1"></i>
-                    Retour à la liste
+                <a href="{{ route('admin.users.index') }}" class="btn btn-modern btn-secondary-modern">
+                    <i class="fas fa-arrow-left"></i>
+                    Retour
                 </a>
             </div>
         </div>
 
-        <div class="row">
+        <div class="row g-4">
             {{-- Informations principales --}}
-            <div class="col-md-8">
-                <div class="card shadow-sm">
-                    <div class="card-header bg-info text-white">
-                        <h5 class="mb-0">
+            <div class="col-lg-8">
+                <div class="profile-card">
+                    <div class="card-header">
+                        <h5>
                             <i class="fas fa-user-circle me-2"></i>
                             Informations personnelles
                         </h5>
                     </div>
                     <div class="card-body">
+                        {{-- Avatar et nom principal --}}
+                        <div class="text-center mb-4">
+                            <div class="main-avatar mx-auto">
+                                {{ strtoupper(substr($user->name, 0, 1)) }}
+                            </div>
+                            <h3 class="mb-0" style="color: var(--gray-900); font-weight: 600;">{{ $user->name }}</h3>
+                            <p class="text-muted mb-3">{{ $user->email }}</p>
+                            
+                            {{-- Rôle et statut --}}
+                            <div class="d-flex justify-content-center gap-3 mb-3">
+                                @switch($user->role)
+                                    @case('admin')
+                                        <span class="badge badge-modern badge-admin">
+                                            <i class="fas fa-user-shield"></i> Administrateur
+                                        </span>
+                                    @break
+                                    @case('manager')
+                                        <span class="badge badge-modern badge-manager">
+                                            <i class="fas fa-user-tie"></i> Manager
+                                        </span>
+                                    @break
+                                    @case('testeur_junior')
+                                        <span class="badge badge-modern badge-junior">
+                                            <i class="fas fa-user-graduate"></i> Testeur Junior
+                                        </span>
+                                    @break
+                                    @default
+                                        <span class="badge badge-modern" style="background: var(--primary-gradient); color: white;">
+                                            <i class="fas fa-user"></i> {{ ucfirst($user->role) }}
+                                        </span>
+                                @endswitch
+
+                                @if ($user->is_active)
+                                    <span class="badge badge-modern badge-active">
+                                        <i class="fas fa-check-circle"></i> Actif
+                                    </span>
+                                @else
+                                    <span class="badge badge-modern badge-inactive">
+                                        <i class="fas fa-ban"></i> Inactif
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
+
+                        {{-- Détails supplémentaires --}}
                         <div class="row">
                             <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label class="text-muted small">
-                                        <i class="fas fa-user me-2"></i>Nom complet
+                                <div class="info-field">
+                                    <label>
+                                        <i class="fas fa-calendar-plus"></i>
+                                        Date de création
                                     </label>
-                                    <p class="fs-5 fw-semibold mb-0">{{ $user->name }}</p>
+                                    <p class="info-value">{{ $user->created_at->format('d/m/Y à H:i') }}</p>
                                 </div>
                             </div>
                             <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label class="text-muted small">
-                                        <i class="fas fa-envelope me-2"></i>Adresse email
+                                <div class="info-field">
+                                    <label>
+                                        <i class="fas fa-calendar-edit"></i>
+                                        Dernière modification
                                     </label>
-                                    <p class="fs-5 mb-0">
-                                        <a href="mailto:{{ $user->email }}" class="text-decoration-none">
-                                            {{ $user->email }}
-                                        </a>
-                                    </p>
+                                    <p class="info-value">{{ $user->updated_at->format('d/m/Y à H:i') }}</p>
                                 </div>
                             </div>
                         </div>
 
                         <div class="row">
                             <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label class="text-muted small">
-                                        <i class="fas fa-user-tag me-2"></i>Rôle
+                                <div class="info-field">
+                                    <label>
+                                        <i class="fas fa-hashtag"></i>
+                                        ID Utilisateur
                                     </label>
-                                    <p class="fs-5 mb-0">
-                                        @switch($user->role)
-                                            @case('admin')
-                                                <span class="badge bg-danger fs-6">
-                                                    <i class="fas fa-user-shield me-1"></i> Administrateur
-                                                </span>
-                                            @break
-
-                                            @case('manager')
-                                                <span class="badge bg-warning fs-6">
-                                                    <i class="fas fa-user-tie me-1"></i> Manager
-                                                </span>
-                                            @break
-
-                                            @case('testeur_junior')
-                                                <span class="badge bg-secondary fs-6">
-                                                    <i class="fas fa-user-graduate me-1"></i> Testeur Junior
-                                                </span>
-                                            @break
-
-                                            @default
-                                                <span class="badge bg-primary fs-6">
-                                                    <i class="fas fa-user me-1"></i> {{ ucfirst($user->role) }}
-                                                </span>
-                                        @endswitch
+                                    <p class="info-value">#{{ $user->id }}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-field">
+                                    <label>
+                                        <i class="fas fa-envelope"></i>
+                                        Email de contact
+                                    </label>
+                                    <p class="info-value">
+                                        <a href="mailto:{{ $user->email }}">{{ $user->email }}</a>
                                     </p>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label class="text-muted small">
-                                        <i class="fas fa-toggle-on me-2"></i>Statut du compte
-                                    </label>
-                                    <p class="fs-5 mb-0">
-                                        @if ($user->is_active)
-                                            <span class="badge bg-success fs-6">
-                                                <i class="fas fa-check-circle me-1"></i> Actif
-                                            </span>
-                                        @else
-                                            <span class="badge bg-secondary fs-6">
-                                                <i class="fas fa-ban me-1"></i> Inactif
-                                            </span>
-                                        @endif
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label class="text-muted small">
-                                        <i class="fas fa-calendar-plus me-2"></i>Date de création
-                                    </label>
-                                    <p class="mb-0">{{ $user->created_at->format('d/m/Y à H:i') }}</p>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label class="text-muted small">
-                                        <i class="fas fa-calendar-edit me-2"></i>Dernière modification
-                                    </label>
-                                    <p class="mb-0">{{ $user->updated_at->format('d/m/Y à H:i') }}</p>
                                 </div>
                             </div>
                         </div>
@@ -629,20 +477,21 @@
                 </div>
             </div>
 
-            {{-- Actions rapides --}}
-            <div class="col-md-4">
-                <div class="card shadow-sm">
-                    <div class="card-header bg-primary text-white">
-                        <h5 class="mb-0">
+            {{-- Actions et statistiques --}}
+            <div class="col-lg-4">
+                {{-- Actions rapides --}}
+                <div class="profile-card mb-4">
+                    <div class="card-header">
+                        <h5>
                             <i class="fas fa-bolt me-2"></i>
                             Actions rapides
                         </h5>
                     </div>
                     <div class="card-body">
-                        <div class="d-grid gap-2">
+                        <div class="d-grid gap-3">
                             {{-- Modifier --}}
-                            <a href="{{ route('admin.users.edit', $user->id) }}" class="btn btn-warning">
-                                <i class="fas fa-edit me-2"></i>
+                            <a href="{{ route('admin.users.edit', $user->id) }}" class="btn btn-modern btn-warning-modern">
+                                <i class="fas fa-edit"></i>
                                 Modifier les informations
                             </a>
 
@@ -652,10 +501,9 @@
                                     @csrf
                                     @method('PATCH')
                                     <button type="submit"
-                                        class="btn {{ $user->is_active ? 'btn-outline-secondary' : 'btn-outline-success' }} w-100"
+                                        class="btn btn-modern {{ $user->is_active ? 'btn-outline-danger-modern' : 'btn-outline-success-modern' }} w-100"
                                         onclick="return confirm('Confirmer le changement de statut ?')">
-                                        <i
-                                            class="fas {{ $user->is_active ? 'fa-user-slash' : 'fa-user-check' }} me-2"></i>
+                                        <i class="fas {{ $user->is_active ? 'fa-user-slash' : 'fa-user-check' }}"></i>
                                         {{ $user->is_active ? 'Désactiver le compte' : 'Activer le compte' }}
                                     </button>
                                 </form>
@@ -666,9 +514,9 @@
                                 <form method="POST" action="{{ route('admin.users.destroy', $user->id) }}">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-outline-danger w-100"
+                                    <button type="submit" class="btn btn-modern btn-outline-danger-modern w-100"
                                         onclick="return confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ? Cette action est irréversible.')">
-                                        <i class="fas fa-trash-alt me-2"></i>
+                                        <i class="fas fa-trash-alt"></i>
                                         Supprimer l'utilisateur
                                     </button>
                                 </form>
@@ -677,69 +525,39 @@
 
                         {{-- Avertissement pour son propre compte --}}
                         @if ($user->id === auth()->id())
-                            <div class="alert alert-warning mt-3 mb-0">
-                                <small>
-                                    <i class="fas fa-exclamation-triangle me-1"></i>
-                                    Vous consultez votre propre profil. Certaines actions sont limitées pour des raisons
-                                    de sécurité.
-                                </small>
+                            <div class="alert-modern mt-3">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                Vous consultez votre propre profil. Certaines actions sont limitées pour des raisons de sécurité.
                             </div>
                         @endif
                     </div>
                 </div>
 
-                {{-- Statistiques personnelles --}}
-                <div class="card shadow-sm mt-4">
-                    <div class="card-header bg-success text-white">
-                        <h5 class="mb-0">
+                {{-- Statistiques --}}
+                <div class="profile-card">
+                    <div class="card-header">
+                        <h5>
                             <i class="fas fa-chart-bar me-2"></i>
                             Statistiques
                         </h5>
                     </div>
-                    <div class="card-body">
-                        <div class="row text-center">
-                            <div class="col-12 mb-3">
-                                <div class="border-bottom pb-2">
-                                    <h6 class="text-muted">Ancienneté</h6>
-                                    <p class="mb-0 fw-bold">
-                                        {{ $user->created_at->diffForHumans() }}
-                                    </p>
-                                </div>
-                            </div>
-                            <div class="col-12 mb-3">
-                                <div class="border-bottom pb-2">
-                                    <h6 class="text-muted">Dernière activité</h6>
-                                    <p class="mb-0 fw-bold">
-                                        {{ $user->updated_at->diffForHumans() }}
-                                    </p>
+                    <div class="card-body p-0">
+                        <div class="row g-0">
+                            <div class="col-12">
+                                <div class="stats-item">
+                                    <h6>Ancienneté</h6>
+                                    <p class="stats-value">{{ $user->created_at->diffForHumans() }}</p>
                                 </div>
                             </div>
                             <div class="col-12">
-                                <h6 class="text-muted">ID Utilisateur</h6>
-                                <p class="mb-0 fw-bold">#{{ $user->id }}</p>
+                                <div class="stats-item">
+                                    <h6>Statut du compte</h6>
+                                    <p class="stats-value" style="color: {{ $user->is_active ? 'var(--success-color)' : 'var(--gray-400)' }};">
+                                        {{ $user->is_active ? 'Actif' : 'Inactif' }}
+                                    </p>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        {{-- Historique des activités (section future) --}}
-        <div class="row mt-4">
-            <div class="col-12">
-                <div class="card shadow-sm">
-                    <div class="card-header bg-light">
-                        <h5 class="mb-0">
-                            <i class="fas fa-history me-2"></i>
-                            Historique des activités
-                            <small class="text-muted">(Fonctionnalité à venir)</small>
-                        </h5>
-                    </div>
-                    <div class="card-body text-center py-5">
-                        <i class="fas fa-clock fa-3x text-muted mb-3"></i>
-                        <p class="text-muted">
-                            L'historique des activités de l'utilisateur sera affiché ici prochainement.
-                        </p>
                     </div>
                 </div>
             </div>

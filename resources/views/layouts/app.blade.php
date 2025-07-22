@@ -23,7 +23,7 @@
         /* CSS ici, inchangé */
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #eef6fc;
+            background-color: #f0f2fa;
         }
         .main-content {
             margin-left: 250px;
@@ -59,6 +59,36 @@
             background-color: #0b5ed7;
             border-color: #0a58ca;
         }
+        /* Alertes modernes */
+            .alert-modern {
+                border: 1px solid;
+                border-radius: var(--radius);
+                padding: 1rem 1.25rem;
+                margin-bottom: 1.5rem;
+                margin-top: 20px;
+                margin-left: 40px;
+                margin-right: 40px;
+                position: relative;
+                display: flex;
+                align-items: center;
+            }
+
+            .alert-modern i {
+                margin-right: 0.5rem;
+            }
+
+            .alert-success {
+                background: rgb(220 252 231);
+                border-color: var(--success-color);
+                color: rgb(21 128 61);
+            }
+
+            .alert-danger {
+                background: rgb(254 242 242);
+                border-color: var(--danger-color);
+                color: rgb(153 27 27);
+            }
+
         @media (max-width: 768px) {
             .main-content {
                 margin-left: 0;
@@ -101,17 +131,17 @@
         <div class="main-content">
 
             {{-- Flash Messages --}}
-            @if(session('success'))
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    <i class="fas fa-check-circle me-2"></i>
+            @if (session('success'))
+                <div class="alert alert-success alert-modern alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2 icon-gradient"></i>
                     {{ session('success') }}
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
             @endif
 
-            @if(session('error'))
-                <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                    <i class="fas fa-exclamation-triangle me-2"></i>
+            @if (session('error'))
+                <div class="alert alert-danger alert-modern alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-circle me-2 icon-gradient"></i>
                     {{ session('error') }}
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>

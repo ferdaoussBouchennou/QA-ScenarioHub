@@ -2,48 +2,94 @@
     <x-slot name="header">
         <link rel="stylesheet" href="{{ asset('css/admin-users.css') }}">
         <style>
-            /* CSS pour le formulaire de création d'utilisateur */
             :root {
+                /* Couleurs principales */
                 --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-                --success-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-                --warning-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-                --info-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-                --danger-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-                --secondary-gradient: linear-gradient(135deg, #6c757d 0%, #adb5bd 100%);
-                --light-gradient: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+                --primary-light: linear-gradient(135deg, #051897 0%, #5e017d 100%);
+                --primary-color: #2563eb;
+                --primary-light: #3b82f6;
+                --primary-dark: #1d4ed8;
+
+                /* Couleurs secondaires */
+                --secondary-color: #64748b;
+                --secondary-light: #94a3b8;
+                --secondary-dark: #475569;
+
+                /* Couleurs d'état */
+                --success-color: #059669;
+                --success-light: #10b981;
+                --warning-color: #068fd9;
+                --warning-light: #0b9ff5;
+                --danger-color: #dc2626;
+                --danger-light: #ef4444;
+                --info-color: #1108b2;
+                --info-light: #0666d4;
+
+                /* Couleurs neutres */
+                --gray-50: #f8fafc;
+                --gray-100: #f1f5f9;
+                --gray-200: #e2e8f0;
+                --gray-300: #cbd5e1;
+                --gray-400: #94a3b8;
+                --gray-500: #64748b;
+                --gray-600: #475569;
+                --gray-700: #334155;
+                --gray-800: #1e293b;
+                --gray-900: #0f172a;
+
+                /* Ombres */
+                --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+                --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+                --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+                --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+                --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+
+                /* Rayons de bordure */
+                --radius-sm: 0.375rem;
+                --radius: 0.5rem;
+                --radius-lg: 0.75rem;
+                --radius-xl: 1rem;
+            }
+            .container {
+                background: var(--gray-50);
+                min-height: 100vh;
+                padding: 2rem 1rem;
+                border-radius: 7px;
             }
 
-            /* En-tête de la page */
+            /* En-tête de page */
             .container h2 {
-                color: #2c3e50;
+                color: var(--gray-900);
                 font-weight: 700;
-                font-size: 1.8rem;
-                background: var(--primary-gradient);
-                -webkit-background-clip: text;
-                -webkit-text-fill-color: transparent;
-                background-clip: text;
+                font-size: 1.7rem;
+                margin-bottom: 0;
+                margin-left: 13px;
+                display: flex;
+                align-items: center;
             }
 
             .container h2 i {
-                background: var(--primary-gradient);
-                -webkit-background-clip: text;
-                -webkit-text-fill-color: transparent;
-                background-clip: text;
+                color: var(--primary-color);
             }
 
-            /* Card moderne */
+            /* Carte principale */
             .card {
-                border: none;
-                border-radius: 20px;
-                box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
-                backdrop-filter: blur(10px);
-                background: rgba(255, 255, 255, 0.95);
+                border: 1px solid var(--gray-200);
+                border-radius: var(--radius-xl);
+                background: white;
+                box-shadow: var(--shadow-lg);
                 overflow: hidden;
+                transition: all 0.2s ease-in-out;
             }
 
+            .card:hover {
+                box-shadow: var(--shadow-xl);
+            }
+
+            /* En-tête de carte */
             .card-header {
-                background: var(--success-gradient) !important;
-                border: none;
+                background: var(--primary-light) !important;
+                border-bottom: none;
                 padding: 1.5rem;
                 position: relative;
             }
@@ -54,276 +100,300 @@
                 top: 0;
                 left: 0;
                 right: 0;
-                bottom: 0;
-                background: var(--success-gradient);
-                opacity: 0.9;
-            }
-
-            .card-header * {
-                position: relative;
-                z-index: 2;
+                height: 4px;
+                background: var(--primary-gradient);
             }
 
             .card-header h5 {
+                color: white;
                 font-weight: 600;
-                font-size: 1.2rem;
+                font-size: 1.25rem;
                 margin: 0;
+                display: flex;
+                align-items: center;
             }
 
+            .card-header h5 i {
+                color: rgba(255, 255, 255, 0.9);
+            }
+
+            /* Corps de carte */
             .card-body {
                 padding: 2rem;
+                background: white;
             }
 
-            /* Labels avec icônes */
+            /* Formulaire */
             .form-label {
+                color: var(--gray-700);
                 font-weight: 600;
-                color: #495057;
-                margin-bottom: 0.75rem;
-                font-size: 0.95rem;
+                font-size: 0.875rem;
+                margin-bottom: 0.5rem;
+                display: flex;
+                align-items: center;
             }
 
             .form-label i {
-                color: #6c757d;
-                margin-right: 0.5rem;
+                color: var(--primary-color);
+                width: 16px;
             }
 
-            .text-danger {
-                color: #dc3545 !important;
+            .form-label .text-danger {
+                color: var(--danger-color) !important;
             }
 
-            /* Inputs modernes */
+            /* Champs de formulaire */
             .form-control,
             .form-select {
-                border: 2px solid #e9ecef;
-                border-radius: 12px;
+                border: 2px solid var(--gray-200);
+                border-radius: var(--radius);
                 padding: 0.75rem 1rem;
-                font-size: 0.95rem;
-                transition: all 0.3s ease;
-                background: rgba(255, 255, 255, 0.8);
+                font-size: 0.875rem;
+                transition: all 0.15s ease-in-out;
+                background: white;
             }
 
             .form-control:focus,
             .form-select:focus {
-                border-color: #667eea;
-                box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.15);
-                background: rgba(255, 255, 255, 1);
+                border-color: var(--primary-color);
+                box-shadow: 0 0 0 3px rgb(37 99 235 / 0.1);
+                outline: none;
             }
 
-            .form-control:hover,
-            .form-select:hover {
-                border-color: #adb5bd;
-            }
-
-            /* Placeholder styling */
             .form-control::placeholder {
-                color: #adb5bd;
-                font-style: italic;
+                color: var(--gray-400);
             }
 
-            /* États d'erreur */
+            /* États de validation */
             .form-control.is-invalid,
             .form-select.is-invalid {
-                border-color: #dc3545;
-                box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.15);
+                border-color: var(--danger-color);
+            }
+
+            .form-control.is-invalid:focus,
+            .form-select.is-invalid:focus {
+                border-color: var(--danger-color);
+                box-shadow: 0 0 0 3px rgb(220 38 38 / 0.1);
             }
 
             .invalid-feedback {
-                display: block;
-                color: #dc3545;
+                color: var(--danger-color);
                 font-size: 0.875rem;
                 margin-top: 0.5rem;
-                font-weight: 500;
+                display: block;
             }
 
-            /* Checkbox moderne */
+            /* Cases à cocher */
             .form-check {
-                padding: 1rem;
-                background: var(--light-gradient);
-                border-radius: 12px;
+                padding-left: 0;
                 margin-bottom: 0.5rem;
             }
 
             .form-check-input {
-                width: 1.2em;
-                height: 1.2em;
-                margin-top: 0.125em;
-                border: 2px solid #6c757d;
-                border-radius: 4px;
+                border: 2px solid var(--gray-300);
+                border-radius: var(--radius-sm);
+                width: 1.125rem;
+                height: 1.125rem;
+                margin-top: 0;
+                margin-right: 0.75rem;
+                transition: all 0.15s ease-in-out;
             }
 
             .form-check-input:checked {
-                background: var(--success-gradient);
-                border-color: transparent;
+                background-color: var(--success-color);
+                border-color: var(--success-color);
             }
 
             .form-check-input:focus {
-                box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.15);
+                border-color: var(--primary-color);
+                box-shadow: 0 0 0 3px rgb(37 99 235 / 0.1);
             }
 
             .form-check-label {
+                color: var(--gray-700);
                 font-weight: 500;
-                color: #495057;
-                margin-left: 0.5rem;
+                font-size: 0.875rem;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
             }
 
+            .form-check-label i {
+                color: var(--success-color);
+            }
+
+            /* Texte d'aide */
             .form-text {
-                color: #6c757d;
-                font-size: 0.85rem;
-                margin-top: 0.5rem;
+                color: var(--gray-500) !important;
+                font-size: 0.75rem;
+                margin-top: 0.375rem;
             }
 
-            /* Boutons modernes */
+            /* Boutons */
             .btn {
-                border-radius: 10px;
-                padding: 0.6rem 1.5rem;
-                font-weight: 600;
-                font-size: 0.9rem;
-                transition: all 0.3s ease;
+                border-radius: var(--radius);
+                padding: 0.75rem 1.5rem;
+                font-weight: 500;
+                font-size: 0.875rem;
+                transition: all 0.15s ease-in-out;
                 border: 2px solid transparent;
-                position: relative;
-                overflow: hidden;
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+                text-decoration: none;
+                cursor: pointer;
             }
 
-            .btn::before {
-                content: '';
-                position: absolute;
-                top: 0;
-                left: -100%;
-                width: 100%;
-                height: 100%;
-                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-                transition: left 0.5s;
+            .btn:hover {
+                transform: translateY(-1px);
+                text-decoration: none;
             }
 
-            .btn:hover::before {
-                left: 100%;
+            .btn:focus {
+                outline: none;
+                box-shadow: 0 0 0 3px rgb(0 0 0 / 0.1);
             }
 
+            /* Bouton principal (succès) */
             .btn-success {
-                background: var(--success-gradient);
-                border: none;
+                background: #320082 ;
                 color: white;
+                border-color: #667eea;
             }
 
             .btn-success:hover {
-                transform: translateY(-2px);
-                box-shadow: 0 8px 25px rgba(17, 153, 142, 0.3);
+                background:#667eea;
+                border-color: #667eea;
                 color: white;
+                box-shadow: var(--shadow-md);
             }
 
+            .btn-success:focus {
+                box-shadow: 0 0 0 3px rgb(5 150 105 / 0.2);
+            }
+
+            /* Bouton secondaire */
             .btn-secondary {
-                background: var(--secondary-gradient);
-                border: none;
+                background: var(--secondary-color);
                 color: white;
+                border-color: var(--secondary-color);
             }
 
             .btn-secondary:hover {
-                transform: translateY(-2px);
-                box-shadow: 0 8px 25px rgba(108, 117, 125, 0.3);
+                background: var(--secondary-dark);
+                border-color: var(--secondary-dark);
                 color: white;
+                box-shadow: var(--shadow-md);
+            }
+
+            .btn-secondary:focus {
+                box-shadow: 0 0 0 3px rgb(100 116 139 / 0.2);
             }
 
             /* Groupe de boutons */
-            .d-flex.gap-2 {
-                gap: 1rem;
+            .gap-2 {
+                gap: 0.5rem !important;
             }
 
-            /* Select avec icônes (simulé) */
+            /* Options de select avec icônes */
             .form-select option {
                 padding: 0.5rem;
             }
 
-            /* Animations */
-            @keyframes fadeInUp {
-                from {
-                    opacity: 0;
-                    transform: translateY(30px);
-                }
-
-                to {
-                    opacity: 1;
-                    transform: translateY(0);
-                }
-            }
-
-            .card {
-                animation: fadeInUp 0.6s ease-out;
-            }
-
-            /* Responsive */
+            /* Responsiveness */
             @media (max-width: 768px) {
                 .container {
                     padding: 1rem 0.5rem;
+                }
+
+                .container h2 {
+                    font-size: 1.5rem;
+                    flex-direction: column;
+                    align-items: flex-start;
+                    gap: 0.5rem;
+                    margin-bottom: 1rem;
                 }
 
                 .card-body {
                     padding: 1.5rem;
                 }
 
-                .container h2 {
-                    font-size: 1.4rem;
-                }
-
-                .d-flex.justify-content-between {
-                    flex-direction: column;
-                    gap: 1rem;
-                }
-
-                .d-flex.justify-content-between .btn {
-                    align-self: flex-start;
-                }
-
-                .d-flex.gap-2 {
-                    flex-direction: column;
-                    gap: 0.5rem;
+                .card-header {
+                    padding: 1rem;
                 }
 
                 .btn {
-                    width: 100%;
-                    text-align: center;
+                    padding: 0.625rem 1.25rem;
+                    font-size: 0.8125rem;
+                }
+
+                .d-flex.justify-content-end {
+                    flex-direction: column;
+                }
+
+                .gap-2 {
+                    gap: 0.75rem !important;
                 }
             }
 
-            /* États de focus améliorés */
+            @media (max-width: 576px) {
+                .card-body {
+                    padding: 1rem;
+                }
+
+                .card-header {
+                    padding: 0.75rem;
+                }
+
+                .card-header h5 {
+                    font-size: 1rem;
+                }
+
+                .container h2 {
+                    font-size: 1.25rem;
+                }
+
+                .form-control,
+                .form-select {
+                    padding: 0.625rem 0.875rem;
+                }
+            }
+
+            /* Animation pour les champs en focus */
             .form-control:focus,
-            .form-select:focus,
-            .form-check-input:focus {
-                outline: none;
+            .form-select:focus {
+                animation: focusGlow 0.3s ease-in-out;
             }
 
-            /* Amélioration de l'accessibilité */
-            .form-label {
-                cursor: pointer;
+            @keyframes focusGlow {
+                0% {
+                    transform: scale(1);
+                }
+
+                50% {
+                    transform: scale(1.02);
+                }
+
+                100% {
+                    transform: scale(1);
+                }
             }
 
-            /* Spacing amélioré */
-            .mb-3 {
-                margin-bottom: 1.25rem;
+            /* Style pour les messages de validation */
+            .invalid-feedback {
+                animation: slideDown 0.3s ease-in-out;
             }
 
-            .mb-4 {
-                margin-bottom: 1.5rem;
-            }
+            @keyframes slideDown {
+                from {
+                    opacity: 0;
+                    transform: translateY(-10px);
+                }
 
-            /* Card header icons */
-            .card-header i {
-                font-size: 1.1rem;
-            }
-
-            /* Hover effects sur les inputs */
-            .form-control:not(:focus):hover,
-            .form-select:not(:focus):hover {
-                transform: translateY(-1px);
-                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-            }
-
-            /* Style pour les messages d'aide */
-            .form-text.text-muted {
-                font-style: italic;
-                background: rgba(108, 117, 125, 0.05);
-                padding: 0.5rem;
-                border-radius: 6px;
-                border-left: 3px solid #6c757d;
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
             }
         </style>
     </x-slot>

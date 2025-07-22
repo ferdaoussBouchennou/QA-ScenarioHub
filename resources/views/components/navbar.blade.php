@@ -143,7 +143,7 @@
     left: 0;
     right: 0;
     z-index: 1030;
-    height: 64px;
+    height: 68px;
     transition: var(--transition);
 }
 

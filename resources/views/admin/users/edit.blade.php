@@ -3,295 +3,470 @@
         <link rel="stylesheet" href="{{ asset('css/admin-users.css') }}">
         <style>
             :root {
+                /* Couleurs principales */
                 --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-                --success-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-                --warning-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-                --info-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-                --danger-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-                --secondary-gradient: linear-gradient(135deg, #6c757d 0%, #adb5bd 100%);
-                --light-gradient: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+                --primary-light: linear-gradient(135deg, #051897 0%, #5e017d 100%);
+                --primary-color: #2563eb;
+                --primary-light: #3b82f6;
+                --primary-dark: #1d4ed8;
+
+                /* Couleurs secondaires */
+                --secondary-color: #64748b;
+                --secondary-light: #94a3b8;
+                --secondary-dark: #475569;
+
+                /* Couleurs d'état */
+                --success-color: #059669;
+                --success-light: #10b981;
+                --warning-color: #068fd9;
+                --warning-light: #0b9ff5;
+                --danger-color: #dc2626;
+                --danger-light: #ef4444;
+                --info-color: #1108b2;
+                --info-light: #0666d4;
+
+                /* Couleurs neutres */
+                --gray-50: #f8fafc;
+                --gray-100: #f1f5f9;
+                --gray-200: #e2e8f0;
+                --gray-300: #cbd5e1;
+                --gray-400: #94a3b8;
+                --gray-500: #64748b;
+                --gray-600: #475569;
+                --gray-700: #334155;
+                --gray-800: #1e293b;
+                --gray-900: #0f172a;
+
+                /* Ombres */
+                --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+                --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+                --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+                --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+                --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+
+                /* Rayons de bordure */
+                --radius-sm: 0.375rem;
+                --radius: 0.5rem;
+                --radius-lg: 0.75rem;
+                --radius-xl: 1rem;
             }
-            /* En-tête de la page */
-            .container h2 {
-                color: #2c3e50;
+
+            .container {
+                background: var(--gray-50);
+                min-height: 100vh;
+                padding: 2rem 1rem;
+                border-radius: 7px;
+            }
+
+            /* En-tête de page */
+            .page-header {
+                color: var(--gray-900);
                 font-weight: 700;
-                font-size: 1.8rem;
-                background: var(--primary-gradient);
-                -webkit-background-clip: text;
-                -webkit-text-fill-color: transparent;
-                background-clip: text;
+                font-size: 1.7rem;
+                margin-bottom: 0;
+                display: flex;
+                align-items: center;
             }
 
-            .container h2 i {
-                background: var(--primary-gradient);
-                -webkit-background-clip: text;
-                -webkit-text-fill-color: transparent;
-                background-clip: text;
+            .page-header i {
+                color: var(--primary-color);
             }
 
-            /* Card moderne */
-            .card {
-                border: none;
-                border-radius: 20px;
-                box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
-                backdrop-filter: blur(10px);
-                background: rgba(255, 255, 255, 0.95);
+            /* Carte principale (profile-card) */
+            .profile-card {
+                border: 1px solid var(--gray-200);
+                border-radius: var(--radius-xl);
+                background: white;
+                box-shadow: var(--shadow-lg);
                 overflow: hidden;
+                transition: all 0.2s ease-in-out;
             }
 
-            /* Header avec gradient warning pour l'édition */
-            .card-header {
-                background: var(--warning-gradient) !important;
-                border: none;
+            .profile-card:hover {
+                box-shadow: var(--shadow-xl);
+            }
+
+            /* En-tête de carte */
+            .profile-card .card-header {
+                background: var(--primary-light) !important;
+                border-bottom: none;
                 padding: 1.5rem;
                 position: relative;
-                color: white !important;
             }
 
-            .card-header::before {
+            .profile-card .card-header::before {
                 content: '';
                 position: absolute;
                 top: 0;
                 left: 0;
                 right: 0;
-                bottom: 0;
-                background: var(--warning-gradient);
-                opacity: 0.9;
+                height: 4px;
+                background: var(--primary-gradient);
             }
 
-            .card-header * {
-                position: relative;
-                z-index: 2;
-                color: white !important;
-            }
-
-            .card-header h5 {
+            .profile-card .card-header h5 {
+                color: white;
                 font-weight: 600;
-                font-size: 1.2rem;
+                font-size: 1.25rem;
                 margin: 0;
+                display: flex;
+                align-items: center;
             }
 
-            .card-body {
+            .profile-card .card-header h5 i {
+                color: rgba(255, 255, 255, 0.9);
+            }
+
+            /* Corps de carte */
+            .profile-card .card-body {
                 padding: 2rem;
+                background: white;
             }
 
-            /* Labels avec icônes */
-            .form-label {
+            /* Groupes de formulaire modernes */
+            .form-group-modern {
+                margin-bottom: 1.5rem;
+            }
+
+            /* Labels modernes */
+            .form-label-modern {
+                color: var(--gray-700);
                 font-weight: 600;
-                color: #495057;
-                margin-bottom: 0.75rem;
-                font-size: 0.95rem;
+                font-size: 0.875rem;
+                margin-bottom: 0.5rem;
+                display: flex;
+                align-items: center;
             }
 
-            .form-label i {
-                color: #6c757d;
+            .form-label-modern i {
+                color: var(--primary-color);
+                width: 16px;
                 margin-right: 0.5rem;
             }
 
-            .text-danger {
-                color: #dc3545 !important;
+            .form-label-modern .text-danger {
+                color: var(--danger-color) !important;
             }
 
-            /* Inputs modernes */
-            .form-control,
-            .form-select {
-                border: 2px solid #e9ecef;
-                border-radius: 12px;
+            /* Champs de formulaire modernes */
+            .form-control-modern,
+            .form-select-modern {
+                border: 2px solid var(--gray-200);
+                border-radius: var(--radius);
                 padding: 0.75rem 1rem;
-                font-size: 0.95rem;
-                transition: all 0.3s ease;
-                background: rgba(255, 255, 255, 0.8);
+                font-size: 0.875rem;
+                transition: all 0.15s ease-in-out;
+                background: white;
+                width: 100%;
             }
 
-            .form-control:focus,
-            .form-select:focus {
-                border-color: #667eea;
-                box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.15);
-                background: rgba(255, 255, 255, 1);
+            .form-control-modern:focus,
+            .form-select-modern:focus {
+                border-color: var(--primary-color);
+                box-shadow: 0 0 0 3px rgb(37 99 235 / 0.1);
+                outline: none;
             }
 
-            .form-control:hover,
-            .form-select:hover {
-                border-color: #adb5bd;
+            .form-control-modern::placeholder {
+                color: var(--gray-400);
             }
 
-            /* Placeholder styling */
-            .form-control::placeholder {
-                color: #adb5bd;
-                font-style: italic;
+            /* États de validation */
+            .form-control-modern.is-invalid,
+            .form-select-modern.is-invalid {
+                border-color: var(--danger-color);
             }
 
-            /* États d'erreur */
-            .form-control.is-invalid,
-            .form-select.is-invalid {
-                border-color: #dc3545;
-                box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.15);
+            .form-control-modern.is-invalid:focus,
+            .form-select-modern.is-invalid:focus {
+                border-color: var(--danger-color);
+                box-shadow: 0 0 0 3px rgb(220 38 38 / 0.1);
             }
 
             .invalid-feedback {
-                display: block;
-                color: #dc3545;
+                color: var(--danger-color);
                 font-size: 0.875rem;
                 margin-top: 0.5rem;
-                font-weight: 500;
+                display: block;
             }
 
-            /* Checkbox moderne */
-            .form-check {
-                padding: 1rem;
-                background: var(--light-gradient);
-                border-radius: 12px;
+            /* Cases à cocher modernes */
+            .form-check-modern {
+                padding-left: 0;
                 margin-bottom: 0.5rem;
+                display: flex;
+                align-items: center;
             }
 
-            .form-check-input {
-                width: 1.2em;
-                height: 1.2em;
-                margin-top: 0.125em;
-                border: 2px solid #6c757d;
-                border-radius: 4px;
+            .form-check-input-modern {
+                border: 2px solid var(--gray-300);
+                border-radius: var(--radius-sm);
+                width: 1.125rem;
+                height: 1.125rem;
+                margin-top: 0;
+                margin-right: 0.75rem;
+                transition: all 0.15s ease-in-out;
             }
 
-            .form-check-input:checked {
-                background: var(--success-gradient);
-                border-color: transparent;
+            .form-check-input-modern:checked {
+                background-color: var(--success-color);
+                border-color: var(--success-color);
             }
 
-            .form-check-input:focus {
-                box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.15);
+            .form-check-input-modern:focus {
+                border-color: var(--primary-color);
+                box-shadow: 0 0 0 3px rgb(37 99 235 / 0.1);
             }
 
-            .form-check-input:disabled {
-                opacity: 0.6;
-                cursor: not-allowed;
-            }
-
-            .form-check-label {
+            .form-check-label-modern {
+                color: var(--gray-700);
                 font-weight: 500;
-                color: #495057;
-                margin-left: 0.5rem;
+                font-size: 0.875rem;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
             }
 
-            .form-text {
-                color: #6c757d;
-                font-size: 0.85rem;
+            .form-check-label-modern i {
+                color: #059669 !important;
+                margin-right: 0.5rem;
+            }
+
+            /* Texte d'aide */
+            .help-text {
+                color: var(--gray-500) !important;
+                font-size: 0.75rem;
+                margin-top: 0.375rem;
+            }
+
+            /* Alerte d'avertissement */
+            .warning-alert {
+                background: #fef3cd;
+                border: 1px solid #faebcc;
+                border-radius: var(--radius);
+                padding: 0.75rem;
+                margin-top: 0.5rem;
+                color: #856404;
+                font-size: 0.875rem;
+                display: flex;
+                align-items: center;
+            }
+
+            .warning-alert i {
+                color: #f0ad4e;
+                margin-right: 0.5rem;
+            }
+
+            /* Carte d'informations */
+            .info-card {
+                background: var(--gray-50);
+                border: 1px solid var(--gray-200);
+                border-radius: var(--radius);
+                padding: 1rem;
                 margin-top: 0.5rem;
             }
 
-            .form-text.text-warning {
-                color: #856404 !important;
-                background: rgba(255, 193, 7, 0.1);
-                padding: 0.5rem;
-                border-radius: 6px;
-                border-left: 3px solid #ffc107;
-            }
-
-            /* Card d'informations supplémentaires */
-            .card.bg-light {
-                background: var(--light-gradient) !important;
-                border: 1px solid #e9ecef;
-                border-radius: 12px;
-                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-            }
-
-            .card.bg-light .card-body {
-                padding: 1.25rem;
-            }
-
-            .card.bg-light .card-title {
-                color: #495057;
-                font-size: 1rem;
+            .info-card h6 {
+                color: var(--gray-700);
                 font-weight: 600;
-                margin-bottom: 1rem;
+                margin-bottom: 0.75rem;
+                display: flex;
+                align-items: center;
             }
 
-            .card.bg-light .card-title i {
-                color: #6c757d;
+            .info-card h6 i {
+                color: var(--info-color);
+                margin-right: 0.5rem;
+            }
+
+            .info-card small {
+                color: var(--gray-600);
             }
 
             /* Boutons modernes */
-            .btn {
-                border-radius: 10px;
-                padding: 0.6rem 1.5rem;
-                font-weight: 600;
-                font-size: 0.9rem;
-                transition: all 0.3s ease;
+            .btn-modern {
+                border-radius: var(--radius);
+                padding: 0.75rem 1.5rem;
+                font-weight: 500;
+                font-size: 0.875rem;
+                transition: all 0.15s ease-in-out;
                 border: 2px solid transparent;
-                position: relative;
-                overflow: hidden;
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+                text-decoration: none;
+                cursor: pointer;
             }
 
-            .btn::before {
-                content: '';
-                position: absolute;
-                top: 0;
-                left: -100%;
-                width: 100%;
-                height: 100%;
-                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-                transition: left 0.5s;
+            .btn-modern:hover {
+                transform: translateY(-1px);
+                text-decoration: none;
             }
 
-            .btn:hover::before {
-                left: 100%;
+            .btn-modern:focus {
+                outline: none;
+                box-shadow: 0 0 0 3px rgb(0 0 0 / 0.1);
             }
 
-            /* Bouton Warning pour l'édition */
-            .btn-warning {
-                background: var(--warning-gradient);
-                border: none;
+            /* Bouton warning (principal pour edit) */
+            .btn-warning-modern {
+                background: #320082;
                 color: white;
+                border-color: #667eea;
             }
 
-            .btn-warning:hover {
-                transform: translateY(-2px);
-                box-shadow: 0 8px 25px rgba(240, 147, 251, 0.3);
+            .btn-warning-modern:hover {
+                background: #667eea;
+                border-color: #667eea;
                 color: white;
+                box-shadow: var(--shadow-md);
             }
 
-            .btn-info {
-                background: var(--info-gradient);
-                border: none;
+            .btn-warning-modern:focus {
+                box-shadow: 0 0 0 3px rgb(240 173 78 / 0.2);
+            }
+
+            /* Bouton secondaire */
+            .btn-secondary-modern {
+                background: var(--secondary-color);
                 color: white;
+                border-color: var(--secondary-color);
             }
 
-            .btn-info:hover {
-                transform: translateY(-2px);
-                box-shadow: 0 8px 25px rgba(79, 172, 254, 0.3);
+            .btn-secondary-modern:hover {
+                background: var(--secondary-dark);
+                border-color: var(--secondary-dark);
                 color: white;
+                box-shadow: var(--shadow-md);
             }
 
-            .btn-secondary {
-                background: var(--secondary-gradient);
-                border: none;
+            .btn-secondary-modern:focus {
+                box-shadow: 0 0 0 3px rgb(100 116 139 / 0.2);
+            }
+
+            /* Bouton info */
+            .btn-info-modern {
+                background: var(--info-color);
                 color: white;
+                border-color: var(--info-color);
             }
 
-            .btn-secondary:hover {
-                transform: translateY(-2px);
-                box-shadow: 0 8px 25px rgba(108, 117, 125, 0.3);
+            .btn-info-modern:hover {
+                background: var(--info-light);
+                border-color: var(--info-light);
                 color: white;
+                box-shadow: var(--shadow-md);
             }
 
-            /* Groupe de boutons */
-            .d-flex.gap-2 {
-                gap: 1rem;
+            .btn-info-modern:focus {
+                box-shadow: 0 0 0 3px rgb(17 8 178 / 0.2);
             }
 
-            /* Boutons de navigation en haut */
-            .d-flex.justify-content-between .btn {
-                margin-left: 0.5rem;
+            /* Actions de formulaire */
+            .form-actions {
+                display: flex;
+                justify-content: flex-end;
+                gap: 0.5rem;
+                margin-top: 2rem;
+                padding-top: 1.5rem;
+                border-top: 1px solid var(--gray-200);
             }
 
-            .d-flex.justify-content-between .btn:first-of-type {
-                margin-left: 0;
+            /* Responsiveness */
+            @media (max-width: 768px) {
+                .container {
+                    padding: 1rem 0.5rem;
+                }
+
+                .page-header {
+                    font-size: 1.5rem;
+                    flex-direction: column;
+                    align-items: flex-start;
+                    gap: 0.5rem;
+                    margin-bottom: 1rem;
+                }
+
+                .profile-card .card-body {
+                    padding: 1.5rem;
+                }
+
+                .profile-card .card-header {
+                    padding: 1rem;
+                }
+
+                .btn-modern {
+                    padding: 0.625rem 1.25rem;
+                    font-size: 0.8125rem;
+                }
+
+                .d-flex.justify-content-between {
+                    flex-direction: column;
+                    gap: 1rem;
+                }
+
+                .d-flex.gap-2 {
+                    gap: 0.75rem !important;
+                    flex-direction: column;
+                }
+
+                .form-actions {
+                    flex-direction: column;
+                    gap: 0.75rem;
+                }
             }
 
-            /* Animations */
-            @keyframes fadeInUp {
+            @media (max-width: 576px) {
+                .profile-card .card-body {
+                    padding: 1rem;
+                }
+
+                .profile-card .card-header {
+                    padding: 0.75rem;
+                }
+
+                .profile-card .card-header h5 {
+                    font-size: 1rem;
+                }
+
+                .page-header {
+                    font-size: 1.25rem;
+                }
+
+                .form-control-modern,
+                .form-select-modern {
+                    padding: 0.625rem 0.875rem;
+                }
+            }
+
+            /* Animation pour les champs en focus */
+            .form-control-modern:focus,
+            .form-select-modern:focus {
+                animation: focusGlow 0.3s ease-in-out;
+            }
+
+            @keyframes focusGlow {
+                0% {
+                    transform: scale(1);
+                }
+
+                50% {
+                    transform: scale(1.02);
+                }
+
+                100% {
+                    transform: scale(1);
+                }
+            }
+
+            /* Style pour les messages de validation */
+            .invalid-feedback {
+                animation: slideDown 0.3s ease-in-out;
+            }
+
+            @keyframes slideDown {
                 from {
                     opacity: 0;
-                    transform: translateY(30px);
+                    transform: translateY(-10px);
                 }
 
                 to {
@@ -300,127 +475,49 @@
                 }
             }
 
-            .card {
-                animation: fadeInUp 0.6s ease-out;
+            /* Animation pour la carte d'alerte */
+            .warning-alert {
+                animation: slideIn 0.3s ease-in-out;
             }
 
-            /* Responsive */
-            @media (max-width: 768px) {
-                .container {
-                    padding: 1rem 0.5rem;
+            @keyframes slideIn {
+                from {
+                    opacity: 0;
+                    transform: translateX(-10px);
                 }
 
-                .card-body {
-                    padding: 1.5rem;
+                to {
+                    opacity: 1;
+                    transform: translateX(0);
                 }
-
-                .container h2 {
-                    font-size: 1.4rem;
-                }
-
-                .d-flex.justify-content-between {
-                    flex-direction: column;
-                    gap: 1rem;
-                }
-
-                .d-flex.justify-content-between .btn {
-                    align-self: flex-start;
-                    margin: 0;
-                }
-
-                .d-flex.gap-2 {
-                    flex-direction: column;
-                    gap: 0.5rem;
-                }
-
-                .btn {
-                    width: 100%;
-                    text-align: center;
-                }
-
-                .row .col-md-6 {
-                    margin-bottom: 0.5rem;
-                }
-            }
-
-            /* États de focus améliorés */
-            .form-control:focus,
-            .form-select:focus,
-            .form-check-input:focus {
-                outline: none;
-            }
-
-            /* Amélioration de l'accessibilité */
-            .form-label {
-                cursor: pointer;
-            }
-
-            /* Spacing amélioré */
-            .mb-3 {
-                margin-bottom: 1.25rem;
-            }
-
-            .mb-4 {
-                margin-bottom: 1.5rem;
-            }
-
-            /* Card header icons */
-            .card-header i {
-                font-size: 1.1rem;
-            }
-
-            /* Hover effects sur les inputs */
-            .form-control:not(:focus):hover,
-            .form-select:not(:focus):hover {
-                transform: translateY(-1px);
-                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-            }
-
-            /* Style pour les messages d'aide */
-            .form-text.text-muted {
-                font-style: italic;
-                background: rgba(108, 117, 125, 0.05);
-                padding: 0.5rem;
-                border-radius: 6px;
-                border-left: 3px solid #6c757d;
-            }
-
-            /* Style spécifique pour les informations du compte */
-            .card.bg-light small.text-muted {
-                display: block;
-                line-height: 1.5;
-            }
-
-            .card.bg-light small.text-muted strong {
-                color: #495057;
             }
         </style>
     </x-slot>
 
     <div class="container py-4">
         {{-- En-tête --}}
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2>
-                <i class="fas fa-user-edit me-2"></i>
+        <div class="d-flex justify-content-between align-items-center mb-5">
+            <h1 class="page-header">
+                <i class="fas fa-user-edit me-3"></i>
                 Modifier l'utilisateur : {{ $user->name }}
-            </h2>
-            <div>
-                <a href="{{ route('admin.users.show', $user->id) }}" class="btn btn-info me-2">
-                    <i class="fas fa-eye me-1"></i>
+            </h1>
+            <div class="d-flex gap-2">
+                <a href="{{ route('admin.users.show', $user->id) }}" class="btn btn-modern btn-info-modern">
+                    <i class="fas fa-eye"></i>
                     Voir les détails
                 </a>
-                <a href="{{ route('admin.users.index') }}" class="btn btn-secondary">
-                    <i class="fas fa-arrow-left me-1"></i>
+                <a href="{{ route('admin.users.index') }}" class="btn btn-modern btn-secondary-modern">
+                    <i class="fas fa-arrow-left"></i>
                     Retour à la liste
                 </a>
             </div>
         </div>
 
         <div class="row justify-content-center">
-            <div class="col-md-8">
-                <div class="card shadow-sm">
-                    <div class="card-header bg-warning text-dark">
-                        <h5 class="mb-0">
+            <div class="col-lg-8">
+                <div class="profile-card">
+                    <div class="card-header">
+                        <h5>
                             <i class="fas fa-edit me-2"></i>
                             Modifier les informations
                         </h5>
@@ -431,14 +528,14 @@
                             @method('PUT')
 
                             {{-- Nom --}}
-                            <div class="mb-3">
-                                <label for="name" class="form-label">
-                                    <i class="fas fa-user me-2"></i>
+                            <div class="form-group-modern">
+                                <label for="name" class="form-label-modern">
+                                    <i class="fas fa-user"></i>
                                     Nom complet <span class="text-danger">*</span>
                                 </label>
-                                <input type="text" class="form-control @error('name') is-invalid @enderror"
+                                <input type="text" class="form-control-modern @error('name') is-invalid @enderror"
                                     id="name" name="name" value="{{ old('name', $user->name) }}" required
-                                    autocomplete="name">
+                                    autocomplete="name" placeholder="Entrez le nom complet">
                                 @error('name')
                                     <div class="invalid-feedback">
                                         {{ $message }}
@@ -447,14 +544,14 @@
                             </div>
 
                             {{-- Email --}}
-                            <div class="mb-3">
-                                <label for="email" class="form-label">
-                                    <i class="fas fa-envelope me-2"></i>
+                            <div class="form-group-modern">
+                                <label for="email" class="form-label-modern">
+                                    <i class="fas fa-envelope"></i>
                                     Adresse email <span class="text-danger">*</span>
                                 </label>
-                                <input type="email" class="form-control @error('email') is-invalid @enderror"
+                                <input type="email" class="form-control-modern @error('email') is-invalid @enderror"
                                     id="email" name="email" value="{{ old('email', $user->email) }}" required
-                                    autocomplete="email">
+                                    autocomplete="email" placeholder="nom@exemple.com">
                                 @error('email')
                                     <div class="invalid-feedback">
                                         {{ $message }}
@@ -463,12 +560,12 @@
                             </div>
 
                             {{-- Rôle --}}
-                            <div class="mb-3">
-                                <label for="role" class="form-label">
-                                    <i class="fas fa-user-tag me-2"></i>
+                            <div class="form-group-modern">
+                                <label for="role" class="form-label-modern">
+                                    <i class="fas fa-user-tag"></i>
                                     Rôle <span class="text-danger">*</span>
                                 </label>
-                                <select class="form-select @error('role') is-invalid @enderror" id="role"
+                                <select class="form-select-modern @error('role') is-invalid @enderror" id="role"
                                     name="role" required>
                                     <option value="">Sélectionnez un rôle</option>
                                     <option value="admin" {{ old('role', $user->role) == 'admin' ? 'selected' : '' }}>
@@ -491,15 +588,15 @@
                             </div>
 
                             {{-- Nouveau mot de passe --}}
-                            <div class="mb-3">
-                                <label for="password" class="form-label">
-                                    <i class="fas fa-lock me-2"></i>
+                            <div class="form-group-modern">
+                                <label for="password" class="form-label-modern">
+                                    <i class="fas fa-lock"></i>
                                     Nouveau mot de passe
-                                    <small class="text-muted">(Laissez vide pour ne pas changer)</small>
                                 </label>
-                                <input type="password" class="form-control @error('password') is-invalid @enderror"
-                                    id="password" name="password" autocomplete="new-password"
-                                    placeholder="Minimum 8 caractères">
+                                <input type="password"
+                                    class="form-control-modern @error('password') is-invalid @enderror" id="password"
+                                    name="password" autocomplete="new-password" placeholder="Minimum 8 caractères">
+                                <div class="help-text">Laissez vide pour ne pas changer le mot de passe</div>
                                 @error('password')
                                     <div class="invalid-feedback">
                                         {{ $message }}
@@ -508,73 +605,73 @@
                             </div>
 
                             {{-- Confirmation nouveau mot de passe --}}
-                            <div class="mb-3">
-                                <label for="password_confirmation" class="form-label">
-                                    <i class="fas fa-lock me-2"></i>
+                            <div class="form-group-modern">
+                                <label for="password_confirmation" class="form-label-modern">
+                                    <i class="fas fa-lock"></i>
                                     Confirmer le nouveau mot de passe
                                 </label>
-                                <input type="password" class="form-control" id="password_confirmation"
+                                <input type="password" class="form-control-modern" id="password_confirmation"
                                     name="password_confirmation" autocomplete="new-password"
                                     placeholder="Confirmez le nouveau mot de passe">
                             </div>
 
                             {{-- Statut --}}
-                            <div class="mb-4">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="is_active" name="is_active"
-                                        value="1" {{ old('is_active', $user->is_active) ? 'checked' : '' }}
+                            <div class="form-group-modern">
+                                <div class="form-check-modern">
+                                    <input class="form-check-input-modern" type="checkbox" id="is_active"
+                                        name="is_active" value="1"
+                                        {{ old('is_active', $user->is_active) ? 'checked' : '' }}
                                         {{ $user->id === auth()->id() ? 'disabled' : '' }}>
-                                    <label class="form-check-label" for="is_active">
+                                    <label class="form-check-label-modern" for="is_active">
                                         <i class="fas fa-toggle-on me-2"></i>
                                         Compte actif
                                     </label>
                                 </div>
                                 @if ($user->id === auth()->id())
-                                    <small class="form-text text-warning">
-                                        <i class="fas fa-exclamation-triangle me-1"></i>
+                                    <div class="warning-alert">
+                                        <i class="fas fa-exclamation-triangle"></i>
                                         Vous ne pouvez pas modifier le statut de votre propre compte
-                                    </small>
+                                    </div>
                                 @else
-                                    <small class="form-text text-muted">
+                                    <div class="help-text">
                                         Si décoché, l'utilisateur ne pourra pas se connecter
-                                    </small>
+                                    </div>
                                 @endif
                             </div>
 
                             {{-- Informations supplémentaires --}}
-                            <div class="mb-4">
-                                <div class="card bg-light">
-                                    <div class="card-body">
-                                        <h6 class="card-title">
-                                            <i class="fas fa-info-circle me-2"></i>
-                                            Informations du compte
-                                        </h6>
-                                        <div class="row">
-                                            <div class="col-md-6">
-                                                <small class="text-muted">
-                                                    <strong>Créé le :</strong>
-                                                    {{ $user->created_at->format('d/m/Y à H:i') }}
-                                                </small>
-                                            </div>
-                                            <div class="col-md-6">
-                                                <small class="text-muted">
-                                                    <strong>Dernière modification :</strong>
-                                                    {{ $user->updated_at->format('d/m/Y à H:i') }}
-                                                </small>
-                                            </div>
+                            <div class="form-group-modern">
+                                <div class="info-card">
+                                    <h6>
+                                        <i class="fas fa-info-circle"></i>
+                                        Informations du compte
+                                    </h6>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-2">
+                                            <small>
+                                                <strong>Créé le :</strong>
+                                                {{ $user->created_at->format('d/m/Y à H:i') }}
+                                            </small>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <small>
+                                                <strong>Dernière modification :</strong>
+                                                {{ $user->updated_at->format('d/m/Y à H:i') }}
+                                            </small>
                                         </div>
                                     </div>
                                 </div>
                             </div>
 
-                            {{-- Boutons --}}
-                            <div class="d-flex justify-content-end gap-2">
-                                <a href="{{ route('admin.users.index') }}" class="btn btn-secondary">
-                                    <i class="fas fa-times me-1"></i>
+                            {{-- Boutons d'action --}}
+                            <div class="form-actions">
+                                <a href="{{ route('admin.users.index') }}"
+                                    class="btn btn-modern btn-secondary-modern">
+                                    <i class="fas fa-times"></i>
                                     Annuler
                                 </a>
-                                <button type="submit" class="btn btn-warning">
-                                    <i class="fas fa-save me-1"></i>
+                                <button type="submit" class="btn btn-modern btn-warning-modern">
+                                    <i class="fas fa-save"></i>
                                     Mettre à jour
                                 </button>
                             </div>

@@ -8,7 +8,6 @@ use App\Models\Module;
 use App\Models\TestScenario;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Gate;
 
 class ProjectController extends Controller
 {
@@ -22,6 +21,7 @@ class ProjectController extends Controller
      */
     public function index(Request $request)
     {
+        /** @var User $user */
         $user = Auth::user();
 
         // Début de la requête de base
@@ -90,6 +90,7 @@ class ProjectController extends Controller
      */
     public function show(Project $project)
     {
+        /** @var User $user */
         $user = Auth::user();
 
         // Vérification des permissions
@@ -129,7 +130,10 @@ class ProjectController extends Controller
      */
     public function create()
     {
-        if (!Auth::user()->isManager()) {
+        /** @var User $user */
+        $user = Auth::user();
+        
+        if (!$user->isManager()) {
             abort(403, 'Seuls les managers peuvent créer des projets');
         }
 
@@ -145,7 +149,10 @@ class ProjectController extends Controller
      */
     public function store(Request $request)
     {
-        if (!Auth::user()->isManager()) {
+        /** @var User $user */
+        $user = Auth::user();
+        
+        if (!$user->isManager()) {
             abort(403, 'Seuls les managers peuvent créer des projets');
         }
 
@@ -203,7 +210,10 @@ class ProjectController extends Controller
      */
     public function edit(Project $project)
     {
-        if (!Auth::user()->isManager() || $project->created_by !== Auth::id()) {
+        /** @var User $user */
+        $user = Auth::user();
+        
+        if (!$user->isManager() || $project->created_by !== $user->id) {
             abort(403, 'Vous ne pouvez pas modifier ce projet');
         }
 
@@ -221,7 +231,10 @@ class ProjectController extends Controller
      */
     public function update(Request $request, Project $project)
     {
-        if (!Auth::user()->isManager() || $project->created_by !== Auth::id()) {
+        /** @var User $user */
+        $user = Auth::user();
+        
+        if (!$user->isManager() || $project->created_by !== $user->id) {
             abort(403, 'Vous ne pouvez pas modifier ce projet');
         }
 
@@ -248,7 +261,7 @@ class ProjectController extends Controller
         ]);
 
         // Mettre à jour les modules
-        $project->modules()->delete(); // Supprimer les anciens
+        $project->modules()->delete();
         if (!empty($validated['modules'])) {
             foreach ($validated['modules'] as $moduleName) {
                 if (!empty(trim($moduleName))) {
@@ -261,7 +274,7 @@ class ProjectController extends Controller
         }
 
         // Mettre à jour les testeurs assignés
-        $project->testers()->detach(); // Supprimer les anciennes assignations
+        $project->testers()->detach();
         if (!empty($validated['testers'])) {
             foreach ($validated['testers'] as $testerId) {
                 $project->testers()->attach($testerId, [
@@ -281,7 +294,10 @@ class ProjectController extends Controller
      */
     public function destroy(Project $project)
     {
-        if (!Auth::user()->isManager() || $project->created_by !== Auth::id()) {
+        /** @var User $user */
+        $user = Auth::user();
+        
+        if (!$user->isManager() || $project->created_by !== $user->id) {
             abort(403, 'Vous ne pouvez pas supprimer ce projet');
         }
 
@@ -296,7 +312,10 @@ class ProjectController extends Controller
      */
     public function assignTester(Request $request, Project $project)
     {
-        if (!Auth::user()->isManager() || $project->created_by !== Auth::id()) {
+        /** @var User $user */
+        $user = Auth::user();
+        
+        if (!$user->isManager() || $project->created_by !== $user->id) {
             abort(403, 'Vous ne pouvez pas assigner des testeurs à ce projet');
         }
 
@@ -329,7 +348,10 @@ class ProjectController extends Controller
      */
     public function removeTester(Request $request, Project $project)
     {
-        if (!Auth::user()->isManager() || $project->created_by !== Auth::id()) {
+        /** @var User $user */
+        $user = Auth::user();
+        
+        if (!$user->isManager() || $project->created_by !== $user->id) {
             abort(403, 'Vous ne pouvez pas retirer des testeurs de ce projet');
         }
 
@@ -348,15 +370,15 @@ class ProjectController extends Controller
     private function canViewProject(User $user, Project $project): bool
     {
         if ($user->isAdmin()) {
-            return true; // Admin voit tout
+            return true;
         }
 
         if ($user->isManager()) {
-            return $project->created_by === $user->id; // Manager voit ses projets
+            return $project->created_by === $user->id;
         }
 
         if ($user->isTesteurJunior()) {
-            return $project->testers()->where('user_id', $user->id)->exists(); // Testeur voit ses projets assignés
+            return $project->testers()->where('user_id', $user->id)->exists();
         }
 
         return false;
@@ -367,6 +389,7 @@ class ProjectController extends Controller
      */
     public function getDashboardStats()
     {
+        /** @var User $user */
         $user = Auth::user();
 
         if ($user->isAdmin()) {
@@ -394,7 +417,7 @@ class ProjectController extends Controller
                 'assigned_projects' => $user->projects()->count(),
                 'active_projects' => $user->projects()->where('status', 'active')->count(),
                 'total_scenarios' => TestScenario::whereIn('project_id', $user->projects()->pluck('id'))->count(),
-                'pending_tests' => 0, // À implémenter selon la logique des tests
+                'pending_tests' => 0,
             ];
         }
 

@@ -19,6 +19,7 @@ class AdminDashboardController extends Controller
             'newUsers' => User::where('created_at', '>=', Carbon::now()->subDays(30))->count(),
             'totalProjects' => Project::count(),
             'activeProjects' => Project::where('status', 'active')->count(),
+            'totalScenarios' => TestScenario::count(), // Ajout du nombre total de scénarios
         ];
 
         // Données pour les graphiques
@@ -26,6 +27,7 @@ class AdminDashboardController extends Controller
             'usersByRole' => $this->getUsersByRoleData(),
             'projectsByStatus' => $this->getProjectsByStatusData(),
             'monthlyProjects' => $this->getMonthlyProjectsData(),
+            'scenariosByProject' => $this->getScenariosByProjectData(),
         ];
 
         // Derniers projets créés
@@ -40,7 +42,7 @@ class AdminDashboardController extends Controller
             ->get();
 
         return view('admin.dashboard', compact(
-            'stats',
+            'stats', 
             'charts',
             'recentProjects',
             'recentUsers'
@@ -83,7 +85,7 @@ class AdminDashboardController extends Controller
     {
         $months = [];
         $data = [];
-
+        
         for ($i = 5; $i >= 0; $i--) {
             $month = Carbon::now()->subMonths($i);
             $months[] = $month->format('M Y');
@@ -96,6 +98,20 @@ class AdminDashboardController extends Controller
             'labels' => $months,
             'data' => $data,
             'color' => '#42A5F5'
+        ];
+    }
+
+    private function getScenariosByProjectData()
+    {
+        $projects = Project::withCount('testScenarios')
+            ->orderBy('test_scenarios_count', 'desc')
+            ->take(5)
+            ->get();
+
+        return [
+            'labels' => $projects->pluck('name')->toArray(),
+            'data' => $projects->pluck('test_scenarios_count')->toArray(),
+            'color' => '#66BB6A'
         ];
     }
 }

@@ -82,7 +82,7 @@
                     <div class="stat-label">Testeurs</div>
                     <div class="stat-change positive">
                         <i class="fas fa-vial"></i>
-                        {{ $charts['scenariosByProject']['data'][0] ?? 0 }} scénarios
+                        {{ $stats['totalScenarios'] }} scénarios
                     </div>
                 </div>
                 <div class="stat-progress">

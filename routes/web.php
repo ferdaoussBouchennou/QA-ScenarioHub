@@ -2,7 +2,6 @@
 // routes/web.php
 
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\TestCampaignController;
 use App\Http\Controllers\TestCaseController;
 use App\Http\Controllers\TestExecutionController;
@@ -10,6 +9,7 @@ use App\Http\Controllers\TestScenarioController;
 use App\Http\Controllers\WelcomeController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\Manager\ManagerDashboardController;
 use App\Http\Controllers\Testeur\TesteurDashboardController;
 use Illuminate\Support\Facades\Route;
@@ -67,6 +67,10 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
     Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
     Route::patch('users/{user}/toggle-status', [UserController::class, 'toggleStatus'])
         ->name('users.toggle-status');
+    
+    // Voir les projets
+    Route::get('/projects',[ProjectController::class,'index'])->name('projects.index');
+    Route::get('/projects/{project}',[ProjectController::class,'show'])->name('projects.show');
 });
 
 // Routes MANAGER

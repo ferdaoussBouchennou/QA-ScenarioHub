@@ -68,7 +68,8 @@
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link-modern {{ request()->routeIs('#') ? 'active' : '' }}" href="#">
+                    <a class="nav-link-modern {{ request()->routeIs('admin.projects*') ? 'active' : '' }}" 
+                        href="{{ route('admin.projects.index') }}">
                         <div class="nav-icon">
                             <i class="fas fa-folder-open"></i>
                         </div>

@@ -8,4 +8,15 @@ use Illuminate\Database\Eloquent\Model;
 class TestCampaign extends Model
 {
     use HasFactory;
+    protected $fillable = [
+        'name',
+        'description',
+        'status',
+        'project_id',
+    ];
+
+    public function project()
+    {
+        return $this->belongsTo(Project::class);
+    }
 }

@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Project;
 use App\Models\User;
 use App\Models\Module;
+use App\Models\Project;
+use App\Models\TestCase;
+use App\Models\TestStep;
 use App\Models\TestScenario;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -423,4 +425,134 @@ class ProjectController extends Controller
 
         return [];
     }
+    // Ajoutez ces méthodes au ProjectController
+
+/**
+ * Afficher les test cases d'un projet
+ */
+public function showTestCases(Project $project)
+{
+    /** @var User $user */
+    $user = Auth::user();
+
+    if (!$this->canViewProject($user, $project)) {
+        abort(403, 'Vous n\'avez pas accès à ce projet');
+    }
+
+    $testCases = $project->testCases()
+        ->with(['module', 'creator', 'scenario'])
+        ->orderBy('created_at', 'desc')
+        ->paginate(10);
+
+    $modules = $project->modules;
+    $scenarios = $project->testScenarios;
+
+    if ($user->isAdmin()) {
+        return view('admin.projects.test_cases', compact('project', 'testCases', 'modules', 'scenarios'));
+    }
+
+    if ($user->isManager()) {
+        return view('manager.projects.test_cases', compact('project', 'testCases', 'modules', 'scenarios'));
+    }
+
+    if ($user->isTesteurJunior()) {
+        return view('testeur.projects.test_cases', compact('project', 'testCases', 'modules', 'scenarios'));
+    }
+}
+
+/**
+ * Afficher les détails d'un test case
+ */
+public function showTestCase(Project $project, TestCase $testCase)
+{
+    /** @var User $user */
+    $user = Auth::user();
+
+    if (!$this->canViewProject($user, $project) || $testCase->scenario->project_id !== $project->id) {
+        abort(403, 'Vous n\'avez pas accès à ce test case');
+    }
+
+    $testCase->load(['steps', 'module', 'creator', 'scenario']);
+
+    if ($user->isAdmin()) {
+        return view('admin.projects.test_case_show', compact('project', 'testCase'));
+    }
+
+    if ($user->isManager()) {
+        return view('manager.projects.test_case_show', compact('project', 'testCase'));
+    }
+
+    if ($user->isTesteurJunior()) {
+        return view('testeur.projects.test_case_show', compact('project', 'testCase'));
+    }
+}
+
+/**
+ * Créer un nouveau test case
+ */
+public function createTestCase(Project $project)
+{
+    /** @var User $user */
+    $user = Auth::user();
+
+    if (!$user->isManager() || $project->created_by !== $user->id) {
+        abort(403, 'Seuls les managers peuvent créer des test cases');
+    }
+
+    $modules = $project->modules;
+    $scenarios = $project->testScenarios;
+
+    return view('manager.projects.test_case_create', compact('project', 'modules', 'scenarios'));
+}
+
+/**
+ * Enregistrer un nouveau test case
+ */
+public function storeTestCase(Request $request, Project $project)
+{
+    /** @var User $user */
+    $user = Auth::user();
+
+    if (!$user->isManager() || $project->created_by !== $user->id) {
+        abort(403, 'Seuls les managers peuvent créer des test cases');
+    }
+
+    $validated = $request->validate([
+        'title' => 'required|string|max:255',
+        'description' => 'nullable|string',
+        'preconditions' => 'nullable|string',
+        'expected_result' => 'required|string',
+        'status' => 'required|in:draft,ready,obsolete',
+        'priority' => 'required|in:low,medium,high,critical',
+        'test_scenario_id' => 'required|exists:test_scenarios,id,project_id,'.$project->id,
+        'module_id' => 'nullable|exists:modules,id,project_id,'.$project->id,
+        'steps' => 'required|array',
+        'steps.*.action' => 'required|string',
+        'steps.*.expected_result' => 'required|string',
+    ]);
+
+    $testCase = TestCase::create([
+        'title' => $validated['title'],
+        'description' => $validated['description'],
+        'preconditions' => $validated['preconditions'],
+        'expected_result' => $validated['expected_result'],
+        'status' => $validated['status'],
+        'priority' => $validated['priority'],
+        'test_scenario_id' => $validated['test_scenario_id'],
+        'module_id' => $validated['module_id'],
+        'created_by' => $user->id,
+    ]);
+
+    foreach ($validated['steps'] as $index => $step) {
+        TestStep::create([
+            'step_number' => $index + 1,
+            'action' => $step['action'],
+            'expected_result' => $step['expected_result'],
+            'test_case_id' => $testCase->id,
+        ]);
+    }
+
+    return redirect()->route('projects.test-cases.show', [$project, $testCase])
+        ->with('success', 'Test case créé avec succès');
+}
 }

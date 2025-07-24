@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('project_id')->constrained()->onDelete('cascade');
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
-            $table->enum('role',['admin','manager','testeur_junior'])->default('testeur_junior');
+            $table->enum('role',['manager','testeur_junior'])->default('testeur_junior');
             $table->timestamp('joined_at')->nullable();
             $table->foreignId('invited_by')->nullable()->constrained('users');
             $table->timestamps();

@@ -14,4 +14,9 @@ class TestScenario extends Model
     {
         return $this->belongsTo(Project::class);
     }
+
+    public function testCases()
+{
+    return $this->hasMany(TestCase::class);
+}
 }

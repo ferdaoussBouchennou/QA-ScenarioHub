@@ -19,4 +19,10 @@ class TestCampaign extends Model
     {
         return $this->belongsTo(Project::class);
     }
+
+    public function testCases()
+    {
+        return $this->belongsToMany(TestCase::class, 'campaign_test_cases')
+            ->withPivot('execution_status', 'executed_by', 'executed_at', 'notes');
+    }
 }

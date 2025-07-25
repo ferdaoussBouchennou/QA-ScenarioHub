@@ -10,6 +10,16 @@ class Project extends Model
 {
     use HasFactory;
 
+    protected $fillable = [
+        'name',
+        'description',
+        'created_by',
+        'status',
+        'version',
+        'start_date',
+        'end_date',
+    ];
+
     public function creator(){
         return $this->belongsTo(User::class,'created_by'); //ce modèle appartient à un utilisateur
     }

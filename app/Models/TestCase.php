@@ -7,35 +7,41 @@ use Illuminate\Database\Eloquent\Model;
 
 class TestCase extends Model
 {
-    use HasFactory;
-     protected $fillable=[
-        'title',
-        'description',
-        'preconditions',
-        'expected_result',
-        'test_scenario_id',
-        'module_id',
-        'created_by'
-     ];
+   use HasFactory;
 
-     public function scenario(){
-        return $this->belongTo(TestScenario::class,'test_scenario_id');
-     }
+   protected $fillable = [
+      'title',
+      'description',
+      'preconditions',
+      'expected_result',
+      'test_scenario_id',
+      'module_id',
+      'created_by'
+   ];
 
-     public function module(){
-        return $this->belongsTo(Module::class);
-     }
+   public function scenario()
+   {
+      return $this->belongsTo(TestScenario::class, 'test_scenario_id');
+   }
 
-     public function creator(){
-        return $this->belongsTo(User::class,'created_by');
-     }
+   public function module()
+   {
+      return $this->belongsTo(Module::class);
+   }
 
-     public function steps(){
-        return $this->hasMany(TestStep::class)->orderBy('step_number');
-     }
+   public function creator()
+   {
+      return $this->belongsTo(User::class, 'created_by');
+   }
 
-     public function campaigns(){
-        return $this->belongsToMany(TestCampaign::class,'campaign_test_cases')
-        ->withPivot('status', 'executed_by', 'executed_at', 'notes');
-     }
+   public function steps()
+   {
+      return $this->hasMany(TestStep::class)->orderBy('step_number');
+   }
+
+   public function campaigns()
+   {
+      return $this->belongsToMany(TestCampaign::class, 'campaign_test_cases')
+         ->withPivot('status', 'executed_by', 'executed_at', 'notes');
+   }
 }

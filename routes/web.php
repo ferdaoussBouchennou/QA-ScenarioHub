@@ -53,7 +53,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 // Routes ADMIN
 Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
-    
+
 
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
@@ -67,10 +67,41 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
     Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
     Route::patch('users/{user}/toggle-status', [UserController::class, 'toggleStatus'])
         ->name('users.toggle-status');
-    
+
     // Voir les projets
-    Route::get('/projects',[ProjectController::class,'index'])->name('projects.index');
-    Route::get('/projects/{project}',[ProjectController::class,'show'])->name('projects.show');
+    Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
+    Route::get('/projects/create', [ProjectController::class, 'create'])->name('projects.create');
+    Route::get('/projects/{project}/edit', [ProjectController::class, 'edit'])->name('projects.edit');
+    Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('projects.show');
+    // Routes pour les Scénarios de Test
+    Route::get('scenarios', [TestScenarioController::class, 'index'])->name('scenarios.index');
+    Route::get('scenarios/create', [TestScenarioController::class, 'create'])->name('scenarios.create');
+    Route::post('scenarios', [TestScenarioController::class, 'store'])->name('scenarios.store');
+    Route::get('scenarios/{testScenario}', [TestScenarioController::class, 'show'])->name('scenarios.show');
+    Route::get('scenarios/{testScenario}/edit', [TestScenarioController::class, 'edit'])->name('scenarios.edit');
+    Route::put('scenarios/{testScenario}', [TestScenarioController::class, 'update'])->name('scenarios.update');
+    Route::delete('scenarios/{testScenario}', [TestScenarioController::class, 'destroy'])->name('scenarios.destroy');
+
+    // Actions spécifiques admin pour les scénarios
+    Route::post('scenarios/{testScenario}/validate', [TestScenarioController::class, 'validate'])->name('scenarios.validate');
+    Route::post('scenarios/{testScenario}/reject', [TestScenarioController::class, 'reject'])->name('scenarios.reject');
+    Route::post('scenarios/bulk-action', [TestScenarioController::class, 'bulkAction'])->name('scenarios.bulk-action');
+
+    // Routes pour les Cas de Test
+    Route::get('test-cases', [TestCaseController::class, 'index'])->name('test-cases.index');
+    Route::get('test-cases/create', [TestCaseController::class, 'create'])->name('test-cases.create');
+    Route::post('test-cases', [TestCaseController::class, 'store'])->name('test-cases.store');
+    Route::get('test-cases/{testCase}', [TestCaseController::class, 'show'])->name('test-cases.show');
+    Route::get('test-cases/{testCase}/edit', [TestCaseController::class, 'edit'])->name('test-cases.edit');
+    Route::put('test-cases/{testCase}', [TestCaseController::class, 'update'])->name('test-cases.update');
+    Route::delete('test-cases/{testCase}', [TestCaseController::class, 'destroy'])->name('test-cases.destroy');
+
+    // Actions spécifiques admin pour les cas de test
+    Route::post('test-cases/bulk-action', [TestCaseController::class, 'bulkAction'])->name('test-cases.bulk-action');
+
+    // API Routes pour les données dynamiques
+    Route::get('api/scenarios-by-project', [TestCaseController::class, 'getScenariosByProject'])->name('api.scenarios-by-project');
+    Route::get('api/modules-by-project', [TestCaseController::class, 'getModulesByProject'])->name('api.modules-by-project');
 });
 
 // Routes MANAGER

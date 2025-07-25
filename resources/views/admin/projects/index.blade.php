@@ -11,13 +11,30 @@
                     <i class="fas fa-project-diagram me-3"></i>
                     Gestion des projets
                 </h1>
-                @if (auth()->user()->isManager())
-                    <a href="{{ route('projects.create') }}" class="btn btn-modern btn-add shadow-lg">
-                        <i class="fas fa-plus-circle me-2"></i>
+                <div>
+                    <a href="{{ route('projects.create') }}" class="btn btn-modern btn-primary">
+                        <i class="fas fa-plus me-2"></i>
                         Nouveau projet
                     </a>
-                @endif
+                </div>
             </div>
+
+            {{-- Messages de succès/erreur --}}
+            @if(session('success'))
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    {{ session('success') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            @endif
+
+            @if(session('error'))
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    {{ session('error') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            @endif
 
             {{-- Statistiques --}}
             <div class="row mb-5 g-4">
@@ -30,7 +47,7 @@
                             <h6 class="text-muted mb-2 text-uppercase" style="letter-spacing: 1px; font-weight: 600;">
                                 Total projets
                             </h6>
-                            <h2 class="stats-number mb-0">{{ $projects->count() }}</h2>
+                            <h2 class="stats-number mb-0">{{ $projects->total() }}</h2>
                         </div>
                     </div>
                 </div>
@@ -78,6 +95,7 @@
                     </div>
                 </div>
             </div>
+            
             {{-- Barre de recherche et filtres --}}
             <div class="card search-filter-card mb-4 shadow-sm">
                 <div class="card-body p-3">
@@ -92,7 +110,7 @@
                             </div>
                         </div>
 
-                        <div class="col-md-3">
+                        <div class="col-md-2">
                             <select name="status" class="form-select">
                                 <option value="">Tous les statuts</option>
                                 <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Actif
@@ -118,16 +136,18 @@
                             </div>
                         @endif
 
-                        <div class="col-md-2">
-                            <button type="submit" class="btn btn-primary w-100">
-                                <i class="fas fa-filter"></i> Filtrer
-                            </button>
+                        <div class="col-md-3">
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary flex-fill">
+                                    <i class="fas fa-filter"></i> Filtrer
+                                </button>
 
-                            @if (request()->hasAny(['search', 'status', 'manager']))
-                                <a href="{{ route('projects.index') }}" class="btn btn-outline-secondary w-100 mt-2">
-                                    <i class="fas fa-times"></i> Réinitialiser
-                                </a>
-                            @endif
+                                @if (request()->hasAny(['search', 'status', 'manager']))
+                                    <a href="{{ route('projects.index') }}" class="btn btn-outline-secondary">
+                                        <i class="fas fa-times"></i>
+                                    </a>
+                                @endif
+                            </div>
                         </div>
                     </form>
                 </div>
@@ -139,7 +159,7 @@
                     <div class="p-4 pb-0">
                         <h3 class="mb-4" style="color: #2c3e50; font-weight: 600;">
                             <i class="fas fa-list-ul me-3 icon-gradient"></i>
-                            Liste des projets
+                            Liste des projets ({{ $projects->total() }} projets)
                         </h3>
                     </div>
 
@@ -165,12 +185,32 @@
                                                     style="width: 40px; height: 40px; border-radius: 50%; background: var(--primary-gradient); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 1.1rem;">
                                                     {{ strtoupper(substr($project->name, 0, 1)) }}
                                                 </div>
-                                                <span class="fw-semibold">{{ $project->name }}</span>
+                                                <div>
+                                                    <div class="fw-semibold">{{ $project->name }}</div>
+                                                    @if($project->version)
+                                                        <small class="text-muted">v{{ $project->version }}</small>
+                                                    @endif
+                                                </div>
                                             </div>
                                         </td>
-                                        <td>{{ $project->creator->name }}</td>
-                                        <td>{{ $project->testScenarios->count() }}</td>
-                                        <td>{{ $project->testers->count() }}</td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="avatar-circle me-2"
+                                                    style="width: 30px; height: 30px; border-radius: 50%; background: var(--warning-gradient); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 0.9rem;">
+                                                    {{ strtoupper(substr($project->creator->name, 0, 1)) }}
+                                                </div>
+                                                <div>
+                                                    <div>{{ $project->creator->name }}</div>
+                                                    <small class="text-muted">{{ $project->creator->email }}</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info">{{ $project->test_scenarios_count ?? $project->testScenarios->count() }}</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-success">{{ $project->testers_count ?? $project->testers->count() }}</span>
+                                        </td>
                                         <td>
                                             @switch($project->status)
                                                 @case('active')
@@ -201,26 +241,18 @@
                                                     <i class="fas fa-eye"></i>
                                                 </a>
 
-                                                @if (auth()->user()->isManager() && $project->created_by == auth()->id())
-                                                    {{-- Bouton Modifier --}}
-                                                    <a href="{{ route('projects.edit', $project->id) }}"
-                                                        class="btn btn-modern btn-edit btn-sm" title="Modifier">
-                                                        <i class="fas fa-edit"></i>
-                                                    </a>
+                                                {{-- Bouton Modifier --}}
+                                                <a href="{{ route('projects.edit', $project->id) }}"
+                                                    class="btn btn-modern btn-edit btn-sm" title="Modifier le projet">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
 
-                                                    {{-- Bouton Supprimer --}}
-                                                    <form method="POST"
-                                                        action="{{ route('projects.destroy', $project->id) }}"
-                                                        style="display:inline-block;">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <button type="submit"
-                                                            class="btn btn-modern btn-delete btn-sm" title="Supprimer"
-                                                            onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce projet ? Cette action est irréversible.')">
-                                                            <i class="fas fa-trash-alt"></i>
-                                                        </button>
-                                                    </form>
-                                                @endif
+                                                {{-- Bouton Supprimer --}}
+                                                <button type="button" class="btn btn-modern btn-delete btn-sm" 
+                                                    title="Supprimer le projet" 
+                                                    onclick="confirmDelete('{{ $project->id }}', '{{ $project->name }}')">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
                                             </div>
                                         </td>
                                     </tr>
@@ -230,19 +262,83 @@
                                                 <div class="empty-state">
                                                     <i class="fas fa-project-diagram"></i>
                                                     <h5 class="mt-3 mb-2">Aucun projet trouvé</h5>
-                                                    <p class="text-muted">Commencez par créer votre premier projet</p>
+                                                    <p class="text-muted">
+                                                        @if(request()->hasAny(['search', 'status', 'manager']))
+                                                            Aucun projet ne correspond à vos critères de recherche
+                                                        @else
+                                                            Commencez par créer votre premier projet
+                                                        @endif
+                                                    </p>
+                                                    @if(!request()->hasAny(['search', 'status', 'manager']))
+                                                        <a href="{{ route('projects.create') }}" class="btn btn-primary mt-3">
+                                                            <i class="fas fa-plus me-2"></i>Créer un projet
+                                                        </a>
+                                                    @endif
                                                 </div>
                                             </td>
                                         </tr>
                                     @endforelse
                                 </tbody>
                             </table>
-                            <div class="p-4">
-                                {{ $projects->appends(request()->query())->links() }}
-                            </div>
+                            
+                            @if($projects->hasPages())
+                                <div class="p-4">
+                                    {{ $projects->appends(request()->query())->links() }}
+                                </div>
+                            @endif
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </x-app-layout>
+
+    {{-- Modal de confirmation de suppression --}}
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title text-danger" id="deleteModalLabel">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Confirmer la suppression
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Êtes-vous sûr de vouloir supprimer le projet <strong id="projectName"></strong> ?</p>
+                    <div class="alert alert-warning">
+                        <i class="fas fa-warning me-2"></i>
+                        Cette action est irréversible et supprimera également tous les scénarios, cas de test et campagnes associés.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <form id="deleteForm" method="POST" style="display: inline;">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash me-2"></i>Supprimer définitivement
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function confirmDelete(projectId, projectName) {
+            document.getElementById('projectName').textContent = projectName;
+            document.getElementById('deleteForm').action = `/projects/${projectId}`;
+            
+            var deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            deleteModal.show();
+        }
+
+        // Auto-hide alerts après 5 secondes
+        setTimeout(function() {
+            var alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function(alert) {
+                var bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+    </script>
+</x-app-layout>

@@ -79,6 +79,18 @@
                         </div>
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link-modern {{ request()->routeIs('test-scenarios*') ? 'active' : '' }}"
+                        href="{{ route('admin.scenarios.index') }}">
+                        <div class="nav-icon">
+                            <i class="fas fa-vial"></i>
+                        </div>
+                        <span>Scénarios de test</span>
+                        <div class="nav-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </a>
+                </li>
 
                 {{-- Navigation pour Manager --}}
             @elseif(auth()->user()->role === 'manager')

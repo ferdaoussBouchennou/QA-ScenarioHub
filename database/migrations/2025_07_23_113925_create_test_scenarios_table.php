@@ -14,8 +14,13 @@ return new class extends Migration
         Schema::create('test_scenarios', function (Blueprint $table) {
             $table->id();
             $table->string('title');
-            $table->foreignId('project_id')->constrained()->onDelete('cascade');
             $table->text('description')->nullable();
+            $table->foreignId('project_id')->constrained()->onDelete('cascade');
+            $table->foreignId('created_by')->constrained('users')->onDelete('cascade');
+            $table->enum('validation_status', ['pending', 'validated', 'rejected'])->default('pending');
+            $table->foreignId('validated_by')->nullable()->constrained('users')->onDelete('set null');
+            $table->timestamp('validated_at')->nullable();
+            $table->text('rejection_reason')->nullable();
             $table->timestamps();
         });
     }

@@ -74,21 +74,33 @@
                                     <i class="fas fa-user-tag"></i>
                                     Rôle <span class="text-danger">*</span>
                                 </label>
-                                <select class="form-select-modern @error('role') is-invalid @enderror" id="role"
-                                    name="role" required>
-                                    <option value="">Sélectionnez un rôle</option>
-                                    <option value="admin" {{ old('role', $user->role) == 'admin' ? 'selected' : '' }}>
-                                        Administrateur
-                                    </option>
-                                    <option value="manager"
-                                        {{ old('role', $user->role) == 'manager' ? 'selected' : '' }}>
-                                        Manager
-                                    </option>
-                                    <option value="testeur_junior"
-                                        {{ old('role', $user->role) == 'testeur_junior' ? 'selected' : '' }}>
-                                        Testeur Junior
-                                    </option>
-                                </select>
+                                @if ($user->role === 'testeur_junior')
+                                    <select class="form-select-modern @error('role') is-invalid @enderror"
+                                        id="role" name="role" required>
+                                        <option value="">Sélectionnez un rôle</option>
+                                        <option value="testeur_junior"
+                                            {{ old('role', $user->role) == 'testeur_junior' ? 'selected' : '' }}>
+                                            Testeur Junior
+                                        </option>
+                                        <option value="manager"
+                                            {{ old('role', $user->role) == 'manager' ? 'selected' : '' }}>
+                                            Manager
+                                        </option>
+                                    </select>
+                                    @error('role')
+                                        <div class="invalid-feedback">
+                                            {{ $message }}
+                                        </div>
+                                    @enderror
+                                @else
+                                    <input type="text" class="form-control-modern"
+                                        value="{{ ucfirst($user->role) }}" disabled>
+                                    <input type="hidden" name="role" value="{{ $user->role }}">
+                                    <div class="help-text">
+                                        Le rôle ne peut pas être modifié pour un {{ $user->role }}.
+                                    </div>
+                                @endif
+
                                 @error('role')
                                     <div class="invalid-feedback">
                                         {{ $message }}

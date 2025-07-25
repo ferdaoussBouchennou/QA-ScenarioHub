@@ -91,6 +91,29 @@
                         </div>
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link-modern {{ request()->routeIs('test-campaigns*') ? 'active' : '' }}"
+                        href="{{ route('test-campaigns.index') }}">
+                        <div class="nav-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <span>Campagnes de test</span>
+                        <div class="nav-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link-modern" href="#">
+                        <div class="nav-icon">
+                            <i class="fas fa-download"></i>
+                        </div>
+                        <span>Export</span>
+                        <div class="nav-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </a>
+                </li>
 
                 {{-- Navigation pour Manager --}}
             @elseif(auth()->user()->role === 'manager')

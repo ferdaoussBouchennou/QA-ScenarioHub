@@ -64,46 +64,7 @@
             </div>
         </div>
 
-        <!-- Messages de succès/erreur -->
-        @if(session('success'))
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                {{ session('success') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        @endif
-
-        <!-- Actions en lot -->
-        <div class="card shadow-sm mb-4">
-            <div class="card-body">
-                <form method="POST" action="{{ route('admin.scenarios.bulk-action') }}" id="bulkActionForm">
-                    @csrf
-                    <div class="row g-3 align-items-end">
-                        <div class="col-md-3">
-                            <label for="bulk_action" class="form-label">Actions en lot</label>
-                            <select class="form-select" id="bulk_action" name="action">
-                                <option value="">Sélectionner une action</option>
-                                <option value="validate">Valider les scénarios</option>
-                                <option value="reject">Rejeter les scénarios</option>
-                                <option value="delete">Supprimer les scénarios</option>
-                            </select>
-                        </div>
-                        <div class="col-md-6" id="rejectionReasonDiv" style="display: none;">
-                            <label for="rejection_reason" class="form-label">Raison du rejet</label>
-                            <textarea class="form-control" 
-                                      id="rejection_reason" 
-                                      name="rejection_reason" 
-                                      rows="2" 
-                                      placeholder="Expliquez pourquoi ces scénarios sont rejetés..."></textarea>
-                        </div>
-                        <div class="col-md-3">
-                            <button type="submit" class="btn btn-warning" id="bulkActionBtn" disabled>
-                                <i class="fas fa-check"></i> Exécuter
-                            </button>
-                        </div>
-                    </div>
-                </form>
-            </div>
-        </div>
+        
 
         <!-- Liste des scénarios -->
         <div class="card shadow-sm">

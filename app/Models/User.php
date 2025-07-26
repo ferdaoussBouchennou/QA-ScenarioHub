@@ -75,5 +75,20 @@ class User extends Authenticatable
 {
     return $this->hasMany(Project::class, 'created_by');
 }
+public function executedTests()
+{
+    return $this->hasMany(TestExecution::class, 'executed_by');
+}
+
+public function getExecutionStatsAttribute()
+{
+    return [
+        'total' => $this->executedTests()->count(),
+        'passed' => $this->executedTests()->where('status', 'passed')->count(),
+        'failed' => $this->executedTests()->where('status', 'failed')->count(),
+        'blocked' => $this->executedTests()->where('status', 'blocked')->count(),
+        'skipped' => $this->executedTests()->where('status', 'skipped')->count(),
+    ];
+}
     
 }

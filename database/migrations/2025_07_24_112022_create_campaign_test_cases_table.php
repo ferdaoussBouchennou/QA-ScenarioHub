@@ -11,16 +11,17 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('campaign_test_cases', function (Blueprint $table) {
+         Schema::create('campaign_test_cases', function (Blueprint $table) {
             $table->id();
             $table->foreignId('test_campaign_id')->constrained()->onDelete('cascade');
             $table->foreignId('test_case_id')->constrained()->onDelete('cascade');
-            $table->enum('status', ['not_executed', 'passed', 'failed', 'blocked'])->default('not_executed');
+            $table->enum('execution_status', ['passed', 'failed', 'blocked', 'skipped'])->nullable();
             $table->foreignId('executed_by')->nullable()->constrained('users')->onDelete('set null');
             $table->timestamp('executed_at')->nullable();
             $table->text('notes')->nullable();
             $table->timestamps();
 
+            // Éviter les doublons
             $table->unique(['test_campaign_id', 'test_case_id']);
         });
     }

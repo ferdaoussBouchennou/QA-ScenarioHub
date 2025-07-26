@@ -358,39 +358,4 @@
     }
 }
 
-/* Animation pour les champs en focus */
-.form-control:focus,
-.form-select:focus {
-    animation: focusGlow 0.3s ease-in-out;
-}
 
-@keyframes focusGlow {
-    0% {
-        transform: scale(1);
-    }
-
-    50% {
-        transform: scale(1.02);
-    }
-
-    100% {
-        transform: scale(1);
-    }
-}
-
-/* Style pour les messages de validation */
-.invalid-feedback {
-    animation: slideDown 0.3s ease-in-out;
-}
-
-@keyframes slideDown {
-    from {
-        opacity: 0;
-        transform: translateY(-10px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}

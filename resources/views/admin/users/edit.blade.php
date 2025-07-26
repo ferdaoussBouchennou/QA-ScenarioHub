@@ -137,14 +137,12 @@
                             </div>
 
                             {{-- Statut --}}
-                            <div class="form-group-modern">
-                                <div class="form-check-modern">
-                                    <input class="form-check-input-modern" type="checkbox" id="is_active"
-                                        name="is_active" value="1"
-                                        {{ old('is_active', $user->is_active) ? 'checked' : '' }}
+                            <div class="mb-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="is_active" name="is_active"
+                                        value="1" {{ old('is_active', $user->is_active) ? 'checked' : '' }}
                                         {{ $user->id === auth()->id() ? 'disabled' : '' }}>
-                                    <label class="form-check-label-modern" for="is_active">
-                                        <i class="fas fa-toggle-on me-2"></i>
+                                    <label class="form-check-label" for="is_active">
                                         Compte actif
                                     </label>
                                 </div>

@@ -44,4 +44,13 @@ class TestCase extends Model
       return $this->belongsToMany(TestCampaign::class, 'campaign_test_cases')
          ->withPivot('status', 'executed_by', 'executed_at', 'notes');
    }
+   public function executions()
+{
+    return $this->hasMany(TestExecution::class)->orderBy('executed_at', 'desc');
+}
+
+public function latestExecution()
+{
+    return $this->hasOne(TestExecution::class)->latestOfMany('executed_at');
+}
 }

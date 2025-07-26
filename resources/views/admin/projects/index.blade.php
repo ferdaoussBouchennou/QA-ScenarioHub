@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <link rel="stylesheet" href="{{ asset('css/admin/project_index.css') }}">
+        <link rel="stylesheet" href="{{ asset('css/admin/common_index.css') }}">
     </x-slot>
 
     <div class="container">
@@ -12,95 +12,73 @@
                     Gestion des projets
                 </h1>
                 <div>
-                    <a href="{{ route('projects.create') }}" class="btn btn-modern btn-primary">
+                    <a href="{{ route('projects.create') }}" class="btn btn-modern btn-add shadow-lg">
                         <i class="fas fa-plus me-2"></i>
                         Nouveau projet
                     </a>
                 </div>
             </div>
 
-            {{-- Messages de succès/erreur --}}
-            @if(session('success'))
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    <i class="fas fa-check-circle me-2"></i>
-                    {{ session('success') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            @endif
-
-            @if(session('error'))
-                <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                    <i class="fas fa-exclamation-circle me-2"></i>
-                    {{ session('error') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            @endif
-
             {{-- Statistiques --}}
-            <div class="row mb-5 g-4">
-                <div class="col-md-3">
-                    <div class="card stats-card primary shadow-sm h-100">
-                        <div class="card-body h-100 d-flex flex-column justify-content-center text-center py-4">
-                            <div class="mb-3">
-                                <i class="fas fa-project-diagram icon-gradient" style="font-size: 2.5rem;"></i>
-                            </div>
-                            <h6 class="text-muted mb-2 text-uppercase" style="letter-spacing: 1px; font-weight: 600;">
-                                Total projets
-                            </h6>
-                            <h2 class="stats-number mb-0">{{ $projects->total() }}</h2>
+            <div class="stats-container">
+                <!-- Carte "Total Projets" -->
+                <div class="stats-card-user primary">
+                    <div class="stats-header">
+                        <h3 class="stats-title">Total projets</h3>
+                        <div class="stats-icon primary">
+                            <i class="fas fa-project-diagram"></i>
                         </div>
+                    </div>
+                    <div class="stats-content">
+                        <div class="stats-value">{{ $projects->total() }}</div>
                     </div>
                 </div>
 
-                <div class="col-md-3">
-                    <div class="card stats-card info shadow-sm h-100">
-                        <div class="card-body h-100 d-flex flex-column justify-content-center text-center py-4">
-                            <div class="mb-3">
-                                <i class="fas fa-calendar-plus icon-gradient" style="font-size: 2.5rem;"></i>
-                            </div>
-                            <h6 class="text-muted mb-2 text-uppercase" style="letter-spacing: 1px; font-weight: 600;">
-                                Projets actifs
-                            </h6>
-                            <h2 class="stats-number mb-0">{{ $projects->where('status', 'active')->count() }}</h2>
+                <!-- Carte "Projets actifs" -->
+                <div class="stats-card-user success">
+                    <div class="stats-header">
+                        <h3 class="stats-title">Projets actifs</h3>
+                        <div class="stats-icon success">
+                            <i class="fas fa-check"></i>
                         </div>
+                    </div>
+                    <div class="stats-content">
+                        <div class="stats-value">{{ $projects->where('status', 'active')->count() }}</div>
                     </div>
                 </div>
 
-                <div class="col-md-3">
-                    <div class="card stats-card warning shadow-sm h-100">
-                        <div class="card-body h-100 d-flex flex-column justify-content-center text-center py-4">
-                            <div class="mb-3">
-                                <i class="fas fa-user-tie icon-gradient" style="font-size: 2.5rem;"></i>
-                            </div>
-                            <h6 class="text-muted mb-2 text-uppercase" style="letter-spacing: 1px; font-weight: 600;">
-                                Managers
-                            </h6>
-                            <h2 class="stats-number mb-0">{{ App\Models\User::where('role', 'manager')->count() }}</h2>
+                <!-- Carte "Managers" -->
+                <div class="stats-card-user danger">
+                    <div class="stats-header">
+                        <h3 class="stats-title">Managers</h3>
+                        <div class="stats-icon danger">
+                            <i class="fas fa-user-tie"></i>
                         </div>
+                    </div>
+                    <div class="stats-content">
+                        <div class="stats-value">{{ App\Models\User::where('role', 'manager')->count() }}</div>
                     </div>
                 </div>
 
-                <div class="col-md-3">
-                    <div class="card stats-card success shadow-sm h-100">
-                        <div class="card-body h-100 d-flex flex-column justify-content-center text-center py-4">
-                            <div class="mb-3">
-                                <i class="fas fa-user-graduate icon-gradient" style="font-size: 2.5rem;"></i>
-                            </div>
-                            <h6 class="text-muted mb-2 text-uppercase" style="letter-spacing: 1px; font-weight: 600;">
-                                Testeurs junior
-                            </h6>
-                            <h2 class="stats-number mb-0">
-                                {{ App\Models\User::where('role', 'testeur_junior')->count() }}</h2>
+                <!-- Carte "Testeurs Juniors" -->
+                <div class="stats-card-user info">
+                    <div class="stats-header">
+                        <h3 class="stats-title">Testeurs Juniors</h3>
+                        <div class="stats-icon info">
+                            <i class="fas fa-user-graduate"></i>
                         </div>
+                    </div>
+                    <div class="stats-content">
+                        <div class="stats-value">{{ App\Models\User::where('role', 'testeur_junior')->count() }}</div>
                     </div>
                 </div>
             </div>
-            
+
             {{-- Barre de recherche et filtres --}}
             <div class="card search-filter-card mb-4 shadow-sm">
-                <div class="card-body p-3">
+                <div class="card-body p-4">
                     <form action="{{ route('projects.index') }}" method="GET" class="row g-3 align-items-center">
-                        <div class="col-md-4">
+                        <div class="col-md-5">
                             <div class="input-group">
                                 <span class="input-group-text bg-white border-end-0">
                                     <i class="fas fa-search text-muted"></i>
@@ -113,12 +91,9 @@
                         <div class="col-md-2">
                             <select name="status" class="form-select">
                                 <option value="">Tous les statuts</option>
-                                <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Actif
-                                </option>
-                                <option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>Inactif
-                                </option>
-                                <option value="archived" {{ request('status') == 'archived' ? 'selected' : '' }}>
-                                    Archivé</option>
+                                <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Actif</option>
+                                <option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>Inactif</option>
+                                <option value="archived" {{ request('status') == 'archived' ? 'selected' : '' }}>Archivé</option>
                             </select>
                         </div>
 
@@ -136,7 +111,7 @@
                             </div>
                         @endif
 
-                        <div class="col-md-3">
+                        <div class="col">
                             <div class="d-flex gap-2">
                                 <button type="submit" class="btn btn-primary flex-fill">
                                     <i class="fas fa-filter"></i> Filtrer
@@ -195,10 +170,6 @@
                                         </td>
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                <div class="avatar-circle me-2"
-                                                    style="width: 30px; height: 30px; border-radius: 50%; background: var(--warning-gradient); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 0.9rem;">
-                                                    {{ strtoupper(substr($project->creator->name, 0, 1)) }}
-                                                </div>
                                                 <div>
                                                     <div>{{ $project->creator->name }}</div>
                                                     <small class="text-muted">{{ $project->creator->email }}</small>
@@ -206,10 +177,10 @@
                                             </div>
                                         </td>
                                         <td>
-                                            <span class="badge bg-info">{{ $project->test_scenarios_count ?? $project->testScenarios->count() }}</span>
+                                            <span class="badge bg-success" style="font-size: 0.8rem;">{{ $project->test_scenarios_count ?? $project->testScenarios->count() }}</span>
                                         </td>
                                         <td>
-                                            <span class="badge bg-success">{{ $project->testers_count ?? $project->testers->count() }}</span>
+                                            <span class="badge bg-primary" style="font-size: 0.8rem;">{{ $project->testers_count ?? $project->testers->count() }}</span>
                                         </td>
                                         <td>
                                             @switch($project->status)
@@ -256,41 +227,41 @@
                                             </div>
                                         </td>
                                     </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="7">
-                                                <div class="empty-state">
-                                                    <i class="fas fa-project-diagram"></i>
-                                                    <h5 class="mt-3 mb-2">Aucun projet trouvé</h5>
-                                                    <p class="text-muted">
-                                                        @if(request()->hasAny(['search', 'status', 'manager']))
-                                                            Aucun projet ne correspond à vos critères de recherche
-                                                        @else
-                                                            Commencez par créer votre premier projet
-                                                        @endif
-                                                    </p>
-                                                    @if(!request()->hasAny(['search', 'status', 'manager']))
-                                                        <a href="{{ route('projects.create') }}" class="btn btn-primary mt-3">
-                                                            <i class="fas fa-plus me-2"></i>Créer un projet
-                                                        </a>
+                                @empty
+                                    <tr>
+                                        <td colspan="7">
+                                            <div class="empty-state">
+                                                <i class="fas fa-project-diagram"></i>
+                                                <h5 class="mt-3 mb-2">Aucun projet trouvé</h5>
+                                                <p class="text-muted">
+                                                    @if(request()->hasAny(['search', 'status', 'manager']))
+                                                        Aucun projet ne correspond à vos critères de recherche
+                                                    @else
+                                                        Commencez par créer votre premier projet
                                                     @endif
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    @endforelse
-                                </tbody>
-                            </table>
-                            
-                            @if($projects->hasPages())
-                                <div class="p-4">
-                                    {{ $projects->appends(request()->query())->links() }}
-                                </div>
-                            @endif
-                        </div>
+                                                </p>
+                                                @if(!request()->hasAny(['search', 'status', 'manager']))
+                                                    <a href="{{ route('projects.create') }}" class="btn btn-primary mt-3">
+                                                        <i class="fas fa-plus me-2"></i>Créer un projet
+                                                    </a>
+                                                @endif
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                        
+                        @if($projects->hasPages())
+                            <div class="p-4">
+                                {{ $projects->appends(request()->query())->links() }}
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>
         </div>
+    </div>
 
     {{-- Modal de confirmation de suppression --}}
     <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
@@ -331,14 +302,5 @@
             var deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
             deleteModal.show();
         }
-
-        // Auto-hide alerts après 5 secondes
-        setTimeout(function() {
-            var alerts = document.querySelectorAll('.alert');
-            alerts.forEach(function(alert) {
-                var bsAlert = new bootstrap.Alert(alert);
-                bsAlert.close();
-            });
-        }, 5000);
     </script>
 </x-app-layout>

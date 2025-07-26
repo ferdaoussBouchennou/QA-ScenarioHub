@@ -190,14 +190,13 @@
 }
 
 /* Cases à cocher modernes */
-.form-check-modern {
+/* Cases à cocher */
+.form-check {
     padding-left: 0;
     margin-bottom: 0.5rem;
-    display: flex;
-    align-items: center;
 }
 
-.form-check-input-modern {
+.form-check-input {
     border: 2px solid var(--gray-300);
     border-radius: var(--radius-sm);
     width: 1.125rem;
@@ -207,17 +206,17 @@
     transition: all 0.15s ease-in-out;
 }
 
-.form-check-input-modern:checked {
+.form-check-input:checked {
     background-color: var(--success-color);
     border-color: var(--success-color);
 }
 
-.form-check-input-modern:focus {
+.form-check-input:focus {
     border-color: var(--primary-color);
     box-shadow: 0 0 0 3px rgb(37 99 235 / 0.1);
 }
 
-.form-check-label-modern {
+.form-check-label {
     color: var(--gray-700);
     font-weight: 500;
     font-size: 0.875rem;
@@ -226,9 +225,8 @@
     align-items: center;
 }
 
-.form-check-label-modern i {
-    color: #059669 !important;
-    margin-right: 0.5rem;
+.form-check-label i {
+    color: var(--success-color);
 }
 
 /* Texte d'aide */

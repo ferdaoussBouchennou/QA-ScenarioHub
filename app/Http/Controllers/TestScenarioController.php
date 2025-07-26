@@ -184,7 +184,7 @@ class TestScenarioController extends Controller
             'validated_at' => $user->isAdmin() ? now() : null,
         ]);
 
-        return redirect()->route('scenarios.show', $scenario)
+        return redirect()->route('admin.scenarios.show', $scenario)
             ->with('success', 'Scénario créé avec succès!');
     }
 
@@ -279,7 +279,7 @@ class TestScenarioController extends Controller
         $scenarioTitle = $testScenario->title;
         $testScenario->delete();
 
-        return redirect()->route('scenarios.index')
+        return redirect()->route('admin.scenarios.index')
             ->with('success', "Le scénario '{$scenarioTitle}' a été supprimé avec succès!");
     }
 

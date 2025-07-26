@@ -1,108 +1,193 @@
 <x-app-layout>
+    {{-- Slot pour inclure des styles spécifiques --}}
     <x-slot name="header">
-        
+        <link rel="stylesheet" href="{{ asset('css/admin/common_index.css') }}">
     </x-slot>
 
-    <div class="py-4">
+    <div class="container">
         <div class="container py-4">
-             {{-- En-tête --}}
+            {{-- En-tête --}}
             <div class="d-flex justify-content-between align-items-center mb-5">
                 <h1 class="page-header">
                     <i class="fas fa-project-diagram me-3"></i>
                     Gestion des Scénarios de Test
                 </h1>
-                <div>
-                    <a href="{{ route('admin.scenarios.create') }}" class="btn btn-modern btn-add shadow-lg">
-                        <i class="fas fa-plus me-2"></i>
-                        Nouveau Scénario
-                    </a>
+                <a href="{{ route('admin.scenarios.create') }}" class="btn btn-modern btn-add shadow-lg">
+                    <i class="fas fa-plus me-2"></i>
+                    Nouveau Scénario
+                </a>
+            </div>
+
+            {{-- Statistiques --}}
+            <div class="stats-container">
+                <!-- Carte "Total scénarios" -->
+                <div class="stats-card-user primary">
+                    <div class="stats-header">
+                        <h3 class="stats-title">Total scénarios</h3>
+                        <div class="stats-icon primary">
+                            <i class="fas fa-project-diagram"></i>
+                        </div>
+                    </div>
+                    <div class="stats-content">
+                        <div class="stats-value">{{ $scenarios->total() }}</div>
+                    </div>
+                </div>
+
+                <!-- Carte "En attente de validation" -->
+                <div class="stats-card-user warning">
+                    <div class="stats-header">
+                        <h3 class="stats-title">En attente</h3>
+                        <div class="stats-icon warning">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                    </div>
+                    <div class="stats-content">
+                        <div class="stats-value">{{ $scenarios->where('validation_status', 'pending')->count() }}</div>
+                    </div>
+                </div>
+
+                <!-- Carte "Validés" -->
+                <div class="stats-card-user success">
+                    <div class="stats-header">
+                        <h3 class="stats-title">Validés</h3>
+                        <div class="stats-icon success">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                    </div>
+                    <div class="stats-content">
+                        <div class="stats-value">{{ $scenarios->where('validation_status', 'validated')->count() }}</div>
+                    </div>
+                </div>
+
+                <!-- Carte "Rejetés" -->
+                <div class="stats-card-user danger">
+                    <div class="stats-header">
+                        <h3 class="stats-title">Rejetés</h3>
+                        <div class="stats-icon danger">
+                            <i class="fas fa-times-circle"></i>
+                        </div>
+                    </div>
+                    <div class="stats-content">
+                        <div class="stats-value">{{ $scenarios->where('validation_status', 'rejected')->count() }}</div>
+                    </div>
                 </div>
             </div>
-            <!-- Filtres -->
-            <div class="card mb-4">
-                <div class="card-body">
-                    <form method="GET" action="{{ route('admin.scenarios.index') }}" class="row g-3">
+
+            {{-- Barre de recherche et filtres --}}
+            <div class="card search-filter-card mb-4 shadow-sm">
+                <div class="card-body p-4">
+                    <form method="GET" action="{{ route('admin.scenarios.index') }}" class="row g-3 align-items-center">
                         <div class="col-md-4">
-                            <label for="search" class="form-label">Recherche</label>
-                            <input type="text" 
-                                   class="form-control" 
-                                   id="search" 
-                                   name="search" 
-                                   value="{{ request('search') }}" 
-                                   placeholder="Titre, description, projet...">
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0">
+                                    <i class="fas fa-search text-muted"></i>
+                                </span>
+                                <input type="text" name="search" class="form-control border-start-0"
+                                    placeholder="Rechercher par titre, description, projet..." value="{{ request('search') }}">
+                            </div>
                         </div>
+
                         <div class="col-md-3">
-                            <label for="project_id" class="form-label">Projet</label>
-                            <select class="form-select" id="project_id" name="project_id">
+                            <select name="project_id" class="form-select">
                                 <option value="">Tous les projets</option>
                                 @foreach($projects as $project)
-                                    <option value="{{ $project->id }}" 
-                                            {{ request('project_id') == $project->id ? 'selected' : '' }}>
+                                    <option value="{{ $project->id }}" {{ request('project_id') == $project->id ? 'selected' : '' }}>
                                         {{ $project->name }}
                                     </option>
                                 @endforeach
                             </select>
                         </div>
+
                         <div class="col-md-3">
-                            <label for="validation_status" class="form-label">Statut de validation</label>
-                            <select class="form-select" id="validation_status" name="validation_status">
+                            <select name="validation_status" class="form-select">
                                 <option value="">Tous les statuts</option>
-                                <option value="pending" {{ request('validation_status') == 'pending' ? 'selected' : '' }}>
-                                    En attente
-                                </option>
-                                <option value="validated" {{ request('validation_status') == 'validated' ? 'selected' : '' }}>
-                                    Validé
-                                </option>
-                                <option value="rejected" {{ request('validation_status') == 'rejected' ? 'selected' : '' }}>
-                                    Rejeté
-                                </option>
+                                <option value="pending" {{ request('validation_status') == 'pending' ? 'selected' : '' }}>En attente</option>
+                                <option value="validated" {{ request('validation_status') == 'validated' ? 'selected' : '' }}>Validé</option>
+                                <option value="rejected" {{ request('validation_status') == 'rejected' ? 'selected' : '' }}>Rejeté</option>
                             </select>
                         </div>
-                        <div class="col-md-2 d-flex align-items-end">
-                            <button type="submit" class="btn btn-outline-primary me-2">
-                                <i class="fas fa-search"></i> Filtrer
-                            </button>
-                            <a href="{{ route('admin.scenarios.index') }}" class="btn btn-outline-secondary">
-                                <i class="fas fa-times"></i>
-                            </a>
+
+                        <div class="col">
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary flex-fill">
+                                    <i class="fas fa-filter"></i> Filtrer
+                                </button>
+                                @if (request()->hasAny(['search', 'project_id', 'validation_status']))
+                                    <a href="{{ route('admin.scenarios.index') }}" class="btn btn-outline-secondary">
+                                        <i class="fas fa-times"></i>
+                                    </a>
+                                @endif
+                            </div>
                         </div>
                     </form>
                 </div>
             </div>
-
-            <!-- Liste des scénarios -->
-            <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0">
-                        Scénarios de Test ({{ $scenarios->total() }})
-                    </h5>
-                    @if($scenarios->count() > 0)
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="selectAll">
-                        <label class="form-check-label" for="selectAll">
-                            Tout sélectionner
-                        </label>
-                    </div>
-                    @endif
+            {{-- Actions en lot --}}
+            @if($scenarios->count() > 0)
+            <div class="card mb-4 shadow-sm">
+                <div class="card-body p-3">
+                    <form id="bulkActionForm" method="POST" action="{{ route('admin.scenarios.bulk-action') }}">
+                        @csrf
+                        <div class="row g-3 align-items-center">
+                            <div class="col-auto">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="selectAll">
+                                    <label class="form-check-label fw-semibold" for="selectAll">
+                                        Tout sélectionner
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <select name="action" id="bulkAction" class="form-select">
+                                    <option value="">Choisir une action</option>
+                                    <option value="validate">Valider les scénarios</option>
+                                    <option value="reject">Rejeter les scénarios</option>
+                                    <option value="delete">Supprimer les scénarios</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4" id="rejectionReasonDiv" style="display: none;">
+                                <textarea name="rejection_reason" id="rejection_reason" class="form-control" 
+                                    placeholder="Raison du rejet (obligatoire)" rows="2"></textarea>
+                            </div>
+                            <div class="col-auto">
+                                <button type="submit" id="bulkActionBtn" class="btn btn-warning" disabled>
+                                    <i class="fas fa-play"></i> Exécuter
+                                </button>
+                            </div>
+                        </div>
+                    </form>
                 </div>
+            </div>
+            @endif
+
+            {{-- Tableau des scénarios --}}
+            <div class="card main-card shadow-lg">
                 <div class="card-body p-0">
-                    @if($scenarios->count() > 0)
-                        <div class="table-responsive">
-                            <table class="table table-hover mb-0">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th width="40"></th>
-                                        <th>Titre</th>
-                                        <th>Projet</th>
-                                        <th>Créateur</th>
-                                        <th>Statut</th>
-                                        <th>Cas de test</th>
-                                        <th>Dernière modification</th>
-                                        <th width="150">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($scenarios as $scenario)
+                    <div class="p-4 pb-0">
+                        <h3 class="mb-4" style="color: #2c3e50; font-weight: 600;">
+                            <i class="fas fa-list-ul me-3 icon-gradient"></i>
+                            Liste des scénarios de test
+                        </h3>
+                    </div>
+
+                    <div class="table-responsive p-4">
+                        <table class="table table-modern table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    @if($scenarios->count() > 0)
+                                    <th width="40"></th>
+                                    @endif
+                                    <th><i class="fas fa-file-alt me-2"></i> Titre</th>
+                                    <th><i class="fas fa-project-diagram me-2"></i> Projet</th>
+                                    <th><i class="fas fa-user me-2"></i> Créateur</th>
+                                    <th><i class="fas fa-toggle-on me-2"></i> Statut</th>
+                                    <th><i class="fas fa-list-check me-2"></i> Cas de test</th>
+                                    <th><i class="fas fa-calendar-alt me-2"></i> Dernière modification</th>
+                                    <th><i class="fas fa-cogs me-2"></i> Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse ($scenarios as $scenario)
                                     <tr>
                                         <td>
                                             <div class="form-check">
@@ -114,126 +199,373 @@
                                             </div>
                                         </td>
                                         <td>
-                                            <div>
-                                                <a href="{{ route('admin.scenarios.show', $scenario) }}" 
-                                                   class="fw-bold text-decoration-none">
-                                                    {{ $scenario->title }}
-                                                </a>
-                                                @if($scenario->description)
-                                                    <small class="text-muted d-block">
-                                                        {{ Str::limit($scenario->description, 100) }}
-                                                    </small>
-                                                @endif
+                                            <div class="d-flex align-items-center">
+                                                <div>
+                                                    <a href="{{ route('admin.scenarios.show', $scenario) }}" 
+                                                       class="fw-semibold text-decoration-none text-dark">
+                                                        {{ $scenario->title }}
+                                                    </a>
+                                                    @if($scenario->description)
+                                                        <small class="text-muted d-block">
+                                                            {{ Str::limit($scenario->description, 60) }}
+                                                        </small>
+                                                    @endif
+                                                </div>
                                             </div>
                                         </td>
                                         <td>
-                                            <span class="badge bg-info">
+                                            <span class="badge badge-modern bg-primary" ">
+                                                
                                                 {{ $scenario->project->name }}
                                             </span>
                                         </td>
-                                        <td>
-                                            <small class="text-muted">
+                                        <td class="text-muted">
+                                            <div class="d-flex align-items-center">
+                                                
                                                 {{ $scenario->creator->name }}
-                                            </small>
+                                            </div>
                                         </td>
                                         <td>
-                                            @if($scenario->validation_status == 'validated')
-                                                <span class="badge bg-success">
-                                                    <i class="fas fa-check"></i> Validé
-                                                </span>
-                                            @elseif($scenario->validation_status == 'rejected')
-                                                <span class="badge bg-danger">
-                                                    <i class="fas fa-times"></i> Rejeté
-                                                </span>
-                                            @else
-                                                <span class="badge bg-warning">
-                                                    <i class="fas fa-clock"></i> En attente
-                                                </span>
-                                            @endif
+                                            @switch($scenario->validation_status)
+                                                @case('validated')
+                                                    <span class="badge badge-modern badge-active">
+                                                        <i class="fas fa-check-circle me-1"></i> Validé
+                                                    </span>
+                                                @break
+                                                @case('rejected')
+                                                    <span class="badge badge-modern badge-inactive">
+                                                        <i class="fas fa-times-circle me-1"></i> Rejeté
+                                                    </span>
+                                                @break
+                                                @default
+                                                    <span class="badge badge-modern bg-warning" >
+                                                        <i class="fas fa-clock me-1"></i> En attente
+                                                    </span>
+                                            @endswitch
                                         </td>
                                         <td>
-                                            <span class="badge bg-secondary">
-                                                {{ $scenario->test_cases_count }} cas
+                                            <span class="badge badge-modern bg-secondary">
+                                                {{ $scenario->test_cases_count ?? 0 }} cas
                                             </span>
                                         </td>
+                                        <td class="text-muted">{{ $scenario->updated_at->format('d/m/Y') }}</td>
                                         <td>
-                                            <small class="text-muted">
-                                                {{ $scenario->updated_at->diffForHumans() }}
-                                            </small>
-                                        </td>
-                                        <td>
-                                            <div class="btn-group btn-group-sm" role="group">
-                                                <a href="{{ route('admin.scenarios.show', $scenario) }}" 
-                                                   class="btn btn-outline-primary" 
-                                                   title="Voir">
+                                            <div class="btn-group-modern" role="group">
+                                                {{-- Bouton Voir --}}
+                                                <a href="{{ route('admin.scenarios.show', $scenario) }}"
+                                                    class="btn btn-modern btn-view btn-sm" title="Voir les détails">
                                                     <i class="fas fa-eye"></i>
                                                 </a>
-                                                <a href="{{ route('admin.scenarios.edit', $scenario) }}" 
-                                                   class="btn btn-outline-secondary" 
-                                                   title="Modifier">
+
+                                                {{-- Bouton Modifier --}}
+                                                <a href="{{ route('admin.scenarios.edit', $scenario) }}"
+                                                    class="btn btn-modern btn-edit btn-sm" title="Modifier">
                                                     <i class="fas fa-edit"></i>
                                                 </a>
+
+                                                {{-- Bouton Valider (si en attente) --}}
                                                 @if($scenario->validation_status == 'pending')
-                                                    <form method="POST" 
-                                                          action="{{ route('admin.scenarios.validate', $scenario) }}" 
-                                                          class="d-inline">
+                                                    <form method="POST" action="{{ route('admin.scenarios.validate', $scenario) }}" 
+                                                          style="display:inline-block;">
                                                         @csrf
-                                                        <button type="submit" 
-                                                                class="btn btn-outline-success" 
-                                                                title="Valider"
-                                                                onclick="return confirm('Êtes-vous sûr de vouloir valider ce scénario ?')">
+                                                        <button type="submit" class="btn btn-modern btn-sm"
+                                                            style="background: var(--success-color); color: white; border: none;"
+                                                            title="Valider le scénario"
+                                                            onclick="return confirm('Confirmer la validation de ce scénario ?')">
                                                             <i class="fas fa-check"></i>
                                                         </button>
                                                     </form>
                                                 @endif
-                                                <form method="POST" 
-                                                      action="{{ route('admin.scenarios.destroy', $scenario) }}" 
-                                                      class="d-inline">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" 
-                                                            class="btn btn-outline-danger" 
-                                                            title="Supprimer"
-                                                            onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce scénario ?')">
-                                                        <i class="fas fa-trash"></i>
-                                                    </button>
-                                                </form>
+
+                                                {{-- Bouton Supprimer --}}
+                                                <button type="button" class="btn btn-modern btn-delete btn-sm"
+                                                    title="Supprimer le scénario"
+                                                    onclick="confirmDelete('{{ $scenario->id }}','{{ $scenario->title }}')">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
                                             </div>
                                         </td>
                                     </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
+                                @empty
+                                    <tr>
+                                        <td colspan="8">
+                                            <div class="empty-state">
+                                                <i class="fas fa-project-diagram"></i>
+                                                <h5 class="mt-3 mb-2">Aucun scénario trouvé</h5>
+                                                <p class="text-muted">
+                                                    @if(request()->hasAny(['search', 'project_id', 'validation_status']))
+                                                        Aucun scénario ne correspond à vos critères de recherche
+                                                    @else
+                                                        Commencez par créer votre premier scénario de test
+                                                    @endif
+                                                </p>
+                                                @if(!request()->hasAny(['search', 'project_id', 'validation_status']))
+                                                    <a href="{{ route('admin.scenarios.create') }}" class="btn btn-primary mt-3">
+                                                        <i class="fas fa-plus me-1"></i> Créer un scénario
+                                                    </a>
+                                                @endif
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
                         
-                        <div class="d-flex justify-content-center mt-4">
-                            {{ $scenarios->withQueryString()->links() }}
-                        </div>
-                    @else
-                        <div class="text-center py-4">
-                            <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
-                            <h5 class="text-muted">Aucun scénario trouvé</h5>
-                            <p class="text-muted">
-                                @if(request()->hasAny(['search', 'project_id', 'validation_status']))
-                                    Aucun scénario ne correspond à vos critères de recherche.
-                                @else
-                                    Commencez par créer votre premier scénario de test.
-                                @endif
-                            </p>
-                            @if(!request()->hasAny(['search', 'project_id', 'validation_status']))
-                                <a href="{{ route('admin.scenarios.create') }}" class="btn btn-primary">
-                                    <i class="fas fa-plus me-1"></i> Créer un scénario
-                                </a>
-                            @endif
-                        </div>
-                    @endif
+                        @if($scenarios->hasPages())
+                            <div class="p-4">
+                                {{ $scenarios->appends(request()->query())->links() }}
+                            </div>
+                        @endif
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    @push('scripts')
+    {{-- Modal de confirmation de suppression --}}
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title text-danger" id="deleteModalLabel">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Confirmer la suppression
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Êtes-vous sûr de vouloir supprimer le scénario <strong id="scenarioTitle"></strong> ?</p>
+                    <div class="alert alert-warning">
+                        <i class="fas fa-warning me-2"></i>
+                        Cette action est irréversible et supprimera également tous les cas de test associés.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <form id="deleteForm" method="POST" style="display: inline;">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash me-2"></i>Supprimer définitivement
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
+        document.addEventListener('DOMContentLoaded', function() {
+    const bulkForm = document.getElementById('bulk-action-form');
+    const bulkActionSelect = document.getElementById('bulk-action-select');
+    const bulkSubmitBtn = document.getElementById('bulk-submit-btn');
+    const selectAllCheckbox = document.getElementById('select-all');
+    const scenarioCheckboxes = document.querySelectorAll('input[name="scenario_ids[]"]');
+    const rejectionModal = document.getElementById('rejection-modal');
+    const rejectionForm = document.getElementById('rejection-form');
+    const rejectionTextarea = document.getElementById('rejection-reason');
+
+    // Gestion de la sélection de tous les éléments
+    if (selectAllCheckbox) {
+        selectAllCheckbox.addEventListener('change', function() {
+            scenarioCheckboxes.forEach(checkbox => {
+                checkbox.checked = this.checked;
+            });
+            updateBulkSubmitButton();
+        });
+    }
+
+    // Gestion des checkboxes individuelles
+    scenarioCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            updateSelectAllCheckbox();
+            updateBulkSubmitButton();
+        });
+    });
+
+    // Mise à jour du bouton de soumission
+    function updateBulkSubmitButton() {
+        const checkedBoxes = document.querySelectorAll('input[name="scenario_ids[]"]:checked');
+        const hasAction = bulkActionSelect && bulkActionSelect.value !== '';
+        
+        if (bulkSubmitBtn) {
+            bulkSubmitBtn.disabled = checkedBoxes.length === 0 || !hasAction;
+        }
+    }
+
+    // Mise à jour de la checkbox "Tout sélectionner"
+    function updateSelectAllCheckbox() {
+        if (selectAllCheckbox) {
+            const checkedCount = document.querySelectorAll('input[name="scenario_ids[]"]:checked').length;
+            const totalCount = scenarioCheckboxes.length;
+            
+            selectAllCheckbox.checked = checkedCount === totalCount;
+            selectAllCheckbox.indeterminate = checkedCount > 0 && checkedCount < totalCount;
+        }
+    }
+
+    // Gestion du changement d'action
+    if (bulkActionSelect) {
+        bulkActionSelect.addEventListener('change', updateBulkSubmitButton);
+    }
+
+    // Gestion de la soumission du formulaire
+    if (bulkForm) {
+        bulkForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const checkedBoxes = document.querySelectorAll('input[name="scenario_ids[]"]:checked');
+            const action = bulkActionSelect.value;
+            
+            if (checkedBoxes.length === 0) {
+                alert('Veuillez sélectionner au moins un scénario.');
+                return;
+            }
+            
+            if (!action) {
+                alert('Veuillez sélectionner une action.');
+                return;
+            }
+
+            // Si l'action est "reject", ouvrir le modal de raison
+            if (action === 'reject') {
+                openRejectionModal(checkedBoxes);
+                return;
+            }
+
+            // Confirmation pour les autres actions
+            const actionText = {
+                'validate': 'valider',
+                'delete': 'supprimer'
+            };
+            
+            const confirmMessage = `Êtes-vous sûr de vouloir ${actionText[action]} ${checkedBoxes.length} scénario(s) ?`;
+            
+            if (confirm(confirmMessage)) {
+                submitBulkAction(action, getSelectedIds(checkedBoxes));
+            }
+        });
+    }
+
+    // Ouvrir le modal de rejet
+    function openRejectionModal(checkedBoxes) {
+        if (rejectionModal) {
+            // Stocker les IDs sélectionnés
+            rejectionModal.dataset.selectedIds = getSelectedIds(checkedBoxes).join(',');
+            
+            // Réinitialiser le textarea
+            if (rejectionTextarea) {
+                rejectionTextarea.value = '';
+            }
+            
+            // Afficher le modal (Bootstrap 5)
+            const modal = new bootstrap.Modal(rejectionModal);
+            modal.show();
+        }
+    }
+
+    // Gestion de la soumission du formulaire de rejet
+    if (rejectionForm) {
+        rejectionForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const reason = rejectionTextarea.value.trim();
+            if (!reason) {
+                alert('Veuillez saisir une raison de rejet.');
+                return;
+            }
+            
+            const selectedIds = rejectionModal.dataset.selectedIds.split(',');
+            submitBulkAction('reject', selectedIds, reason);
+            
+            // Fermer le modal
+            const modal = bootstrap.Modal.getInstance(rejectionModal);
+            modal.hide();
+        });
+    }
+
+    // Récupérer les IDs sélectionnés
+    function getSelectedIds(checkboxes) {
+        return Array.from(checkboxes).map(cb => cb.value);
+    }
+
+    // Soumettre l'action en lot
+    function submitBulkAction(action, scenarioIds, rejectionReason = null) {
+        // Créer un formulaire dynamique
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = bulkForm.action;
+        
+        // Token CSRF
+        const csrfToken = document.querySelector('meta[name="csrf-token"]');
+        if (csrfToken) {
+            const csrfInput = document.createElement('input');
+            csrfInput.type = 'hidden';
+            csrfInput.name = '_token';
+            csrfInput.value = csrfToken.getAttribute('content');
+            form.appendChild(csrfInput);
+        }
+        
+        // Action
+        const actionInput = document.createElement('input');
+        actionInput.type = 'hidden';
+        actionInput.name = 'action';
+        actionInput.value = action;
+        form.appendChild(actionInput);
+        
+        // IDs des scénarios
+        scenarioIds.forEach(id => {
+            const idInput = document.createElement('input');
+            idInput.type = 'hidden';
+            idInput.name = 'scenario_ids[]';
+            idInput.value = id;
+            form.appendChild(idInput);
+        });
+        
+        // Raison de rejet si nécessaire
+        if (rejectionReason) {
+            const reasonInput = document.createElement('input');
+            reasonInput.type = 'hidden';
+            reasonInput.name = 'rejection_reason';
+            reasonInput.value = rejectionReason;
+            form.appendChild(reasonInput);
+        }
+        
+        // Ajouter le formulaire au DOM et le soumettre
+        document.body.appendChild(form);
+        form.submit();
+    }
+
+    // Gestion des boutons d'action individuels
+    document.querySelectorAll('.validate-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (confirm('Êtes-vous sûr de vouloir valider ce scénario ?')) {
+                this.closest('form').submit();
+            }
+        });
+    });
+
+    document.querySelectorAll('.delete-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (confirm('Êtes-vous sûr de vouloir supprimer ce scénario ?')) {
+                this.closest('form').submit();
+            }
+        });
+    });
+
+    // Initialisation
+    updateBulkSubmitButton();
+    updateSelectAllCheckbox();
+});
+        function confirmDelete(scenarioId, scenarioTitle) {
+            document.getElementById('scenarioTitle').textContent = scenarioTitle;
+            document.getElementById('deleteForm').action = '{{ url('admin/scenarios') }}/' + scenarioId;
+
+            var deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            deleteModal.show();
+        }
+
         document.addEventListener('DOMContentLoaded', function() {
             const selectAllCheckbox = document.getElementById('selectAll');
             const scenarioCheckboxes = document.querySelectorAll('.scenario-checkbox');
@@ -261,17 +593,19 @@
             });
 
             // Gestion du select d'action en lot
-            bulkActionSelect.addEventListener('change', function() {
-                if (this.value === 'reject') {
-                    rejectionReasonDiv.style.display = 'block';
-                    rejectionReasonTextarea.required = true;
-                } else {
-                    rejectionReasonDiv.style.display = 'none';
-                    rejectionReasonTextarea.required = false;
-                    rejectionReasonTextarea.value = '';
-                }
-                updateBulkActionButton();
-            });
+            if (bulkActionSelect) {
+                bulkActionSelect.addEventListener('change', function() {
+                    if (this.value === 'reject') {
+                        rejectionReasonDiv.style.display = 'block';
+                        rejectionReasonTextarea.required = true;
+                    } else {
+                        rejectionReasonDiv.style.display = 'none';
+                        rejectionReasonTextarea.required = false;
+                        rejectionReasonTextarea.value = '';
+                    }
+                    updateBulkActionButton();
+                });
+            }
 
             function updateSelectAllState() {
                 const checkedCount = document.querySelectorAll('.scenario-checkbox:checked').length;
@@ -283,33 +617,37 @@
 
             function updateBulkActionButton() {
                 const checkedCount = document.querySelectorAll('.scenario-checkbox:checked').length;
-                const hasAction = bulkActionSelect.value !== '';
-                bulkActionBtn.disabled = checkedCount === 0 || !hasAction;
+                const hasAction = bulkActionSelect && bulkActionSelect.value !== '';
+                if (bulkActionBtn) {
+                    bulkActionBtn.disabled = checkedCount === 0 || !hasAction;
+                }
             }
 
             // Confirmation pour les actions en lot
-            document.getElementById('bulkActionForm').addEventListener('submit', function(e) {
-                const checkedCount = document.querySelectorAll('.scenario-checkbox:checked').length;
-                const action = bulkActionSelect.value;
-                
-                let confirmMessage = '';
-                switch(action) {
-                    case 'validate':
-                        confirmMessage = `Êtes-vous sûr de vouloir valider ${checkedCount} scénario(s) ?`;
-                        break;
-                    case 'reject':
-                        confirmMessage = `Êtes-vous sûr de vouloir rejeter ${checkedCount} scénario(s) ?`;
-                        break;
-                    case 'delete':
-                        confirmMessage = `Êtes-vous sûr de vouloir supprimer ${checkedCount} scénario(s) ? Cette action est irréversible.`;
-                        break;
-                }
-                
-                if (!confirm(confirmMessage)) {
-                    e.preventDefault();
-                }
-            });
+            const bulkActionForm = document.getElementById('bulkActionForm');
+            if (bulkActionForm) {
+                bulkActionForm.addEventListener('submit', function(e) {
+                    const checkedCount = document.querySelectorAll('.scenario-checkbox:checked').length;
+                    const action = bulkActionSelect.value;
+                    
+                    let confirmMessage = '';
+                    switch(action) {
+                        case 'validate':
+                            confirmMessage = `Êtes-vous sûr de vouloir valider ${checkedCount} scénario(s) ?`;
+                            break;
+                        case 'reject':
+                            confirmMessage = `Êtes-vous sûr de vouloir rejeter ${checkedCount} scénario(s) ?`;
+                            break;
+                        case 'delete':
+                            confirmMessage = `Êtes-vous sûr de vouloir supprimer ${checkedCount} scénario(s) ? Cette action est irréversible.`;
+                            break;
+                    }
+                    
+                    if (!confirm(confirmMessage)) {
+                        e.preventDefault();
+                    }
+                });
+            }
         });
     </script>
-    @endpush
 </x-app-layout>

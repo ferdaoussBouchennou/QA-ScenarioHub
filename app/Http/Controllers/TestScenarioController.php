@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Auth;
 
 class TestScenarioController extends Controller
 {
-      public function __construct()
+    public function __construct()
     {
         $this->middleware('auth');
     }
@@ -32,12 +32,12 @@ class TestScenarioController extends Controller
             $query->withCount(['testCases']);
         } elseif ($user->isManager()) {
             // Manager voit seulement les scénarios de SES projets
-            $query->whereHas('project', function($q) use ($user) {
+            $query->whereHas('project', function ($q) use ($user) {
                 $q->where('created_by', $user->id);
             })->withCount(['testCases']);
         } elseif ($user->isTesteurJunior()) {
             // Testeur voit les scénarios des projets où il est assigné
-            $query->whereHas('project.testers', function($q) use ($user) {
+            $query->whereHas('project.testers', function ($q) use ($user) {
                 $q->where('user_id', $user->id);
             })->withCount(['testCases']);
         }
@@ -45,12 +45,12 @@ class TestScenarioController extends Controller
         // Filtres de recherche
         if ($request->has('search') && !empty($request->search)) {
             $search = $request->search;
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%$search%")
-                  ->orWhere('description', 'like', "%$search%")
-                  ->orWhereHas('project', function($subQ) use ($search) {
-                      $subQ->where('name', 'like', "%$search%");
-                  });
+                    ->orWhere('description', 'like', "%$search%")
+                    ->orWhereHas('project', function ($subQ) use ($search) {
+                        $subQ->where('name', 'like', "%$search%");
+                    });
             });
         }
 
@@ -65,7 +65,7 @@ class TestScenarioController extends Controller
         }
 
         $scenarios = $query->orderBy('updated_at', 'desc')->paginate(15);
-        
+
         // Données pour les filtres
         $projects = collect();
         if ($user->isAdmin()) {
@@ -103,7 +103,7 @@ class TestScenarioController extends Controller
             'project.creator',
             'creator',
             'validator',
-            'testCases' => function($query) {
+            'testCases' => function ($query) {
                 $query->with(['module', 'creator', 'steps'])->orderBy('created_at');
             }
         ]);
@@ -244,7 +244,7 @@ class TestScenarioController extends Controller
         // Admin peut changer le projet et garde le statut validé
         if ($user->isAdmin()) {
             $updateData['project_id'] = $request->project_id;
-            
+
             // Si l'admin modifie, c'est automatiquement validé
             if ($testScenario->validation_status !== TestScenario::VALIDATION_VALIDATED) {
                 $updateData['validation_status'] = TestScenario::VALIDATION_VALIDATED;
@@ -260,7 +260,7 @@ class TestScenarioController extends Controller
 
         $testScenario->update($updateData);
 
-        return redirect()->route('scenarios.show', $testScenario)
+        return redirect()->route('admin.scenarios.show', $testScenario)
             ->with('success', 'Scénario mis à jour avec succès!');
     }
 
@@ -340,57 +340,106 @@ class TestScenarioController extends Controller
         $user = Auth::user();
 
         if (!$user->isAdmin()) {
-            abort(403, 'Action non autorisée');
+            return response()->json(['error' => 'Action non autorisée'], 403);
         }
 
-        $request->validate([
-            'action' => 'required|in:validate,reject,delete',
-            'scenario_ids' => 'required|array',
-            'scenario_ids.*' => 'exists:test_scenarios,id',
-            'rejection_reason' => 'required_if:action,reject|string|max:1000'
-        ]);
+        // Validation des données
+        try {
+            $validated = $request->validate([
+                'action' => 'required|in:validate,reject,delete',
+                'scenario_ids' => 'required|array|min:1',
+                'scenario_ids.*' => 'integer|exists:test_scenarios,id',
+                'rejection_reason' => 'nullable|string|max:1000'
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return back()->withErrors($e->errors())->withInput();
+        }
 
-        $scenarios = TestScenario::whereIn('id', $request->scenario_ids)->get();
+        // Validation spécifique pour le rejet
+        if ($validated['action'] === 'reject' && empty($validated['rejection_reason'])) {
+            return back()->withErrors(['rejection_reason' => 'La raison de rejet est obligatoire.'])->withInput();
+        }
+
+        $scenarios = TestScenario::whereIn('id', $validated['scenario_ids'])->get();
+
+        if ($scenarios->isEmpty()) {
+            return back()->with('error', 'Aucun scénario trouvé avec les IDs fournis.');
+        }
+
         $count = 0;
+        $errors = [];
 
-        DB::transaction(function() use ($request, $scenarios, $user, &$count) {
-            foreach ($scenarios as $scenario) {
-                switch ($request->action) {
-                    case 'validate':
-                        $scenario->update([
-                            'validation_status' => TestScenario::VALIDATION_VALIDATED,
-                            'validated_by' => $user->id,
-                            'validated_at' => now(),
-                            'rejection_reason' => null,
-                        ]);
-                        $count++;
-                        break;
+        try {
+            DB::transaction(function () use ($validated, $scenarios, $user, &$count, &$errors) {
+                foreach ($scenarios as $scenario) {
+                    try {
+                        switch ($validated['action']) {
+                            case 'validate':
+                                if ($scenario->validation_status !== TestScenario::VALIDATION_VALIDATED) {
+                                    $scenario->update([
+                                        'validation_status' => TestScenario::VALIDATION_VALIDATED,
+                                        'validated_by' => $user->id,
+                                        'validated_at' => now(),
+                                        'rejection_reason' => null,
+                                    ]);
+                                    $count++;
+                                }
+                                break;
 
-                    case 'reject':
-                        $scenario->update([
-                            'validation_status' => TestScenario::VALIDATION_REJECTED,
-                            'validated_by' => $user->id,
-                            'validated_at' => now(),
-                            'rejection_reason' => $request->rejection_reason,
-                        ]);
-                        $count++;
-                        break;
+                            case 'reject':
+                                if ($scenario->validation_status !== TestScenario::VALIDATION_REJECTED) {
+                                    $scenario->update([
+                                        'validation_status' => TestScenario::VALIDATION_REJECTED,
+                                        'validated_by' => $user->id,
+                                        'validated_at' => now(),
+                                        'rejection_reason' => $validated['rejection_reason'],
+                                    ]);
+                                    $count++;
+                                }
+                                break;
 
-                    case 'delete':
-                        $scenario->delete();
-                        $count++;
-                        break;
+                            case 'delete':
+                                // Vérifier si le scénario peut être supprimé
+                                if ($scenario->testCases()->count() > 0) {
+                                    $errors[] = "Le scénario '{$scenario->title}' ne peut pas être supprimé car il contient des cas de test.";
+                                } else {
+                                    $scenario->delete();
+                                    $count++;
+                                }
+                                break;
+                        }
+                    } catch (\Exception $e) {
+                        $errors[] = "Erreur lors du traitement du scénario '{$scenario->title}': " . $e->getMessage();
+                    }
                 }
-            }
-        });
+            });
+        } catch (\Exception $e) {
+            return back()->with('error', 'Erreur lors du traitement en lot: ' . $e->getMessage());
+        }
 
-        $actionText = [
-            'validate' => 'validés',
-            'reject' => 'rejetés',
-            'delete' => 'supprimés'
-        ];
+        // Préparer les messages de retour
+        $messages = [];
 
-        return back()->with('success', "{$count} scénarios {$actionText[$request->action]} avec succès!");
+        if ($count > 0) {
+            $actionText = [
+                'validate' => 'validés',
+                'reject' => 'rejetés',
+                'delete' => 'supprimés'
+            ];
+            $messages[] = "{$count} scénario(s) {$actionText[$validated['action']]} avec succès!";
+        }
+
+        if (!empty($errors)) {
+            $messages[] = "Certaines opérations ont échoué: " . implode(', ', $errors);
+        }
+
+        if (empty($messages)) {
+            $messages[] = "Aucune modification effectuée.";
+        }
+
+        $messageType = empty($errors) && $count > 0 ? 'success' : 'warning';
+
+        return back()->with($messageType, implode(' ', $messages));
     }
 
     // Méthodes de vérification des permissions
@@ -433,8 +482,8 @@ class TestScenarioController extends Controller
 
         if ($user->isManager()) {
             // Manager peut supprimer ses scénarios non validés
-            return $scenario->project->created_by === $user->id && 
-                   $scenario->validation_status !== TestScenario::VALIDATION_VALIDATED;
+            return $scenario->project->created_by === $user->id &&
+                $scenario->validation_status !== TestScenario::VALIDATION_VALIDATED;
         }
 
         return false;

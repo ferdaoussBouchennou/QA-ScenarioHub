@@ -211,9 +211,8 @@
 
                                 <!-- Boutons d'action -->
                                 <div class="d-flex justify-content-between">
-                                    <a href="{{ $selectedScenarioId ? route('admin.scenarios.show', $selectedScenarioId) : route('admin.test-cases.index') }}" 
-                                       class="btn btn-outline-secondary">
-                                        <i class="fas fa-times me-1"></i> Annuler
+                                    <a href="{{ route('admin.scenarios.index') }}" class="btn btn-secondary">
+                                        <i class="fas fa-times me-2"></i>Annuler
                                     </a>
                                     <button type="submit" class="btn btn-primary" href="{{ $selectedScenarioId ? route('admin.scenarios.show', $selectedScenarioId) : route('admin.test-cases.index') }}">
                                         <i class="fas fa-save me-1"></i> Créer le cas de test

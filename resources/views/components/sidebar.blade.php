@@ -80,7 +80,7 @@
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link-modern {{ request()->routeIs('test-scenarios*') ? 'active' : '' }}"
+                    <a class="nav-link-modern {{ request()->routeIs('admin.scenarios*') ? 'active' : '' }}"
                         href="{{ route('admin.scenarios.index') }}">
                         <div class="nav-icon">
                             <i class="fas fa-vial"></i>
@@ -92,7 +92,7 @@
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link-modern {{ request()->routeIs('test-campaigns*') ? 'active' : '' }}"
+                    <a class="nav-link-modern {{ request()->routeIs('admin.campaigns*') ? 'active' : '' }}"
                         href="{{ route('test-campaigns.index') }}">
                         <div class="nav-icon">
                             <i class="fas fa-chart-line"></i>
@@ -104,7 +104,7 @@
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link-modern {{ request()->routeIs('testeur.results*') ? 'active' : '' }}"
+                    <a class="nav-link-modern {{ request()->routeIs('admin.results*') ? 'active' : '' }}"
                         href="{{ route('testeur.results.index') }}">
                         <div class="nav-icon">
                             <i class="fas fa-chart-bar"></i>

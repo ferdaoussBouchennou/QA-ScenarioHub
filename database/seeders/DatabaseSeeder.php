@@ -7,6 +7,7 @@ use App\Models\Module;
 use App\Models\Project;
 use App\Models\TestCase;
 use App\Models\TestScenario;
+use App\Models\TestCampaign;
 use Illuminate\Database\Seeder;
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Support\Facades\Hash;
@@ -19,10 +20,6 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-       /**
-     * Seed the application's database.
-     */
-    
         // 1. Créer les utilisateurs
         $this->createUsers();
         
@@ -41,7 +38,13 @@ class DatabaseSeeder extends Seeder
         // 6. Créer les étapes de test
         $this->createTestSteps();
         
-        // 7. Assigner les testeurs aux projets
+        // 7. Créer les campagnes de test
+        $this->createTestCampaigns();
+        
+        // 8. Assigner les cas de test aux campagnes
+        $this->assignTestCasesToCampaigns();
+        
+        // 9. Assigner les testeurs aux projets
         $this->assignTestersToProjects();
     }
 
@@ -783,6 +786,278 @@ class DatabaseSeeder extends Seeder
         ]);
     }
 
+    private function createTestCampaigns(): void
+    {
+        // Campagne 1 - Projet 1 (Système Bancaire) - Manager 1
+        TestCampaign::create([
+            'name' => 'Tests de Régression v2.1 - Module Comptes',
+            'description' => 'Campagne de tests de régression pour valider les nouvelles fonctionnalités du module de gestion des comptes bancaires avant la mise en production.',
+            'project_id' => 1,
+            'status' => 'planned',
+            'created_at' => now()->subDays(10),
+        ]);
+
+        // Campagne 2 - Projet 1 (Système Bancaire) - Manager 1
+        TestCampaign::create([
+            'name' => 'Tests d\'Intégration Transactions',
+            'description' => 'Validation de l\'intégration entre les modules de transactions et de gestion des comptes.',
+            'project_id' => 1,
+            'status' => 'completed',
+            'created_at' => now()->subDays(25),
+        ]);
+
+        // Campagne 3 - Projet 2 (E-Commerce) - Manager 1
+        TestCampaign::create([
+            'name' => 'Tests E2E Processus Commande',
+            'description' => 'Tests end-to-end complets du processus de commande depuis l\'ajout au panier jusqu\'à la confirmation de paiement.',
+            'project_id' => 2,
+            'status' => 'planned',
+            'created_at' => now()->subDays(7),
+        ]);
+
+        // Campagne 4 - Projet 2 (E-Commerce) - Manager 1
+        TestCampaign::create([
+            'name' => 'Tests Performance Black Friday',
+            'description' => 'Campagne de tests de charge et de performance en préparation du Black Friday.',
+            'project_id' => 2,
+            'status' => 'in_progress',
+            'created_at' => now()->subDays(3),
+        ]);
+
+        // Campagne 5 - Projet 3 (App Santé) - Manager 2
+        TestCampaign::create([
+            'name' => 'Tests Fonctionnels Téléconsultation',
+            'description' => 'Validation complète des fonctionnalités de téléconsultation incluant la qualité vidéo, chat et partage de documents.',
+            'project_id' => 3,
+            'status' => 'planned',
+            'created_at' => now()->subDays(14),
+        ]);
+
+        // Campagne 6 - Projet 3 (App Santé) - Manager 2
+        TestCampaign::create([
+            'name' => 'Tests de Sécurité RGPD',
+            'description' => 'Campagne focalisée sur la conformité RGPD et la sécurité des données médicales.',
+            'project_id' => 3,
+            'status' => 'completed',
+            'created_at' => now()->subDays(30),
+        ]);
+
+        // Campagne 7 - Projet 4 (ERP) - Manager 2
+        TestCampaign::create([
+            'name' => 'Tests Module Paie Décembre',
+            'description' => 'Tests spécifiques pour la clôture annuelle et le calcul des primes de fin d\'année.',
+            'project_id' => 4,
+            'status' => 'planned',
+            'created_at' => now()->subDays(5),
+        ]);
+
+        // Campagne 8 - Projet 4 (ERP) - Manager 2
+        TestCampaign::create([
+            'name' => 'Tests d\'Intégration CRM-Comptabilité',
+            'description' => 'Validation de l\'intégration entre les modules CRM et comptabilité pour la facturation automatique.',
+            'project_id' => 4,
+            'status' => 'in_progress',
+            'created_at' => now()->subDays(2),
+        ]);
+
+        // Campagne 9 - Projet 5 (E-Learning) - Manager 3
+        TestCampaign::create([
+            'name' => 'Tests Plateforme Mobile',
+            'description' => 'Campagne de tests pour la version mobile de la plateforme e-learning sur iOS et Android.',
+            'project_id' => 5,
+            'status' => 'planned',
+            'created_at' => now()->subDays(12),
+        ]);
+
+        // Campagne 10 - Projet 5 (E-Learning) - Manager 3
+        TestCampaign::create([
+            'name' => 'Tests Système Évaluation',
+            'description' => 'Validation du nouveau système d\'évaluation avec support des questions multimedia.',
+            'project_id' => 5,
+            'status' => 'completed',
+            'created_at' => now()->subDays(20),
+        ]);
+
+        // Campagne 11 - Projet 6 (Réservation Hôtelière) - Manager 3 - Archivée
+        TestCampaign::create([
+            'name' => 'Tests Finaux Avant Fermeture',
+            'description' => 'Dernière campagne de tests avant l\'arrêt du projet de réservation hôtelière.',
+            'project_id' => 6,
+            'status' => 'planned',
+            'created_at' => now()->subDays(45),
+        ]);
+    }
+
+    private function assignTestCasesToCampaigns(): void
+    {
+        // Campagne 1 - Tests de Régression Module Comptes (Cas de test 1, 2, 3)
+        $campaign1 = TestCampaign::find(1);
+        $campaign1->testCases()->attach([
+            1 => [
+                'execution_status' => 'passed',
+                'executed_by' => 5, // Sara
+                'executed_at' => now()->subDays(8),
+                'notes' => 'Test réussi sans problème. Toutes les validations fonctionnent correctement.'
+            ],
+            2 => [
+                'execution_status' => 'passed',
+                'executed_by' => 6, // Youssef
+                'executed_at' => now()->subDays(7),
+                'notes' => 'Validation des champs obligatoires OK. Messages d\'erreur appropriés.'
+            ],
+            3 => [
+                'execution_status' => 'failed',
+                'executed_by' => 5, // Sara
+                'executed_at' => now()->subDays(6),
+                'notes' => 'Problème dans la génération du numéro de compte. Doublons détectés dans certains cas.'
+            ]
+        ]);
+
+        // Campagne 2 - Tests d\'Intégration Transactions (Cas de test 1, 2)
+        $campaign2 = TestCampaign::find(2);
+        $campaign2->testCases()->attach([
+            1 => [
+                'execution_status' => 'passed',
+                'executed_by' => 6, // Youssef
+                'executed_at' => now()->subDays(23),
+                'notes' => 'Intégration réussie avec le module de transactions.'
+            ],
+            2 => [
+                'execution_status' => 'passed',
+                'executed_by' => 5, // Sara
+                'executed_at' => now()->subDays(22),
+                'notes' => 'Toutes les validations passent avec succès.'
+            ]
+        ]);
+
+        // Campagne 3 - Tests E2E Processus Commande (Cas de test 4, 5)
+        $campaign3 = TestCampaign::find(3);
+        $campaign3->testCases()->attach([
+            4 => [
+                'execution_status' => 'passed',
+                'executed_by' => 6, // Youssef
+                'executed_at' => now()->subDays(5),
+                'notes' => 'Ajout au panier fonctionne parfaitement sur tous les navigateurs testés.'
+            ],
+            5 => [
+                'execution_status' => 'blocked',
+                'executed_by' => 7, // Aicha
+                'executed_at' => now()->subDays(4),
+                'notes' => 'Test bloqué - problème avec l\'environnement de paiement de test.'
+            ]
+        ]);
+
+        // Campagne 4 - Tests Performance Black Friday (Pas encore d\'exécution - draft)
+        $campaign4 = TestCampaign::find(4);
+        $campaign4->testCases()->attach([4, 5]); // Sans statut d'exécution
+
+        // Campagne 5 - Tests Fonctionnels Téléconsultation (Cas de test 6, 7)
+        $campaign5 = TestCampaign::find(5);
+        $campaign5->testCases()->attach([
+            6 => [
+                'execution_status' => 'passed',
+                'executed_by' => 7, // Aicha
+                'executed_at' => now()->subDays(12),
+                'notes' => 'Recherche de créneaux fonctionne bien. Interface utilisateur intuitive.'
+            ],
+            7 => [
+                'execution_status' => 'failed',
+                'executed_by' => 8, // Omar
+                'executed_at' => now()->subDays(11),
+                'notes' => 'Problème avec l\'envoi des notifications SMS. Emails OK.'
+            ]
+        ]);
+
+        // Campagne 6 - Tests de Sécurité RGPD (Cas de test 6, 7)
+        $campaign6 = TestCampaign::find(6);
+        $campaign6->testCases()->attach([
+            6 => [
+                'execution_status' => 'passed',
+                'executed_by' => 8, // Omar
+                'executed_at' => now()->subDays(28),
+                'notes' => 'Conformité RGPD validée pour la recherche de créneaux.'
+            ],
+            7 => [
+                'execution_status' => 'passed',
+                'executed_by' => 7, // Aicha
+                'executed_at' => now()->subDays(27),
+                'notes' => 'Chiffrement des données de confirmation OK.'
+            ]
+        ]);
+
+        // Campagne 7 - Tests Module Paie Décembre (Cas de test 8, 9)
+        $campaign7 = TestCampaign::find(7);
+        $campaign7->testCases()->attach([
+            8 => [
+                'execution_status' => 'passed',
+                'executed_by' => 8, // Omar
+                'executed_at' => now()->subDays(3),
+                'notes' => 'Calcul des salaires de base correct pour décembre.'
+            ],
+            9 => [
+                'execution_status' => null,
+                'executed_by' => null,
+                'executed_at' => null,
+                'notes' => null
+            ]
+        ]);
+
+        // Campagne 8 - Tests d\'Intégration CRM-Comptabilité (Pas d\'exécution - draft)
+        $campaign8 = TestCampaign::find(8);
+        $campaign8->testCases()->attach([8, 9]);
+
+        // Campagne 9 - Tests Plateforme Mobile (Cas de test 10, 11)
+        $campaign9 = TestCampaign::find(9);
+        $campaign9->testCases()->attach([
+            10 => [
+                'execution_status' => 'passed',
+                'executed_by' => 5, // Sara
+                'executed_at' => now()->subDays(10),
+                'notes' => 'Upload vidéo fonctionne bien sur mobile. Interface adaptée.'
+            ],
+            11 => [
+                'execution_status' => 'passed',
+                'executed_by' => 9, // Laila
+                'executed_at' => now()->subDays(9),
+                'notes' => 'Configuration des paramètres OK sur tablette et smartphone.'
+            ]
+        ]);
+
+        // Campagne 10 - Tests Système Évaluation (Cas de test 10, 11)
+        $campaign10 = TestCampaign::find(10);
+        $campaign10->testCases()->attach([
+            10 => [
+                'execution_status' => 'passed',
+                'executed_by' => 9, // Laila
+                'executed_at' => now()->subDays(18),
+                'notes' => 'Système d\'évaluation multimedia validé.'
+            ],
+            11 => [
+                'execution_status' => 'passed',
+                'executed_by' => 5, // Sara
+                'executed_at' => now()->subDays(17),
+                'notes' => 'Configuration avancée des évaluations testée avec succès.'
+            ]
+        ]);
+
+        // Campagne 11 - Tests Finaux Avant Fermeture (Cas de test archivés)
+        $campaign11 = TestCampaign::find(11);
+        $campaign11->testCases()->attach([
+            1 => [
+                'execution_status' => 'passed',
+                'executed_by' => 6, // Youssef
+                'executed_at' => now()->subDays(43),
+                'notes' => 'Tests finaux réussis avant fermeture du projet.'
+            ],
+            2 => [
+                'execution_status' => 'passed',
+                'executed_by' => 7, // Aicha
+                'executed_at' => now()->subDays(42),
+                'notes' => 'Validation finale OK.'
+            ]
+        ]);
+    }
+
     private function assignTestersToProjects(): void
     {
         // Assigner testeurs au Projet 1 (Système Bancaire)
@@ -816,6 +1091,8 @@ class DatabaseSeeder extends Seeder
         echo "✅ 11 scénarios de test créés (statuts variés)\n";
         echo "✅ 11 cas de test créés avec détails complets\n";
         echo "✅ 45 étapes de test créées (procédures détaillées)\n";
+        echo "✅ 11 campagnes de test créées (différents statuts)\n";
+        echo "✅ Cas de test assignés aux campagnes avec résultats d'exécution\n";
         echo "✅ Testeurs assignés aux projets\n\n";
         
         echo "=== COMPTES DE TEST ===\n";
@@ -828,6 +1105,13 @@ class DatabaseSeeder extends Seeder
         echo "👤 Testeur 3: testeur3@test.com / password\n";
         echo "👤 Testeur 4: testeur4@test.com / password\n";
         echo "👤 Testeur 5: testeur5@test.com / password\n";
-    
+
+        echo "\n=== CAMPAGNES CRÉÉES ===\n";
+        echo "📋 11 campagnes avec différents statuts:\n";
+        echo "   - 5 campagnes actives\n";
+        echo "   - 3 campagnes terminées\n";
+        echo "   - 2 campagnes en brouillon\n";
+        echo "   - 1 campagne archivée\n";
+        echo "📊 Résultats d'exécution variés pour simulation réaliste\n";
     }
 }

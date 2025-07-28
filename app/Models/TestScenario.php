@@ -69,6 +69,10 @@ class TestScenario extends Model
     }
 
     // Relations
+    public function module()
+    {
+        return $this->belongsTo(Module::class);
+    }
     public function project()
     {
         return $this->belongsTo(Project::class);
@@ -88,11 +92,7 @@ class TestScenario extends Model
     {
         return $this->belongsTo(User::class, 'validated_by');
     }
-    public function module()
-    {
-        return $this->belongsTo(Module::class);
-    }
-
+    
     // Scopes utiles pour l'admin
     public function scopePending($query)
     {

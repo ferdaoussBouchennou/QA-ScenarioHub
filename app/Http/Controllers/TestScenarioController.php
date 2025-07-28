@@ -20,6 +20,9 @@ class TestScenarioController extends Controller
     /**
      * Affichage de tous les scénarios selon le rôle
      */
+    /**
+     * Affichage de tous les scénarios selon le rôle
+     */
     public function index(Request $request)
     {
         /** @var User $user */
@@ -31,9 +34,19 @@ class TestScenarioController extends Controller
             // Admin voit TOUS les scénarios de TOUS les projets
             $query->withCount(['testCases']);
         } elseif ($user->isManager()) {
-            // Manager voit seulement les scénarios de SES projets
-            $query->whereHas('project', function ($q) use ($user) {
-                $q->where('created_by', $user->id);
+            // Manager voit :
+            // 1. Les scénarios de SES projets
+            // 2. Les scénarios en attente de validation dans SES projets
+            $query->where(function ($q) use ($user) {
+                $q->whereHas('project', function ($subQ) use ($user) {
+                    $subQ->where('created_by', $user->id);
+                })
+                    ->orWhere(function ($q) use ($user) {
+                        $q->where('validation_status', TestScenario::VALIDATION_PENDING)
+                            ->whereHas('project.testers', function ($subQ) use ($user) {
+                                $subQ->where('user_id', $user->id);
+                            });
+                    });
             })->withCount(['testCases']);
         } elseif ($user->isTesteurJunior()) {
             // Testeur voit les scénarios des projets où il est assigné
@@ -59,8 +72,8 @@ class TestScenarioController extends Controller
             $query->where('project_id', $request->project_id);
         }
 
-        // Filtre par statut de validation (pour admin)
-        if ($user->isAdmin() && $request->has('validation_status') && !empty($request->validation_status)) {
+        // Filtre par statut de validation (pour admin et manager)
+        if (($user->isAdmin() || $user->isManager()) && $request->has('validation_status') && !empty($request->validation_status)) {
             $query->where('validation_status', $request->validation_status);
         }
 
@@ -69,9 +82,18 @@ class TestScenarioController extends Controller
         // Données pour les filtres
         $projects = collect();
         if ($user->isAdmin()) {
-            $projects = $projects = Project::with('modules')->get();
+            $projects = Project::with('modules')->get();
         } elseif ($user->isManager()) {
-            $projects = Project::where('created_by', $user->id)->get();
+            // Manager voit ses propres projets + projets où il doit valider des scénarios
+            $projects = Project::where('created_by', $user->id)
+                ->orWhereHas('testScenarios', function ($q) use ($user) {
+                    $q->where('validation_status', TestScenario::VALIDATION_PENDING)
+                        ->whereHas('project.testers', function ($subQ) use ($user) {
+                            $subQ->where('user_id', $user->id);
+                        });
+                })
+                ->with('modules')
+                ->get();
         }
 
         // Retourner la vue appropriée selon le rôle
@@ -128,15 +150,14 @@ class TestScenarioController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
-        if ($user->isTesteurJunior()) {
-            abort(403, 'Les testeurs ne peuvent pas créer de scénarios');
-        }
-
-        // Récupérer les projets avec leurs modules
+        // Récupérer les projets selon le rôle
         if ($user->isAdmin()) {
             $projects = Project::with('modules')->get();
         } elseif ($user->isManager()) {
             $projects = Project::with('modules')->where('created_by', $user->id)->get();
+        } elseif ($user->isTesteurJunior()) {
+            // Testeurs juniors voient seulement les projets où ils sont assignés
+            $projects = $user->assignedProjects()->with('modules')->get();
         } else {
             $projects = collect();
         }
@@ -152,10 +173,13 @@ class TestScenarioController extends Controller
             }
         }
 
+        // Retourner la vue appropriée selon le rôle
         if ($user->isAdmin()) {
             return view('admin.scenarios.create', compact('projects', 'selectedProjectId', 'modules'));
         } elseif ($user->isManager()) {
             return view('manager.scenarios.create', compact('projects', 'selectedProjectId', 'modules'));
+        } elseif ($user->isTesteurJunior()) {
+            return view('testeur.scenarios.create', compact('projects', 'selectedProjectId', 'modules'));
         }
 
         abort(403, 'Accès non autorisé');
@@ -170,20 +194,22 @@ class TestScenarioController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
-        if ($user->isTesteurJunior()) {
-            abort(403, 'Les testeurs ne peuvent pas créer de scénarios');
-        }
-
         $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
             'project_id' => 'required|exists:projects,id',
-            'module_id' => 'nullable|exists:modules,id', // Ajout de la validation du module
+            'module_id' => 'nullable|exists:modules,id',
         ]);
 
         // Vérifier les permissions sur le projet
         $project = Project::findOrFail($request->project_id);
-        if (!$this->canManageProjectScenarios($user, $project)) {
+
+        if ($user->isTesteurJunior()) {
+            // Vérifier que le testeur est bien assigné au projet
+            if (!$project->testers()->where('user_id', $user->id)->exists()) {
+                abort(403, 'Vous n\'êtes pas assigné à ce projet');
+            }
+        } elseif (!$this->canManageProjectScenarios($user, $project)) {
             abort(403, 'Vous ne pouvez pas créer de scénarios pour ce projet');
         }
 
@@ -195,21 +221,40 @@ class TestScenarioController extends Controller
             }
         }
 
+        // Déterminer le statut de validation
+        $validationStatus = TestScenario::VALIDATION_PENDING;
+        $validatedBy = null;
+        $validatedAt = null;
+
+        if ($user->isAdmin()) {
+            $validationStatus = TestScenario::VALIDATION_VALIDATED;
+            $validatedBy = $user->id;
+            $validatedAt = now();
+        }
+
         $testScenario = TestScenario::create([
             'title' => $request->title,
             'description' => $request->description,
             'project_id' => $request->project_id,
-            'module_id' => $request->module_id, // Ajout du module_id
+            'module_id' => $request->module_id,
             'created_by' => $user->id,
-            'validation_status' => $user->isAdmin() ? TestScenario::VALIDATION_VALIDATED : TestScenario::VALIDATION_PENDING,
-            'validated_by' => $user->isAdmin() ? $user->id : null,
-            'validated_at' => $user->isAdmin() ? now() : null,
+            'validation_status' => $validationStatus,
+            'validated_by' => $validatedBy,
+            'validated_at' => $validatedAt,
         ]);
 
-        $routeName = $user->isAdmin() ? 'admin.scenarios.show' : 'manager.scenarios.show';
-        
+        // Redirection selon le rôle
+        if ($user->isAdmin()) {
+            $routeName = 'admin.scenarios.show';
+        } elseif ($user->isManager()) {
+            $routeName = 'manager.scenarios.show';
+        } else {
+            $routeName = 'testeur.scenarios.show';
+        }
+
         return redirect()->route($routeName, $testScenario)
-            ->with('success', 'Scénario créé avec succès!');
+            ->with('success', 'Scénario créé avec succès! ' .
+                ($validationStatus === TestScenario::VALIDATION_PENDING ? 'Il est en attente de validation par un manager.' : ''));
     }
 
     /**
@@ -315,7 +360,7 @@ class TestScenarioController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
-        if (!$user->isAdmin()) {
+        if (!$user->isAdmin() && !$user->isManager()) {
             abort(403, 'Seuls les administrateurs peuvent valider les scénarios');
         }
 
@@ -337,7 +382,7 @@ class TestScenarioController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
-        if (!$user->isAdmin()) {
+        if (!$user->isAdmin() && !$user->isManager()) {
             abort(403, 'Seuls les administrateurs peuvent rejeter les scénarios');
         }
 
@@ -363,7 +408,7 @@ class TestScenarioController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
-        if (!$user->isAdmin()) {
+        if (!$user->isAdmin() && !$user->isManager()) {
             return response()->json(['error' => 'Action non autorisée'], 403);
         }
 
@@ -495,7 +540,13 @@ class TestScenarioController extends Controller
             return $testScenario->project->created_by === $user->id;
         }
 
-        return false; // Testeurs ne peuvent pas modifier
+        // Testeurs juniors peuvent modifier leurs propres scénarios non validés
+        if ($user->isTesteurJunior()) {
+            return $testScenario->created_by === $user->id &&
+                $testScenario->validation_status === TestScenario::VALIDATION_PENDING;
+        }
+
+        return false;
     }
 
     private function canDeleteScenario(User $user, TestScenario $testScenario): bool
@@ -510,6 +561,12 @@ class TestScenarioController extends Controller
                 $testScenario->validation_status !== TestScenario::VALIDATION_VALIDATED;
         }
 
+        // Testeurs juniors peuvent supprimer leurs propres scénarios non validés
+        if ($user->isTesteurJunior()) {
+            return $testScenario->created_by === $user->id &&
+                $testScenario->validation_status === TestScenario::VALIDATION_PENDING;
+        }
+
         return false;
     }
 
@@ -522,7 +579,6 @@ class TestScenarioController extends Controller
         if ($user->isManager()) {
             return $project->created_by === $user->id;
         }
-
         return false;
     }
 }

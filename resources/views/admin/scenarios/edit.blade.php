@@ -165,8 +165,7 @@
 
                                 {{-- Boutons d'action --}}
                                 <div class="form-actions d-flex justify-content-end gap-3 pt-4 border-top">
-                                    <a href="{{ route('admin.scenarios.show', $testScenario) }}"
-                                        class="btn btn-secondary">
+                                    <a href="{{ route('admin.scenarios.index') }}" class="btn btn-secondary">
                                         <i class="fas fa-times me-2"></i>Annuler
                                     </a>
                                     <button type="submit" class="btn btn-primary" id="submit-btn">

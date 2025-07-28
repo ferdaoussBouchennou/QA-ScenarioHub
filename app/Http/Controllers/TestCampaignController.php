@@ -175,13 +175,7 @@ class TestCampaignController extends Controller
 
         // Récupérer les cas de test disponibles pour ajout (non encore dans la campagne)
         $availableTestCases = collect();
-        if ($user->canEditCampaign($campaign)) {
-            $query = TestCase::whereHas('scenario', function($q) use ($campaign) {
-                $q->where('project_id', $campaign->project_id);
-            })->whereNotIn('id', $campaign->testCases->pluck('id'));
-
-            $availableTestCases = $query->with(['scenario', 'module'])->get();
-        }
+        
 
         // Vue selon le rôle
         if ($user->isAdmin()) {

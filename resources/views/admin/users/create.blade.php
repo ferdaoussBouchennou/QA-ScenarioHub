@@ -1,149 +1,639 @@
 <x-app-layout>
     <x-slot name="header">
-        <link rel="stylesheet" href="{{ asset('css/admin/user_create.css') }}">
+        <link rel="stylesheet" href="{{ asset('css/admin/common_create.css') }}">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
     </x-slot>
 
-    <div class="container py-4">
-        {{-- En-tête --}}
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2>
-                <i class="fas fa-user-plus me-2"></i>
-                Créer un nouvel utilisateur
-            </h2>
-            <a href="{{ route('admin.users.index') }}" class="btn btn-secondary">
-                <i class="fas fa-arrow-left me-1"></i>
-                Retour à la liste
-            </a>
-        </div>
+    <div class="container">
+        <div class="container py-4">
+            <div class="d-flex justify-content-between align-items-center mb-5">
+                <h1 class="page-header">
+                    <i class="fas fa-user-plus me-3"></i>
+                    Créer un nouvel utilisateur
+                </h1>
+                <div class="header-actions">
+                    <a href="{{ route('admin.users.index') }}" class="btn btn-modern btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Retour à la liste
+                    </a>
+                </div>
+            </div>
 
-        <div class="row justify-content-center">
-            <div class="col-md-8">
-                <div class="card shadow-sm">
-                    <div class="card-header bg-success text-white">
-                        <h5 class="mb-0">
-                            <i class="fas fa-user-plus me-2"></i>
-                            Informations du nouvel utilisateur
-                        </h5>
+            {{-- Messages de validation globaux --}}
+            @if ($errors->any())
+                <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Erreurs de validation</strong>
                     </div>
-                    <div class="card-body">
-                        <form method="POST" action="{{ route('admin.users.store') }}">
-                            @csrf
+                    <ul class="mb-0 ps-3">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            @endif
 
-                            {{-- Nom --}}
-                            <div class="mb-3">
-                                <label for="name" class="form-label">
-                                    <i class="fas fa-user me-2"></i>
-                                    Nom complet <span class="text-danger">*</span>
-                                </label>
-                                <input type="text" class="form-control @error('name') is-invalid @enderror"
-                                    id="name" name="name" value="{{ old('name') }}" required
-                                    autocomplete="name" placeholder="Entrez le nom complet">
-                                @error('name')
-                                    <div class="invalid-feedback">
-                                        {{ $message }}
+            {{-- Formulaire principal --}}
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card main-card shadow-lg">
+                        <div class="card-body">
+                            <form action="{{ route('admin.users.store') }}" method="POST" id="userForm" novalidate>
+                                @csrf
+
+                                {{-- Informations personnelles --}}
+                                <div class="form-section">
+                                    <div class="section-header mb-4">
+                                        <h3 class="section-title">
+                                            <i class="fas fa-user me-2"></i>
+                                            Informations personnelles
+                                        </h3>
                                     </div>
-                                @enderror
-                            </div>
 
-                            {{-- Email --}}
-                            <div class="mb-3">
-                                <label for="email" class="form-label">
-                                    <i class="fas fa-envelope me-2"></i>
-                                    Adresse email <span class="text-danger">*</span>
-                                </label>
-                                <input type="email" class="form-control @error('email') is-invalid @enderror"
-                                    id="email" name="email" value="{{ old('email') }}" required
-                                    autocomplete="email" placeholder="exemple@email.com">
-                                @error('email')
-                                    <div class="invalid-feedback">
-                                        {{ $message }}
+                                    <div class="row mb-4">
+                                        <div class="col-md-6">
+                                            <div class="form-floating">
+                                                <input type="text"
+                                                    class="form-control @error('name') is-invalid @enderror"
+                                                    id="name" name="name" value="{{ old('name') }}"
+                                                    placeholder="Nom complet" required maxlength="255">
+                                                <label for="name" class="required">Nom complet</label>
+                                                @error('name')
+                                                    <div class="invalid-feedback">{{ $message }}</div>
+                                                @enderror
+                                                <div class="form-text">
+                                                    <span id="name-counter">0</span>/255 caractères
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-floating">
+                                                <input type="email"
+                                                    class="form-control @error('email') is-invalid @enderror"
+                                                    id="email" name="email" value="{{ old('email') }}"
+                                                    placeholder="Adresse email" required>
+                                                <label for="email" class="required">Adresse email</label>
+                                                @error('email')
+                                                    <div class="invalid-feedback">{{ $message }}</div>
+                                                @enderror
+                                                <div class="form-text">Format: exemple@domaine.com</div>
+                                            </div>
+                                        </div>
                                     </div>
-                                @enderror
-                            </div>
 
-                            {{-- Rôle --}}
-                            <div class="mb-3">
-                                <label for="role" class="form-label">
-                                    <i class="fas fa-user-tag me-2"></i>
-                                    Rôle <span class="text-danger">*</span>
-                                </label>
-                                <select class="form-select @error('role') is-invalid @enderror" id="role"
-                                    name="role" required>
-                                    <option value="">Sélectionnez un rôle</option>
-                                    <option value="admin" {{ old('role') == 'admin' ? 'selected' : '' }}>
-                                        <i class="fas fa-user-shield"></i> Administrateur
-                                    </option>
-                                    <option value="manager" {{ old('role') == 'manager' ? 'selected' : '' }}>
-                                        <i class="fas fa-user-tie"></i> Manager
-                                    </option>
-                                    <option value="testeur_junior"
-                                        {{ old('role') == 'testeur_junior' ? 'selected' : '' }}>
-                                        <i class="fas fa-user-graduate"></i> Testeur Junior
-                                    </option>
-                                </select>
-                                @error('role')
-                                    <div class="invalid-feedback">
-                                        {{ $message }}
+                                    <div class="row mb-4">
+                                        <div class="col-md-6">
+                                            <div class="form-floating">
+                                                <select class="form-select @error('role') is-invalid @enderror"
+                                                    id="role" name="role" required>
+                                                    <option value="">Choisir...</option>
+                                                    <option value="admin"
+                                                        {{ old('role') == 'admin' ? 'selected' : '' }}>
+                                                        Administrateur
+                                                    </option>
+                                                    <option value="manager"
+                                                        {{ old('role') == 'manager' ? 'selected' : '' }}>
+                                                        Manager
+                                                    </option>
+                                                    <option value="testeur_junior"
+                                                        {{ old('role') == 'testeur_junior' ? 'selected' : '' }}>
+                                                        Testeur Junior
+                                                    </option>
+                                                </select>
+                                                <label for="role" class="required">Rôle</label>
+                                                @error('role')
+                                                    <div class="invalid-feedback">{{ $message }}</div>
+                                                @enderror
+                                                <div class="form-text" id="role-info"></div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-floating">
+                                                <input type="text"
+                                                    class="form-control @error('department') is-invalid @enderror"
+                                                    id="department" name="department" value="{{ old('department') }}"
+                                                    placeholder="Département" maxlength="100">
+                                                <label for="department">Département</label>
+                                                @error('department')
+                                                    <div class="invalid-feedback">{{ $message }}</div>
+                                                @enderror
+                                                <div class="form-text">Optionnel - Service/Équipe</div>
+                                            </div>
+                                        </div>
                                     </div>
-                                @enderror
-                            </div>
-
-                            {{-- Mot de passe --}}
-                            <div class="mb-3">
-                                <label for="password" class="form-label">
-                                    <i class="fas fa-lock me-2"></i>
-                                    Mot de passe <span class="text-danger">*</span>
-                                </label>
-                                <input type="password" class="form-control @error('password') is-invalid @enderror"
-                                    id="password" name="password" required autocomplete="new-password"
-                                    placeholder="Minimum 8 caractères">
-                                @error('password')
-                                    <div class="invalid-feedback">
-                                        {{ $message }}
-                                    </div>
-                                @enderror
-                            </div>
-
-                            {{-- Confirmation mot de passe --}}
-                            <div class="mb-3">
-                                <label for="password_confirmation" class="form-label">
-                                    <i class="fas fa-lock me-2"></i>
-                                    Confirmer le mot de passe <span class="text-danger">*</span>
-                                </label>
-                                <input type="password" class="form-control" id="password_confirmation"
-                                    name="password_confirmation" required autocomplete="new-password"
-                                    placeholder="Confirmez le mot de passe">
-                            </div>
-
-                            {{-- Statut --}}
-                            <div class="mb-4">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="is_active" name="is_active"
-                                        value="1" {{ old('is_active', true) ? 'checked' : '' }}>
-                                    <label class="form-check-label" for="is_active">
-                                        Compte actif
-                                    </label>
                                 </div>
-                                <small class="form-text text-muted">
-                                    Si décoché, l'utilisateur ne pourra pas se connecter
-                                </small>
-                            </div>
 
-                            {{-- Boutons --}}
-                            <div class="d-flex justify-content-end gap-2">
-                                <a href="{{ route('admin.users.index') }}" class="btn btn-secondary">
-                                    <i class="fas fa-times me-1"></i>
-                                    Annuler
-                                </a>
-                                <button type="submit" class="btn btn-success">
-                                    <i class="fas fa-save me-1"></i>
-                                    Créer l'utilisateur
-                                </button>
+                                {{-- Sécurité et accès --}}
+                                <div class="form-section">
+                                    <div class="section-header mb-4">
+                                        <h3 class="section-title">
+                                            <i class="fas fa-shield-alt me-2"></i>
+                                            Sécurité et accès
+                                        </h3>
+                                    </div>
+
+                                    <div class="row mb-4">
+                                        <div class="col-md-6">
+                                            <div class="form-floating">
+                                                <input type="password"
+                                                    class="form-control @error('password') is-invalid @enderror"
+                                                    id="password" name="password"
+                                                    placeholder="Mot de passe" required minlength="8">
+                                                <label for="password" class="required">Mot de passe</label>
+                                                @error('password')
+                                                    <div class="invalid-feedback">{{ $message }}</div>
+                                                @enderror
+                                                <div class="form-text">
+                                                    <span id="password-strength"></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-floating">
+                                                <input type="password"
+                                                    class="form-control @error('password_confirmation') is-invalid @enderror"
+                                                    id="password_confirmation" name="password_confirmation"
+                                                    placeholder="Confirmer le mot de passe" required>
+                                                <label for="password_confirmation" class="required">Confirmer le mot de passe</label>
+                                                @error('password_confirmation')
+                                                    <div class="invalid-feedback">{{ $message }}</div>
+                                                @enderror
+                                                <div class="form-text" id="password-match"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="is_active" 
+                                                name="is_active" value="1" {{ old('is_active', true) ? 'checked' : '' }}>
+                                            <label class="form-check-label" for="is_active">
+                                                <strong>Compte actif</strong>
+                                            </label>
+                                            <div class="form-text">Si décoché, l'utilisateur ne pourra pas se connecter</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {{-- Informations supplémentaires --}}
+                                <div class="form-section">
+                                    <div class="section-header mb-4">
+                                        <h3 class="section-title">
+                                            <i class="fas fa-info-circle me-2"></i>
+                                            Informations supplémentaires
+                                        </h3>
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <div class="form-floating">
+                                            <textarea class="form-control @error('notes') is-invalid @enderror" 
+                                                id="notes" name="notes" style="min-height: 100px" 
+                                                placeholder="Notes administratives..." maxlength="500">{{ old('notes') }}</textarea>
+                                            <label for="notes">Notes administratives</label>
+                                            @error('notes')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                            <div class="form-text">
+                                                <span id="notes-counter">0</span>/500 caractères - Optionnel
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {{-- Boutons d'action --}}
+                                <div class="form-actions d-flex justify-content-end gap-3 pt-4 border-top">
+                                    <a href="{{ route('admin.users.index') }}" class="btn btn-secondary">
+                                        <i class="fas fa-times me-2"></i>Annuler
+                                    </a>
+                                    <button type="submit" class="btn btn-primary" id="submit-btn">
+                                        <span class="spinner-border spinner-border-sm me-2" style="display: none;"></span>
+                                        <i class="fas fa-save me-2"></i>Créer l'utilisateur
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Aide et conseils --}}
+                <div class="col-lg-4">
+                    <div class="card info-card shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="fas fa-lightbulb me-2 text-warning"></i>
+                                Conseils & Aide
+                            </h5>
+                            <div class="help-content">
+                                <div class="help-item">
+                                    <h6><i class="fas fa-user me-2"></i>Nom complet</h6>
+                                    <p class="small text-muted">
+                                        Utilisez le nom complet de l'utilisateur tel qu'il apparaîtra dans l'interface.
+                                    </p>
+                                </div>
+
+                                <div class="help-item">
+                                    <h6><i class="fas fa-user-tag me-2"></i>Rôles disponibles</h6>
+                                    <p class="small text-muted">
+                                        <strong>Admin:</strong> Accès complet au système<br>
+                                        <strong>Manager:</strong> Gestion des projets et testeurs<br>
+                                        <strong>Testeur Junior:</strong> Exécution des tests
+                                    </p>
+                                </div>
+
+                                <div class="help-item">
+                                    <h6><i class="fas fa-lock me-2"></i>Mot de passe sécurisé</h6>
+                                    <p class="small text-muted">
+                                        Minimum 8 caractères avec majuscules, minuscules, chiffres et caractères spéciaux.
+                                    </p>
+                                </div>
                             </div>
-                        </form>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+
+    {{-- JavaScript pour les fonctionnalités interactives --}}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Éléments du DOM
+            const elements = {
+                form: document.getElementById('userForm'),
+                nameInput: document.getElementById('name'),
+                nameCounter: document.getElementById('name-counter'),
+                emailInput: document.getElementById('email'),
+                roleSelect: document.getElementById('role'),
+                roleInfo: document.getElementById('role-info'),
+                passwordInput: document.getElementById('password'),
+                passwordConfirmInput: document.getElementById('password_confirmation'),
+                passwordStrength: document.getElementById('password-strength'),
+                passwordMatch: document.getElementById('password-match'),
+                notesInput: document.getElementById('notes'),
+                notesCounter: document.getElementById('notes-counter'),
+                submitBtn: document.getElementById('submit-btn')
+            };
+
+            // Initialisation
+            init();
+
+            function init() {
+                setupCharacterCounters();
+                setupRoleInfo();
+                setupPasswordValidation();
+                setupFormValidation();
+                setupEmailValidation();
+            }
+
+            // Compteurs de caractères
+            function setupCharacterCounters() {
+                if (elements.nameInput && elements.nameCounter) {
+                    elements.nameInput.addEventListener('input', function() {
+                        elements.nameCounter.textContent = this.value.length;
+                    });
+                    elements.nameCounter.textContent = elements.nameInput.value.length;
+                }
+
+                if (elements.notesInput && elements.notesCounter) {
+                    elements.notesInput.addEventListener('input', function() {
+                        elements.notesCounter.textContent = this.value.length;
+                    });
+                    elements.notesCounter.textContent = elements.notesInput.value.length;
+                }
+            }
+
+            // Informations sur les rôles
+            function setupRoleInfo() {
+                if (elements.roleSelect && elements.roleInfo) {
+                    elements.roleSelect.addEventListener('change', function() {
+                        const roleDescriptions = {
+                            'admin': '<i class="fas fa-crown me-1 text-warning"></i>Accès complet au système',
+                            'manager': '<i class="fas fa-briefcase me-1 text-primary"></i>Gestion des projets et équipes',
+                            'testeur_junior': '<i class="fas fa-flask me-1 text-success"></i>Exécution des tests'
+                        };
+                        
+                        const description = roleDescriptions[this.value] || '';
+                        elements.roleInfo.innerHTML = description;
+                    });
+                    
+                    // Trigger initial update
+                    if (elements.roleSelect.value) {
+                        elements.roleSelect.dispatchEvent(new Event('change'));
+                    }
+                }
+            }
+
+            // Validation du mot de passe
+            function setupPasswordValidation() {
+                if (elements.passwordInput && elements.passwordStrength) {
+                    elements.passwordInput.addEventListener('input', function() {
+                        const password = this.value;
+                        const strength = getPasswordStrength(password);
+                        displayPasswordStrength(strength);
+                        validatePasswordMatch();
+                    });
+                }
+
+                if (elements.passwordConfirmInput) {
+                    elements.passwordConfirmInput.addEventListener('input', validatePasswordMatch);
+                }
+            }
+
+            function getPasswordStrength(password) {
+                let score = 0;
+                const checks = {
+                    length: password.length >= 8,
+                    lowercase: /[a-z]/.test(password),
+                    uppercase: /[A-Z]/.test(password),
+                    numbers: /\d/.test(password),
+                    special: /[!@#$%^&*(),.?":{}|<>]/.test(password)
+                };
+
+                score = Object.values(checks).filter(Boolean).length;
+
+                if (score < 2) return { level: 'weak', text: 'Faible', color: 'danger' };
+                if (score < 4) return { level: 'medium', text: 'Moyen', color: 'warning' };
+                return { level: 'strong', text: 'Fort', color: 'success' };
+            }
+
+            function displayPasswordStrength(strength) {
+                if (elements.passwordStrength) {
+                    elements.passwordStrength.innerHTML = 
+                        `<span class="text-${strength.color}"><i class="fas fa-shield-alt me-1"></i>${strength.text}</span>`;
+                }
+            }
+
+            function validatePasswordMatch() {
+                if (elements.passwordInput && elements.passwordConfirmInput && elements.passwordMatch) {
+                    const password = elements.passwordInput.value;
+                    const confirm = elements.passwordConfirmInput.value;
+                    
+                    if (confirm === '') {
+                        elements.passwordMatch.innerHTML = '';
+                        return;
+                    }
+                    
+                    if (password === confirm) {
+                        elements.passwordMatch.innerHTML = 
+                            '<span class="text-success"><i class="fas fa-check me-1"></i>Les mots de passe correspondent</span>';
+                        elements.passwordConfirmInput.classList.remove('is-invalid');
+                        elements.passwordConfirmInput.classList.add('is-valid');
+                    } else {
+                        elements.passwordMatch.innerHTML = 
+                            '<span class="text-danger"><i class="fas fa-times me-1"></i>Les mots de passe ne correspondent pas</span>';
+                        elements.passwordConfirmInput.classList.remove('is-valid');
+                        elements.passwordConfirmInput.classList.add('is-invalid');
+                    }
+                }
+            }
+
+            // Validation de l'email
+            function setupEmailValidation() {
+                if (elements.emailInput) {
+                    elements.emailInput.addEventListener('blur', function() {
+                        const email = this.value;
+                        if (email && !isValidEmail(email)) {
+                            this.classList.add('is-invalid');
+                        } else {
+                            this.classList.remove('is-invalid');
+                        }
+                    });
+                }
+            }
+
+            function isValidEmail(email) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return emailRegex.test(email);
+            }
+
+            // Validation du formulaire
+            function setupFormValidation() {
+                if (elements.form) {
+                    elements.form.addEventListener('submit', function(e) {
+                        if (!validateForm()) {
+                            e.preventDefault();
+                        } else {
+                            // Show loading state
+                            elements.submitBtn.disabled = true;
+                            elements.submitBtn.querySelector('.spinner-border').style.display = 'inline-block';
+                        }
+                    });
+                }
+            }
+
+            function validateForm() {
+                let isValid = true;
+                const errors = [];
+
+                // Validation du nom
+                if (!elements.nameInput.value.trim()) {
+                    errors.push('Le nom est obligatoire.');
+                    addFieldError(elements.nameInput);
+                    isValid = false;
+                } else {
+                    removeFieldError(elements.nameInput);
+                }
+
+                // Validation de l'email
+                if (!elements.emailInput.value.trim()) {
+                    errors.push('L\'email est obligatoire.');
+                    addFieldError(elements.emailInput);
+                    isValid = false;
+                } else if (!isValidEmail(elements.emailInput.value)) {
+                    errors.push('Format d\'email invalide.');
+                    addFieldError(elements.emailInput);
+                    isValid = false;
+                } else {
+                    removeFieldError(elements.emailInput);
+                }
+
+                // Validation du rôle
+                if (!elements.roleSelect.value) {
+                    errors.push('Le rôle est obligatoire.');
+                    addFieldError(elements.roleSelect);
+                    isValid = false;
+                } else {
+                    removeFieldError(elements.roleSelect);
+                }
+
+                // Validation du mot de passe
+                if (!elements.passwordInput.value) {
+                    errors.push('Le mot de passe est obligatoire.');
+                    addFieldError(elements.passwordInput);
+                    isValid = false;
+                } else if (elements.passwordInput.value.length < 8) {
+                    errors.push('Le mot de passe doit contenir au moins 8 caractères.');
+                    addFieldError(elements.passwordInput);
+                    isValid = false;
+                } else {
+                    removeFieldError(elements.passwordInput);
+                }
+
+                // Validation de la confirmation
+                if (elements.passwordInput.value !== elements.passwordConfirmInput.value) {
+                    errors.push('Les mots de passe ne correspondent pas.');
+                    addFieldError(elements.passwordConfirmInput);
+                    isValid = false;
+                } else {
+                    removeFieldError(elements.passwordConfirmInput);
+                }
+
+                // Afficher les erreurs
+                if (!isValid) {
+                    showToast(errors.join('<br>'), 'error');
+                    // Scroll vers la première erreur
+                    const firstError = document.querySelector('.is-invalid');
+                    if (firstError) {
+                        firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        firstError.focus();
+                    }
+                }
+
+                return isValid;
+            }
+
+            function addFieldError(field) {
+                field.classList.add('is-invalid');
+            }
+
+            function removeFieldError(field) {
+                field.classList.remove('is-invalid');
+            }
+
+            // Système de notifications toast
+            function showToast(message, type = 'info', duration = 5000) {
+                const toast = document.createElement('div');
+                toast.className = `toast align-items-center text-white bg-${getBootstrapClass(type)} border-0`;
+                toast.setAttribute('role', 'alert');
+                toast.setAttribute('aria-live', 'assertive');
+                toast.setAttribute('aria-atomic', 'true');
+
+                toast.innerHTML = `
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            <i class="fas ${getIcon(type)} me-2"></i>
+                            ${message}
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                `;
+
+                let toastContainer = document.getElementById('toast-container');
+                if (!toastContainer) {
+                    toastContainer = document.createElement('div');
+                    toastContainer.id = 'toast-container';
+                    toastContainer.className = 'toast-container position-fixed top-0 end-0 p-3';
+                    toastContainer.style.zIndex = '9999';
+                    document.body.appendChild(toastContainer);
+                }
+
+                toastContainer.appendChild(toast);
+
+                const bsToast = new bootstrap.Toast(toast, { delay: duration });
+                bsToast.show();
+
+                toast.addEventListener('hidden.bs.toast', function() {
+                    toast.remove();
+                });
+            }
+
+            function getBootstrapClass(type) {
+                const classes = {
+                    'success': 'success',
+                    'error': 'danger',
+                    'warning': 'warning',
+                    'info': 'info'
+                };
+                return classes[type] || 'info';
+            }
+
+            function getIcon(type) {
+                const icons = {
+                    'success': 'fa-check-circle',
+                    'error': 'fa-exclamation-circle',
+                    'warning': 'fa-exclamation-triangle',
+                    'info': 'fa-info-circle'
+                };
+                return icons[type] || 'fa-info-circle';
+            }
+        });
+    </script>
+
+    {{-- Styles additionnels --}}
+    <style>
+        .form-floating>.form-control:focus~label,
+        .form-floating>.form-control:not(:placeholder-shown)~label,
+        .form-floating>.form-select~label {
+            color: var(--primary-color);
+            transform: scale(0.85) translateY(-0.5rem) translateX(0.15rem);
+        }
+
+        .form-section {
+            margin-bottom: 3rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .form-check-input:checked {
+            background-color: var(--success-color);
+            border-color: var(--success-color);
+        }
+
+        .form-actions {
+            background: linear-gradient(to right, transparent, var(--gray-50));
+            margin: 0 -2rem -2rem -2rem;
+            padding: 1.5rem 2rem;
+            border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+        }
+
+        .help-item {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .help-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .project-stats .stat-item {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .project-stats .stat-item:last-child {
+            border-bottom: none;
+        }
+
+        .is-valid {
+            border-color: #198754;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23198754' d='m2.3 6.73.7-.4 1.9-2.26 1.5-1.74L9 1.05 8.2.26 6.2 2.3 5.4 3.3 3.9 5.3 2.3 6.73Z'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right calc(0.375em + 0.1875rem) center;
+            background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+        }
+
+        @media (max-width: 768px) {
+            .header-actions {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .form-actions {
+                flex-direction: column;
+                gap: 1rem !important;
+            }
+
+            .form-actions .btn {
+                width: 100%;
+            }
+        }
+    </style>
 </x-app-layout>

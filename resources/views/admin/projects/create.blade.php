@@ -1,13 +1,11 @@
 <x-app-layout>
     <x-slot name="header">
-        <link rel="stylesheet" href="{{ asset('css/admin/project_create.css') }}">
+        <link rel="stylesheet" href="{{ asset('css/admin/common_create.css') }}">
         <meta name="csrf-token" content="{{ csrf_token() }}">
     </x-slot>
 
     <div class="container">
         <div class="container py-4">
-
-
             <div class="d-flex justify-content-between align-items-center mb-5">
                 <h1 class="page-header">
                     <i class="fas fa-plus-circle me-3"></i>

@@ -100,7 +100,7 @@ class TestCaseController extends Controller
 
         // Retourner la vue appropriée selon le rôle
         if ($user->isAdmin()) {
-            return view('admin.test-cases.index', compact('testCases', 'projects', 'scenarios', 'modules'));
+            return view('admin.scenarios.show', compact('testCases', 'projects', 'scenarios', 'modules'));
         } elseif ($user->isManager()) {
             return view('manager.test-cases.index', compact('testCases', 'projects', 'scenarios', 'modules'));
         } elseif ($user->isTesteurJunior()) {
@@ -217,7 +217,7 @@ class TestCaseController extends Controller
             }
         });
 
-        return redirect()->route('test-cases.index')
+        return redirect()->route('admin.scenarios.show', $request->test_scenario_id)
             ->with('success', 'Cas de test créé avec succès!');
     }
 
@@ -414,7 +414,7 @@ class TestCaseController extends Controller
         $testCases = TestCase::whereIn('id', $request->test_case_ids)->get();
         $count = 0;
 
-        DB::transaction(function() use ($request, $testCases, &$count) {
+        DB::transaction(function () use ($request, $testCases, &$count) {
             foreach ($testCases as $testCase) {
                 if ($request->action === 'delete') {
                     $testCase->delete();

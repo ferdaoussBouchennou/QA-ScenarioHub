@@ -1,45 +1,49 @@
 <x-app-layout>
     <x-slot name="header">
-        <div class="d-flex justify-content-between align-items-center">
-            <div>
-                <h2 class="h4 font-weight-bold mb-0">
-                    {{ __('Modifier le Scénario') }}
-                </h2>
-                <nav aria-label="breadcrumb">
-                    <ol class="breadcrumb mb-0">
-                        <li class="breadcrumb-item">
-                            <a href="{{ route('admin.scenarios.index') }}">Scénarios</a>
-                        </li>
-                        <li class="breadcrumb-item">
-                            <a href="{{ route('admin.scenarios.show', $testScenario) }}">{{ Str::limit($testScenario->title, 20) }}</a>
-                        </li>
-                        <li class="breadcrumb-item active">Modifier</li>
-                    </ol>
-                </nav>
-            </div>
-            <div class="btn-group" role="group">
-                <a href="{{ route('admin.scenarios.show', $testScenario) }}" class="btn btn-outline-secondary">
-                    <i class="fas fa-eye me-1"></i> Voir
-                </a>
-                <a href="{{ route('admin.scenarios.index') }}" class="btn btn-outline-secondary">
-                    <i class="fas fa-list me-1"></i> Liste
-                </a>
-            </div>
-        </div>
+        <link rel="stylesheet" href="{{ asset('css/admin/common_create.css') }}">
     </x-slot>
 
-    <div class="py-4">
-        <div class="container-fluid">
-            <div class="row justify-content-center">
-                <div class="col-md-8">
-                    <div class="card">
+    <div class="container">
+        <div class="container py-4">
+            <div class="d-flex justify-content-between align-items-center mb-5">
+                <h1 class="page-header">
+                    <i class="fas fa-edit me-3"></i>
+                    Modifier le scénario
+                </h1>
+                <div class="header-actions">
+                    <a href="{{ route('admin.scenarios.index') }}" class="btn btn-modern btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Retour à la liste
+                    </a>
+                </div>
+            </div>
+
+            {{-- Messages de validation globaux --}}
+            @if ($errors->any())
+                <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Erreurs de validation</strong>
+                    </div>
+                    <ul class="mb-0 ps-3">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            @endif
+
+            {{-- Formulaire principal --}}
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card main-card shadow-lg">
                         <div class="card-header d-flex justify-content-between align-items-center">
                             <h5 class="mb-0">
-                                <i class="fas fa-edit me-2"></i>Modifier les Informations
+                                <i class="fas fa-edit me-2"></i>Modifier le scénario
                             </h5>
-                            <!-- Statut actuel -->
                             <div>
-                                @if($testScenario->validation_status === 'validated')
+                                @if ($testScenario->validation_status === 'validated')
                                     <span class="badge bg-success">
                                         <i class="fas fa-check"></i> Validé
                                     </span>
@@ -55,218 +59,197 @@
                             </div>
                         </div>
                         <div class="card-body">
-                            <form method="POST" action="{{ route('admin.scenarios.update', $testScenario) }}">
+                            <form method="POST" action="{{ route('admin.scenarios.update', $testScenario) }}"
+                                id="scenarioForm" novalidate>
                                 @csrf
                                 @method('PUT')
 
-                                <!-- Titre -->
-                                <div class="mb-4">
-                                    <label for="title" class="form-label">
-                                        <strong>Titre du scénario <span class="text-danger">*</span></strong>
-                                    </label>
-                                    <input type="text" 
-                                           class="form-control @error('title') is-invalid @enderror" 
-                                           id="title" 
-                                           name="title" 
-                                           value="{{ old('title', $testScenario->title) }}" 
-                                           required 
-                                           maxlength="255">
-                                    @error('title')
-                                        <div class="invalid-feedback">
-                                            {{ $message }}
+                                {{-- Informations générales --}}
+                                <div class="form-section">
+                                    <div class="section-header mb-4">
+                                        <h3 class="section-title">
+                                            <i class="fas fa-info-circle me-2"></i>
+                                            Informations générales
+                                        </h3>
+                                    </div>
+
+                                    <div class="row mb-4">
+                                        <div class="col-md-6">
+                                            <div class="form-floating">
+                                                <select class="form-select @error('project_id') is-invalid @enderror"
+                                                    id="project_id" name="project_id" required
+                                                    onchange="loadModules(this.value)">
+                                                    <option value="">Sélectionner un projet</option>
+                                                    @foreach ($projects as $project)
+                                                        <option value="{{ $project->id }}"
+                                                            {{ old('project_id', $testScenario->project_id) == $project->id ? 'selected' : '' }}
+                                                            data-modules="{{ $project->modules->toJson() }}">
+                                                            {{ $project->name }}
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                                <label for="project_id" class="required">Projet</label>
+                                                @error('project_id')
+                                                    <div class="invalid-feedback">{{ $message }}</div>
+                                                @enderror
+                                            </div>
                                         </div>
-                                    @enderror
+                                        <div class="col-md-6">
+                                            <div class="form-floating">
+                                                <select class="form-select @error('module_id') is-invalid @enderror"
+                                                    id="module_id" name="module_id">
+                                                    <option value="">Sélectionner un module</option>
+                                                    @if ($testScenario->project->modules->count() > 0)
+                                                        @foreach ($testScenario->project->modules as $module)
+                                                            <option value="{{ $module->id }}"
+                                                                {{ old('module_id', $testScenario->module_id) == $module->id ? 'selected' : '' }}>
+                                                                {{ $module->name }}
+                                                            </option>
+                                                        @endforeach
+                                                    @endif
+                                                </select>
+                                                <label for="module_id">Module fonctionnel</label>
+                                                @error('module_id')
+                                                    <div class="invalid-feedback">{{ $message }}</div>
+                                                @enderror
+                                                <div class="form-text" id="module-help">
+                                                    @if ($testScenario->project->modules->isEmpty())
+                                                        <i class="fas fa-exclamation-triangle me-1 text-warning"></i>Ce
+                                                        projet n'a pas encore de modules définis
+                                                    @else
+                                                        <i
+                                                            class="fas fa-check-circle me-1 text-success"></i>{{ $testScenario->project->modules->count() }}
+                                                        module(s) disponible(s)
+                                                    @endif
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <div class="form-floating">
+                                            <input type="text"
+                                                class="form-control @error('title') is-invalid @enderror" id="title"
+                                                name="title" value="{{ old('title', $testScenario->title) }}"
+                                                placeholder="Titre du scénario" required maxlength="255">
+                                            <label for="title" class="required">Titre du scénario</label>
+                                            @error('title')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <div class="form-floating">
+                                            <textarea class="form-control @error('description') is-invalid @enderror" id="description" name="description"
+                                                style="min-height: 120px" placeholder="Description détaillée du scénario..." maxlength="1000">{{ old('description', $testScenario->description) }}</textarea>
+                                            <label for="description">Description</label>
+                                            @error('description')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
                                 </div>
 
-                                <!-- Projet (Admin peut changer) -->
-                                <div class="mb-4">
-                                    <label for="project_id" class="form-label">
-                                        <strong>Projet <span class="text-danger">*</span></strong>
-                                    </label>
-                                    <select class="form-select @error('project_id') is-invalid @enderror" 
-                                            id="project_id" 
-                                            name="project_id" 
-                                            required>
-                                        <option value="">Sélectionner un projet</option>
-                                        @foreach($projects as $project)
-                                            <option value="{{ $project->id }}" 
-                                                    {{ old('project_id', $testScenario->project_id) == $project->id ? 'selected' : '' }}>
-                                                {{ $project->name }}
-                                                <small class="text-muted">({{ $project->creator->name }})</small>
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    @error('project_id')
-                                        <div class="invalid-feedback">
-                                            {{ $message }}
-                                        </div>
-                                    @enderror
-                                    @if($testScenario->project_id != old('project_id', $testScenario->project_id))
-                                        <div class="form-text text-warning">
-                                            <i class="fas fa-exclamation-triangle me-1"></i>
-                                            Changer de projet peut affecter les cas de test associés.
-                                        </div>
-                                    @endif
-                                </div>
-
-                                <!-- Description -->
-                                <div class="mb-4">
-                                    <label for="description" class="form-label">
-                                        <strong>Description</strong>
-                                    </label>
-                                    <textarea class="form-control @error('description') is-invalid @enderror" 
-                                              id="description" 
-                                              name="description" 
-                                              rows="6">{{ old('description', $testScenario->description) }}</textarea>
-                                    @error('description')
-                                        <div class="invalid-feedback">
-                                            {{ $message }}
-                                        </div>
-                                    @enderror
-                                </div>
-
-                                <!-- Informations sur l'impact de la modification -->
+                                {{-- Information administrateur --}}
                                 <div class="alert alert-info">
                                     <i class="fas fa-info-circle me-2"></i>
-                                    <strong>Information :</strong> 
-                                    @if($testScenario->validation_status !== 'validated')
-                                        En tant qu'administrateur, vos modifications valideront automatiquement ce scénario.
+                                    <strong>Information :</strong>
+                                    @if ($testScenario->validation_status !== 'validated')
+                                        En tant qu'administrateur, vos modifications valideront automatiquement ce
+                                        scénario.
                                     @else
                                         Ce scénario restera validé après vos modifications.
                                     @endif
                                 </div>
 
-                                <!-- Boutons d'action -->
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="d-grid">
-                                            <button type="submit" class="btn btn-primary">
-                                                <i class="fas fa-save me-1"></i> Enregistrer les modifications
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="d-grid">
-                                            <a href="{{ route('admin.scenarios.show', $testScenario) }}" 
-                                               class="btn btn-outline-secondary">
-                                                <i class="fas fa-times me-1"></i> Annuler
-                                            </a>
-                                        </div>
-                                    </div>
+                                {{-- Boutons d'action --}}
+                                <div class="form-actions d-flex justify-content-end gap-3 pt-4 border-top">
+                                    <a href="{{ route('admin.scenarios.show', $testScenario) }}"
+                                        class="btn btn-secondary">
+                                        <i class="fas fa-times me-2"></i>Annuler
+                                    </a>
+                                    <button type="submit" class="btn btn-primary" id="submit-btn">
+                                        <i class="fas fa-save me-2"></i>Enregistrer
+                                    </button>
                                 </div>
                             </form>
                         </div>
                     </div>
                 </div>
 
-                <!-- Sidebar avec informations -->
-                <div class="col-md-4">
-                    <!-- Historique des modifications -->
-                    <div class="card mb-4">
-                        <div class="card-header">
-                            <h6 class="mb-0">
-                                <i class="fas fa-history me-2"></i>Historique
-                            </h6>
-                        </div>
+                {{-- Sidebar avec informations complémentaires --}}
+                <div class="col-lg-4">
+                    {{-- Historique --}}
+                    <div class="card info-card shadow-sm mb-4">
                         <div class="card-body">
-                            <div class="mb-3">
-                                <strong>Créé par :</strong><br>
-                                <span class="text-muted">{{ $testScenario->creator->name }}</span><br>
-                                <small class="text-muted">{{ $testScenario->created_at->format('d/m/Y à H:i') }}</small>
-                            </div>
-                            
-                            <div class="mb-3">
-                                <strong>Dernière modification :</strong><br>
-                                <small class="text-muted">{{ $testScenario->updated_at->format('d/m/Y à H:i') }}</small>
-                            </div>
-
-                            @if($testScenario->validator)
-                                <div class="mb-0">
-                                    <strong>Statut validé par :</strong><br>
-                                    <span class="text-muted">{{ $testScenario->validator->name }}</span><br>
-                                    <small class="text-muted">{{ $testScenario->validated_at->format('d/m/Y à H:i') }}</small>
+                            <h5 class="card-title">
+                                <i class="fas fa-history me-2 text-primary"></i>
+                                Historique
+                            </h5>
+                            <div class="help-content">
+                                <div class="help-item">
+                                    <h6><i class="fas fa-user-plus me-2"></i>Créé par</h6>
+                                    <p class="small">
+                                        {{ $testScenario->creator->name }}<br>
+                                        <small
+                                            class="text-muted">{{ $testScenario->created_at->format('d/m/Y à H:i') }}</small>
+                                    </p>
                                 </div>
-                            @endif
+
+                                <div class="help-item">
+                                    <h6><i class="fas fa-edit me-2"></i>Dernière modification</h6>
+                                    <p class="small">
+                                        <small
+                                            class="text-muted">{{ $testScenario->updated_at->format('d/m/Y à H:i') }}</small>
+                                    </p>
+                                </div>
+
+                                @if ($testScenario->validator)
+                                    <div class="help-item">
+                                        <h6><i class="fas fa-check-circle me-2 text-success"></i>Validé par</h6>
+                                        <p class="small">
+                                            {{ $testScenario->validator->name }}<br>
+                                            <small
+                                                class="text-muted">{{ $testScenario->validated_at->format('d/m/Y à H:i') }}</small>
+                                        </p>
+                                    </div>
+                                @endif
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Cas de test associés -->
-                    <div class="card mb-4">
-                        <div class="card-header">
-                            <h6 class="mb-0">
-                                <i class="fas fa-list me-2"></i>Cas de Test Associés
-                            </h6>
-                        </div>
-                        <div class="card-body">
-                            @if($testScenario->testCases->count() > 0)
-                                <p class="mb-2">
-                                    <span class="badge bg-info">{{ $testScenario->testCases->count() }} cas de test</span>
-                                </p>
-                                <div class="alert alert-warning">
-                                    <small>
-                                        <i class="fas fa-exclamation-triangle me-1"></i>
-                                        Modifier ce scénario peut affecter les cas de test existants.
-                                    </small>
-                                </div>
-                                <div class="list-group list-group-flush">
-                                    @foreach($testScenario->testCases->take(3) as $testCase)
-                                        <div class="list-group-item px-0 py-2">
-                                            <small>
-                                                <a href="{{ route('admin.test-cases.show', $testCase) }}" 
-                                                   class="text-decoration-none">
-                                                    {{ Str::limit($testCase->title, 40) }}
-                                                </a>
-                                            </small>
-                                        </div>
-                                    @endforeach
-                                    @if($testScenario->testCases->count() > 3)
-                                        <div class="list-group-item px-0 py-2">
-                                            <small class="text-muted">
-                                                ... et {{ $testScenario->testCases->count() - 3 }} autres
-                                            </small>
-                                        </div>
-                                    @endif
-                                </div>
-                            @else
-                                <p class="text-muted mb-0">
-                                    <small>Aucun cas de test associé</small>
-                                </p>
-                            @endif
-                        </div>
-                    </div>
 
-                    <!-- Actions rapides -->
-                    <div class="card">
-                        <div class="card-header">
-                            <h6 class="mb-0">
-                                <i class="fas fa-bolt me-2"></i>Actions Rapides
-                            </h6>
-                        </div>
+                    {{-- Actions rapides --}}
+                    <div class="card info-card shadow-sm">
                         <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="fas fa-bolt me-2 text-warning"></i>
+                                Actions rapides
+                            </h5>
                             <div class="d-grid gap-2">
-                                @if($testScenario->validation_status === 'pending')
-                                    <form method="POST" action="{{ route('admin.scenarios.validate', $testScenario) }}">
+                                @if ($testScenario->validation_status === 'pending')
+                                    <form method="POST"
+                                        action="{{ route('admin.scenarios.validate', $testScenario) }}">
                                         @csrf
                                         <button type="submit" class="btn btn-success btn-sm w-100"
-                                                onclick="return confirm('Valider ce scénario ?')">
-                                            <i class="fas fa-check me-1"></i> Valider le scénario
+                                            onclick="return confirm('Valider ce scénario ?')">
+                                            <i class="fas fa-check me-1"></i> Valider
                                         </button>
                                     </form>
                                 @endif
-                                
-                                <a href="{{ route('admin.test-cases.create', ['scenario_id' => $testScenario->id]) }}" 
-                                   class="btn btn-outline-primary btn-sm">
+
+                                <a href="{{ route('admin.test-cases.create', ['scenario_id' => $testScenario->id]) }}"
+                                    class="btn btn-outline-primary btn-sm">
                                     <i class="fas fa-plus me-1"></i> Nouveau cas de test
                                 </a>
-                                
-                                <form method="POST" 
-                                      action="{{ route('admin.scenarios.destroy', $testScenario) }}" 
-                                      class="d-inline">
+
+                                <form method="POST" action="{{ route('admin.scenarios.destroy', $testScenario) }}"
+                                    class="d-inline">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" 
-                                            class="btn btn-outline-danger btn-sm w-100"
-                                            onclick="return confirm('Supprimer définitivement ce scénario ?')">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm w-100"
+                                        onclick="return confirm('Supprimer définitivement ce scénario ?')">
                                         <i class="fas fa-trash me-1"></i> Supprimer
                                     </button>
                                 </form>
@@ -279,52 +262,76 @@
     </div>
 
     @push('scripts')
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const projectSelect = document.getElementById('project_id');
-            const originalProjectId = {{ $testScenario->project_id }};
+        <script>
+            // Fonction pour charger les modules d'un projet
+            function loadModules(projectId) {
+                const moduleSelect = document.getElementById('module_id');
+                const moduleHelp = document.getElementById('module-help');
 
-            projectSelect.addEventListener('change', function() {
-                const newProjectId = parseInt(this.value);
-                const formText = this.parentElement.querySelector('.form-text');
-                
-                if (newProjectId !== originalProjectId && newProjectId !== 0) {
-                    if (!formText) {
-                        const warning = document.createElement('div');
-                        warning.className = 'form-text text-warning';
-                        warning.innerHTML = '<i class="fas fa-exclamation-triangle me-1"></i>Changer de projet peut affecter les cas de test associés.';
-                        this.parentElement.appendChild(warning);
-                    }
-                } else {
-                    if (formText) {
-                        formText.remove();
-                    }
-                }
-            });
+                // Réinitialiser
+                moduleSelect.innerHTML = '<option value="">Sélectionner un module</option>';
+                moduleSelect.disabled = true;
 
-            // Validation en temps réel
-            const titleInput = document.getElementById('title');
-            titleInput.addEventListener('input', function() {
-                const length = this.value.length;
-                const maxLength = 255;
-                
-                if (length > maxLength - 20) {
-                    this.classList.add('border-warning');
-                } else {
-                    this.classList.remove('border-warning');
+                if (!projectId) {
+                    moduleHelp.innerHTML =
+                        '<i class="fas fa-info-circle me-1"></i>Sélectionnez d\'abord un projet pour voir les modules';
+                    return;
                 }
-            });
 
-            // Confirmation avant soumission si changement de projet
-            document.querySelector('form').addEventListener('submit', function(e) {
-                const newProjectId = parseInt(projectSelect.value);
-                if (newProjectId !== originalProjectId) {
-                    if (!confirm('Vous êtes sur le point de changer le projet de ce scénario. Cela peut affecter les cas de test associés. Continuer ?')) {
-                        e.preventDefault();
+                // Trouver le projet sélectionné
+                const projectOption = document.querySelector(`#project_id option[value="${projectId}"]`);
+                if (!projectOption) return;
+
+                try {
+                    const modules = JSON.parse(projectOption.dataset.modules || '[]');
+
+                    if (modules.length > 0) {
+                        modules.forEach(module => {
+                            const option = new Option(module.name, module.id);
+                            moduleSelect.add(option);
+                        });
+
+                        // Restaurer la valeur précédente si elle existe
+                        const oldModuleId = "{{ old('module_id', $testScenario->module_id) }}";
+                        if (oldModuleId) {
+                            moduleSelect.value = oldModuleId;
+                        }
+
+                        moduleHelp.innerHTML =
+                            `<i class="fas fa-check-circle me-1 text-success"></i>${modules.length} module(s) disponible(s)`;
+                    } else {
+                        moduleHelp.innerHTML =
+                            '<i class="fas fa-exclamation-triangle me-1 text-warning"></i>Ce projet n\'a pas encore de modules définis';
                     }
+
+                    moduleSelect.disabled = false;
+                } catch (e) {
+                    console.error("Erreur lors du chargement des modules", e);
+                    moduleHelp.innerHTML =
+                        '<i class="fas fa-exclamation-circle me-1 text-danger"></i>Erreur lors du chargement des modules';
                 }
+            }
+
+            // Charger les modules au chargement de la page
+            document.addEventListener('DOMContentLoaded', function() {
+                const projectSelect = document.getElementById('project_id');
+                if (projectSelect.value) {
+                    loadModules(projectSelect.value);
+                }
+
+                // Confirmation avant soumission si changement de projet
+                const originalProjectId = "{{ $testScenario->project_id }}";
+                document.getElementById('scenarioForm').addEventListener('submit', function(e) {
+                    const newProjectId = document.getElementById('project_id').value;
+                    if (newProjectId !== originalProjectId) {
+                        if (!confirm(
+                                'Vous êtes sur le point de changer le projet associé. Cela peut affecter les cas de test existants. Continuer ?'
+                                )) {
+                            e.preventDefault();
+                        }
+                    }
+                });
             });
-        });
-    </script>
+        </script>
     @endpush
 </x-app-layout>

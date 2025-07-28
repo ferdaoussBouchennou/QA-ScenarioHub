@@ -1,26 +1,7 @@
 {{-- resources/views/admin/test-cases/show.blade.php --}}
 <x-app-layout>
     <x-slot name="header">
-        <div class="d-flex justify-content-between align-items-center">
-            <h2 class="h4 font-weight-bold text-gray-800 mb-0">
-                {{ __('Détails du Cas de Test') }}
-            </h2>
-            <div>
-                <a href="{{ route('test-cases.index') }}" class="btn btn-secondary me-2">
-                    <i class="fas fa-arrow-left me-2"></i>Retour
-                </a>
-                <div class="btn-group">
-                    <a href="{{ route('test-cases.edit', $testCase) }}" class="btn btn-warning">
-                        <i class="fas fa-edit me-2"></i>Modifier
-                    </a>
-                    <button type="button" 
-                            class="btn btn-danger" 
-                            onclick="deleteTestCase({{ $testCase->id }}, '{{ addslashes($testCase->title) }}')">
-                        <i class="fas fa-trash me-2"></i>Supprimer
-                    </button>
-                </div>
-            </div>
-        </div>
+       
     </x-slot>
 
     <div class="container-fluid py-4">

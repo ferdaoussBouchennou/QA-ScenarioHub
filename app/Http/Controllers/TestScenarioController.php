@@ -69,7 +69,7 @@ class TestScenarioController extends Controller
         // Données pour les filtres
         $projects = collect();
         if ($user->isAdmin()) {
-            $projects = Project::all();
+            $projects = $projects = Project::with('modules')->get();
         } elseif ($user->isManager()) {
             $projects = Project::where('created_by', $user->id)->get();
         }
@@ -132,23 +132,35 @@ class TestScenarioController extends Controller
             abort(403, 'Les testeurs ne peuvent pas créer de scénarios');
         }
 
-        // Récupérer les projets selon le rôle
+        // Récupérer les projets avec leurs modules
         if ($user->isAdmin()) {
-            $projects = Project::with('creator')->get();
+            $projects = Project::with('modules')->get();
         } elseif ($user->isManager()) {
-            $projects = Project::where('created_by', $user->id)->get();
+            $projects = Project::with('modules')->where('created_by', $user->id)->get();
+        } else {
+            $projects = collect();
         }
 
         $selectedProjectId = $request->get('project_id');
+        $modules = collect();
+
+        // Si un projet est sélectionné, charger ses modules
+        if ($selectedProjectId) {
+            $selectedProject = $projects->firstWhere('id', $selectedProjectId);
+            if ($selectedProject) {
+                $modules = $selectedProject->modules;
+            }
+        }
 
         if ($user->isAdmin()) {
-            return view('admin.scenarios.create', compact('projects', 'selectedProjectId'));
+            return view('admin.scenarios.create', compact('projects', 'selectedProjectId', 'modules'));
         } elseif ($user->isManager()) {
-            return view('manager.scenarios.create', compact('projects', 'selectedProjectId'));
+            return view('manager.scenarios.create', compact('projects', 'selectedProjectId', 'modules'));
         }
 
         abort(403, 'Accès non autorisé');
     }
+
 
     /**
      * Enregistrer un nouveau scénario
@@ -166,6 +178,7 @@ class TestScenarioController extends Controller
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
             'project_id' => 'required|exists:projects,id',
+            'module_id' => 'nullable|exists:modules,id', // Ajout de la validation du module
         ]);
 
         // Vérifier les permissions sur le projet
@@ -174,17 +187,28 @@ class TestScenarioController extends Controller
             abort(403, 'Vous ne pouvez pas créer de scénarios pour ce projet');
         }
 
-        $scenario = TestScenario::create([
+        // Si un module est sélectionné, vérifier qu'il appartient au projet
+        if ($request->module_id) {
+            $module = $project->modules()->find($request->module_id);
+            if (!$module) {
+                return back()->withErrors(['module_id' => 'Le module sélectionné n\'appartient pas au projet choisi.'])->withInput();
+            }
+        }
+
+        $testScenario = TestScenario::create([
             'title' => $request->title,
             'description' => $request->description,
             'project_id' => $request->project_id,
+            'module_id' => $request->module_id, // Ajout du module_id
             'created_by' => $user->id,
             'validation_status' => $user->isAdmin() ? TestScenario::VALIDATION_VALIDATED : TestScenario::VALIDATION_PENDING,
             'validated_by' => $user->isAdmin() ? $user->id : null,
             'validated_at' => $user->isAdmin() ? now() : null,
         ]);
 
-        return redirect()->route('admin.scenarios.show', $scenario)
+        $routeName = $user->isAdmin() ? 'admin.scenarios.show' : 'manager.scenarios.show';
+        
+        return redirect()->route($routeName, $testScenario)
             ->with('success', 'Scénario créé avec succès!');
     }
 
@@ -444,37 +468,37 @@ class TestScenarioController extends Controller
 
     // Méthodes de vérification des permissions
 
-    private function canViewScenario(User $user, TestScenario $scenario): bool
+    private function canViewScenario(User $user, TestScenario $testScenario): bool
     {
         if ($user->isAdmin()) {
             return true; // Admin voit tout
         }
 
         if ($user->isManager()) {
-            return $scenario->project->created_by === $user->id;
+            return $testScenario->project->created_by === $user->id;
         }
 
         if ($user->isTesteurJunior()) {
-            return $scenario->project->testers()->where('user_id', $user->id)->exists();
+            return $testScenario->project->testers()->where('user_id', $user->id)->exists();
         }
 
         return false;
     }
 
-    private function canEditScenario(User $user, TestScenario $scenario): bool
+    private function canEditScenario(User $user, TestScenario $testScenario): bool
     {
         if ($user->isAdmin()) {
             return true; // Admin peut tout modifier
         }
 
         if ($user->isManager()) {
-            return $scenario->project->created_by === $user->id;
+            return $testScenario->project->created_by === $user->id;
         }
 
         return false; // Testeurs ne peuvent pas modifier
     }
 
-    private function canDeleteScenario(User $user, TestScenario $scenario): bool
+    private function canDeleteScenario(User $user, TestScenario $testScenario): bool
     {
         if ($user->isAdmin()) {
             return true; // Admin peut tout supprimer
@@ -482,8 +506,8 @@ class TestScenarioController extends Controller
 
         if ($user->isManager()) {
             // Manager peut supprimer ses scénarios non validés
-            return $scenario->project->created_by === $user->id &&
-                $scenario->validation_status !== TestScenario::VALIDATION_VALIDATED;
+            return $testScenario->project->created_by === $user->id &&
+                $testScenario->validation_status !== TestScenario::VALIDATION_VALIDATED;
         }
 
         return false;

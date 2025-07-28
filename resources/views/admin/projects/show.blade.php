@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <link rel="stylesheet" href="{{ asset('css/admin/project_show.css') }}">
+        <link rel="stylesheet" href="{{ asset('css/admin/common_create.css') }}">
     </x-slot>
 
     <div class="container">

@@ -1,19 +1,7 @@
 {{-- resources/views/admin/test-cases/edit.blade.php --}}
 <x-app-layout>
     <x-slot name="header">
-        <div class="d-flex justify-content-between align-items-center">
-            <h2 class="h4 font-weight-bold text-gray-800 mb-0">
-                {{ __('Modifier le Cas de Test') }}
-            </h2>
-            <div>
-                <a href="{{ route('test-cases.show', $testCase) }}" class="btn btn-secondary me-2">
-                    <i class="fas fa-eye me-2"></i>Voir
-                </a>
-                <a href="{{ route('test-cases.index') }}" class="btn btn-outline-secondary">
-                    <i class="fas fa-arrow-left me-2"></i>Retour à la liste
-                </a>
-            </div>
-        </div>
+       
     </x-slot>
 
     <div class="container-fluid py-4">

@@ -104,6 +104,18 @@
                     </a>
                 </li>
                 <li class="nav-item">
+                    <a class="nav-link-modern {{ request()->routeIs('testeur.results*') ? 'active' : '' }}"
+                        href="{{ route('testeur.results.index') }}">
+                        <div class="nav-icon">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <span>Résultats</span>
+                        <div class="nav-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </a>
+                </li>
+                <li class="nav-item">
                     <a class="nav-link-modern" href="#">
                         <div class="nav-icon">
                             <i class="fas fa-download"></i>

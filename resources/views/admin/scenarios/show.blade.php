@@ -1,89 +1,89 @@
 <x-app-layout>
     <x-slot name="header">
-        <div class="d-flex justify-content-between align-items-center">
-            <div>
-                <h2 class="h4 font-weight-bold mb-0">
-                    {{ $testScenario->title }}
-                </h2>
-                <nav aria-label="breadcrumb">
-                    <ol class="breadcrumb mb-0">
-                        <li class="breadcrumb-item">
-                            <a href="{{ route('admin.scenarios.index') }}">Scénarios</a>
-                        </li>
-                        <li class="breadcrumb-item">
-                            {{ $testScenario->project->name }}
-                        </li>
-                        <li class="breadcrumb-item active">
-                            {{ Str::limit($testScenario->title, 30) }}
-                        </li>
-                    </ol>
-                </nav>
-            </div>
-            <div class="btn-group" role="group">
-                <a href="{{ route('admin.scenarios.edit', $testScenario) }}" class="btn btn-outline-primary">
-                    <i class="fas fa-edit me-1"></i> Modifier
-                </a>
-                @if($testScenario->validation_status === 'pending')
-                    <div class="btn-group" role="group">
-                        <button type="button" class="btn btn-success dropdown-toggle" data-bs-toggle="dropdown">
-                            <i class="fas fa-check me-1"></i> Valider
-                        </button>
-                        <ul class="dropdown-menu">
-                            <li>
-                                <form method="POST" action="{{ route('admin.scenarios.validate', $testScenario) }}">
-                                    @csrf
-                                    <button type="submit" class="dropdown-item" 
-                                            onclick="return confirm('Êtes-vous sûr de vouloir valider ce scénario ?')">
-                                        <i class="fas fa-check text-success me-2"></i> Valider le scénario
-                                    </button>
-                                </form>
-                            </li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li>
-                                <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#rejectModal">
-                                    <i class="fas fa-times text-danger me-2"></i> Rejeter le scénario
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                @endif
-                <form method="POST" action="{{ route('admin.scenarios.destroy', $testScenario) }}" class="d-inline">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="btn btn-outline-danger"
-                            onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce scénario ? Cette action est irréversible.')">
-                        <i class="fas fa-trash me-1"></i> Supprimer
-                    </button>
-                </form>
-            </div>
-        </div>
+        <link rel="stylesheet" href="{{ asset('css/admin/common_show.css') }}">
+        
     </x-slot>
 
     <div class="py-4">
         <div class="container-fluid">
             <div class="row">
-                <!-- Informations principales -->
-                <div class="col-md-8">
-                    <div class="card mb-4">
-                        <div class="card-header">
+                <!-- Colonne principale -->
+                <div class="col-lg-8">
+                    <!-- Carte d'informations principales -->
+                    <div class="card mb-4 shadow-sm">
+                        <div class="card-header d-flex justify-content-between align-items-center">
                             <h5 class="mb-0">
                                 <i class="fas fa-info-circle me-2"></i>Informations du Scénario
                             </h5>
+                            <div>
+                                @if($testScenario->validation_status === 'validated')
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-check"></i> Validé
+                                    </span>
+                                @elseif($testScenario->validation_status === 'rejected')
+                                    <span class="badge bg-danger">
+                                        <i class="fas fa-times"></i> Rejeté
+                                    </span>
+                                @else
+                                    <span class="badge bg-warning">
+                                        <i class="fas fa-clock"></i> En attente
+                                    </span>
+                                @endif
+                            </div>
                         </div>
                         <div class="card-body">
-                            <div class="row">
+                            <div class="row mb-3">
                                 <div class="col-md-6">
                                     <h6 class="fw-bold">Titre</h6>
-                                    <p class="text-muted">{{ $testScenario->title }}</p>
+                                    <p>{{ $testScenario->title }}</p>
                                 </div>
                                 <div class="col-md-6">
                                     <h6 class="fw-bold">Projet</h6>
-                                    <span class="badge bg-info">{{ $testScenario->project->name }}</span>
+                                    <span class="badge bg-primary">
+                                        <i class="fas fa-project-diagram me-1"></i>
+                                        {{ $testScenario->project->name }}
+                                    </span>
                                 </div>
                             </div>
-                            
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <h6 class="fw-bold">Module fonctionnel</h6>
+                                    @if($testScenario->module)
+                                        <span class="badge bg-info">
+                                            <i class="fas fa-cube me-1"></i>
+                                            {{ $testScenario->module->name }}
+                                        </span>
+                                    @else
+                                        <span class="text-muted">
+                                            <i class="fas fa-minus me-1"></i>
+                                            Non spécifié
+                                        </span>
+                                    @endif
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="fw-bold">Statut</h6>
+                                    @switch($testScenario->validation_status)
+                                        @case('validated')
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-check-circle me-1"></i> Validé
+                                            </span>
+                                            @break
+                                        @case('rejected')
+                                            <span class="badge bg-danger">
+                                                <i class="fas fa-times-circle me-1"></i> Rejeté
+                                            </span>
+                                            @break
+                                        @default
+                                            <span class="badge bg-warning">
+                                                <i class="fas fa-clock me-1"></i> En attente
+                                            </span>
+                                    @endswitch
+                                </div>
+                            </div>
+
                             @if($testScenario->description)
-                            <div class="mt-3">
+                            <div class="mb-3">
                                 <h6 class="fw-bold">Description</h6>
                                 <div class="bg-light p-3 rounded">
                                     {!! nl2br(e($testScenario->description)) !!}
@@ -93,15 +93,16 @@
                         </div>
                     </div>
 
-                    <!-- Cas de test associés -->
-                    <div class="card">
+                    <!-- Carte des cas de test -->
+                    <div class="card shadow-sm">
                         <div class="card-header d-flex justify-content-between align-items-center">
                             <h5 class="mb-0">
-                                <i class="fas fa-list me-2"></i>Cas de Test ({{ $testScenario->testCases->count() }})
+                                <i class="fas fa-list-check me-2"></i>
+                                Cas de Test Associés ({{ $testScenario->testCases->count() }})
                             </h5>
                             <a href="{{ route('admin.test-cases.create', ['scenario_id' => $testScenario->id]) }}" 
-                               class="btn btn-sm btn-outline-primary">
-                                <i class="fas fa-plus me-1"></i> Nouveau cas de test
+                               class="btn btn-sm btn-primary">
+                                <i class="fas fa-plus me-1"></i> Nouveau cas
                             </a>
                         </div>
                         <div class="card-body p-0">
@@ -111,32 +112,42 @@
                                         <thead class="table-light">
                                             <tr>
                                                 <th>Titre</th>
+                                                <th>Priorité</th>
                                                 <th>Module</th>
-                                                <th>Créateur</th>
                                                 <th>Étapes</th>
-                                                <th>Créé le</th>
-                                                <th width="100">Actions</th>
+                                                <th>Statut</th>
+                                                <th width="120">Actions</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             @foreach($testScenario->testCases as $testCase)
                                             <tr>
                                                 <td>
-                                                    <div>
-                                                        <a href="{{ route('admin.test-cases.show', $testCase) }}" 
-                                                           class="fw-bold text-decoration-none">
-                                                            {{ $testCase->title }}
-                                                        </a>
-                                                        @if($testCase->description)
-                                                            <small class="text-muted d-block">
-                                                                {{ Str::limit($testCase->description, 80) }}
-                                                            </small>
-                                                        @endif
-                                                    </div>
+                                                    <a href="{{ route('admin.test-cases.show', $testCase) }}" 
+                                                       class="fw-bold text-decoration-none">
+                                                        {{ $testCase->title }}
+                                                    </a>
+                                                    @if($testCase->description)
+                                                        <small class="text-muted d-block">
+                                                            {{ Str::limit($testCase->description, 60) }}
+                                                        </small>
+                                                    @endif
+                                                </td>
+                                                <td>
+                                                    @switch($testCase->priority)
+                                                        @case('high')
+                                                            <span class="badge bg-danger">Haute</span>
+                                                            @break
+                                                        @case('medium')
+                                                            <span class="badge bg-warning">Moyenne</span>
+                                                            @break
+                                                        @default
+                                                            <span class="badge bg-secondary">Basse</span>
+                                                    @endswitch
                                                 </td>
                                                 <td>
                                                     @if($testCase->module)
-                                                        <span class="badge bg-secondary">
+                                                        <span class="badge bg-info">
                                                             {{ $testCase->module->name }}
                                                         </span>
                                                     @else
@@ -144,19 +155,16 @@
                                                     @endif
                                                 </td>
                                                 <td>
-                                                    <small class="text-muted">
-                                                        {{ $testCase->creator->name }}
-                                                    </small>
-                                                </td>
-                                                <td>
-                                                    <span class="badge bg-info">
+                                                    <span class="badge bg-primary">
                                                         {{ $testCase->steps->count() }} étapes
                                                     </span>
                                                 </td>
                                                 <td>
-                                                    <small class="text-muted">
-                                                        {{ $testCase->created_at->format('d/m/Y') }}
-                                                    </small>
+                                                    @if($testCase->is_active)
+                                                        <span class="badge bg-success">Actif</span>
+                                                    @else
+                                                        <span class="badge bg-secondary">Inactif</span>
+                                                    @endif
                                                 </td>
                                                 <td>
                                                     <div class="btn-group btn-group-sm" role="group">
@@ -180,11 +188,11 @@
                             @else
                                 <div class="text-center py-4">
                                     <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
-                                    <h6 class="text-muted">Aucun cas de test</h6>
-                                    <p class="text-muted">Ce scénario n'a pas encore de cas de test associés.</p>
+                                    <h6 class="text-muted">Aucun cas de test associé</h6>
+                                    <p class="text-muted mb-4">Commencez par créer votre premier cas de test pour ce scénario</p>
                                     <a href="{{ route('admin.test-cases.create', ['scenario_id' => $testScenario->id]) }}" 
                                        class="btn btn-primary">
-                                        <i class="fas fa-plus me-1"></i> Créer le premier cas de test
+                                        <i class="fas fa-plus me-1"></i> Créer un cas de test
                                     </a>
                                 </div>
                             @endif
@@ -192,81 +200,138 @@
                     </div>
                 </div>
 
-                <!-- Sidebar avec métadonnées -->
-                <div class="col-md-4">
-                    <!-- Statut de validation -->
-                    <div class="card mb-4">
+                <!-- Sidebar -->
+                <div class="col-lg-4">
+                    <!-- Carte de validation -->
+                    <div class="card mb-4 shadow-sm">
                         <div class="card-header">
                             <h6 class="mb-0">
-                                <i class="fas fa-check-circle me-2"></i>Statut de Validation
+                                <i class="fas fa-check-circle me-2"></i>Validation
                             </h6>
                         </div>
                         <div class="card-body">
                             @if($testScenario->validation_status === 'validated')
                                 <div class="alert alert-success mb-3">
-                                    <i class="fas fa-check-circle me-2"></i>
-                                    <strong>Scénario Validé</strong>
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-check-circle fa-2x me-3"></i>
+                                        <div>
+                                            <strong>Validé</strong>
+                                            <div class="small">
+                                                Par {{ $testScenario->validator->name }}<br>
+                                                Le {{ $testScenario->validated_at->format('d/m/Y à H:i') }}
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
-                                <p class="mb-1"><strong>Validé par :</strong> {{ $testScenario->validator->name }}</p>
-                                <p class="mb-0"><strong>Le :</strong> {{ $testScenario->validated_at->format('d/m/Y à H:i') }}</p>
                             @elseif($testScenario->validation_status === 'rejected')
                                 <div class="alert alert-danger mb-3">
-                                    <i class="fas fa-times-circle me-2"></i>
-                                    <strong>Scénario Rejeté</strong>
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-times-circle fa-2x me-3"></i>
+                                        <div>
+                                            <strong>Rejeté</strong>
+                                            <div class="small">
+                                                Par {{ $testScenario->validator->name }}<br>
+                                                Le {{ $testScenario->validated_at->format('d/m/Y à H:i') }}
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
-                                <p class="mb-1"><strong>Rejeté par :</strong> {{ $testScenario->validator->name }}</p>
-                                <p class="mb-2"><strong>Le :</strong> {{ $testScenario->validated_at->format('d/m/Y à H:i') }}</p>
                                 @if($testScenario->rejection_reason)
-                                    <div class="bg-light p-2 rounded">
-                                        <small><strong>Raison :</strong></small><br>
-                                        <small>{{ $testScenario->rejection_reason }}</small>
+                                    <div class="alert alert-warning">
+                                        <h6 class="alert-heading">Raison du rejet :</h6>
+                                        <p class="mb-0">{{ $testScenario->rejection_reason }}</p>
                                     </div>
                                 @endif
                             @else
-                                <div class="alert alert-warning mb-0">
-                                    <i class="fas fa-clock me-2"></i>
-                                    <strong>En attente de validation</strong>
+                                <div class="alert alert-warning">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-clock fa-2x me-3"></i>
+                                        <div>
+                                            <strong>En attente de validation</strong>
+                                            <div class="small">
+                                                Ce scénario n'a pas encore été validé
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
+                                @can('validate', $testScenario)
+                                    <div class="d-grid gap-2 mt-3">
+                                        <form method="POST" action="{{ route('admin.scenarios.validate', $testScenario) }}">
+                                            @csrf
+                                            <button type="submit" class="btn btn-success w-100"
+                                                    onclick="return confirm('Valider ce scénario ?')">
+                                                <i class="fas fa-check me-1"></i> Valider
+                                            </button>
+                                        </form>
+                                        <button type="button" class="btn btn-outline-danger w-100" 
+                                                data-bs-toggle="modal" data-bs-target="#rejectModal">
+                                            <i class="fas fa-times me-1"></i> Rejeter
+                                        </button>
+                                    </div>
+                                @endcan
                             @endif
                         </div>
                     </div>
 
-                    <!-- Métadonnées -->
-                    <div class="card mb-4">
+                    <!-- Carte des métadonnées -->
+                    <div class="card mb-4 shadow-sm">
                         <div class="card-header">
                             <h6 class="mb-0">
-                                <i class="fas fa-info me-2"></i>Métadonnées
+                                <i class="fas fa-history me-2"></i>Historique
                             </h6>
                         </div>
                         <div class="card-body">
-                            <div class="mb-3">
-                                <strong>Créateur :</strong><br>
-                                <span class="text-muted">{{ $testScenario->creator->name }}</span><br>
-                                <small class="text-muted">{{ $testScenario->creator->email }}</small>
-                            </div>
-                            
-                            <div class="mb-3">
-                                <strong>Chef de projet :</strong><br>
-                                <span class="text-muted">{{ $testScenario->project->creator->name }}</span><br>
-                                <small class="text-muted">{{ $testScenario->project->creator->email }}</small>
-                            </div>
-
-                            <hr>
-
-                            <div class="mb-2">
-                                <strong>Créé le :</strong><br>
-                                <small class="text-muted">{{ $testScenario->created_at->format('d/m/Y à H:i') }}</small>
-                            </div>
-                            
-                            <div class="mb-0">
-                                <strong>Modifié le :</strong><br>
-                                <small class="text-muted">{{ $testScenario->updated_at->format('d/m/Y à H:i') }}</small>
+                            <div class="timeline">
+                                <div class="timeline-item">
+                                    <div class="timeline-icon bg-primary">
+                                        <i class="fas fa-plus"></i>
+                                    </div>
+                                    <div class="timeline-content">
+                                        <h6>Création</h6>
+                                        <p class="small text-muted mb-1">
+                                            Par {{ $testScenario->creator->name }}
+                                        </p>
+                                        <p class="small text-muted mb-0">
+                                            {{ $testScenario->created_at->format('d/m/Y à H:i') }}
+                                        </p>
+                                    </div>
+                                </div>
+                                
+                                <div class="timeline-item">
+                                    <div class="timeline-icon bg-info">
+                                        <i class="fas fa-edit"></i>
+                                    </div>
+                                    <div class="timeline-content">
+                                        <h6>Dernière modification</h6>
+                                        <p class="small text-muted mb-0">
+                                            {{ $testScenario->updated_at->format('d/m/Y à H:i') }}
+                                        </p>
+                                    </div>
+                                </div>
+                                
+                                @if($testScenario->validated_at)
+                                <div class="timeline-item">
+                                    <div class="timeline-icon 
+                                        {{ $testScenario->validation_status === 'validated' ? 'bg-success' : 'bg-danger' }}">
+                                        <i class="fas fa-{{ $testScenario->validation_status === 'validated' ? 'check' : 'times' }}"></i>
+                                    </div>
+                                    <div class="timeline-content">
+                                        <h6>{{ $testScenario->validation_status === 'validated' ? 'Validation' : 'Rejet' }}</h6>
+                                        <p class="small text-muted mb-1">
+                                            Par {{ $testScenario->validator->name }}
+                                        </p>
+                                        <p class="small text-muted mb-0">
+                                            {{ $testScenario->validated_at->format('d/m/Y à H:i') }}
+                                        </p>
+                                    </div>
+                                </div>
+                                @endif
                             </div>
                         </div>
                     </div>
 
-                    <!-- Actions rapides -->
-                    <div class="card">
+                    <!-- Carte des actions rapides -->
+                    <div class="card shadow-sm">
                         <div class="card-header">
                             <h6 class="mb-0">
                                 <i class="fas fa-bolt me-2"></i>Actions Rapides
@@ -275,17 +340,27 @@
                         <div class="card-body">
                             <div class="d-grid gap-2">
                                 <a href="{{ route('admin.test-cases.create', ['scenario_id' => $testScenario->id]) }}" 
-                                   class="btn btn-outline-primary btn-sm">
+                                   class="btn btn-outline-primary">
                                     <i class="fas fa-plus me-1"></i> Nouveau cas de test
                                 </a>
-                                <a href="#" 
-                                   class="btn btn-outline-info btn-sm">
-                                    <i class="fas fa-play me-1"></i> Créer une campagne
+                                <a href="{{ route('admin.scenarios.edit', $testScenario) }}" 
+                                   class="btn btn-outline-secondary">
+                                    <i class="fas fa-edit me-1"></i> Modifier ce scénario
                                 </a>
                                 <a href="{{ route('admin.projects.show', $testScenario->project) }}" 
-                                   class="btn btn-outline-secondary btn-sm">
+                                   class="btn btn-outline-info">
                                     <i class="fas fa-folder me-1"></i> Voir le projet
                                 </a>
+                                @can('delete', $testScenario)
+                                    <form method="POST" action="{{ route('admin.scenarios.destroy', $testScenario) }}">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-outline-danger"
+                                                onclick="return confirm('Supprimer définitivement ce scénario ?')">
+                                            <i class="fas fa-trash me-1"></i> Supprimer
+                                        </button>
+                                    </form>
+                                @endcan
                             </div>
                         </div>
                     </div>
@@ -335,4 +410,35 @@
             </div>
         </div>
     </div>
+
+    <style>
+        .timeline {
+            position: relative;
+            padding-left: 1.5rem;
+        }
+        .timeline-item {
+            position: relative;
+            padding-bottom: 1.5rem;
+            padding-left: 2rem;
+            border-left: 1px solid #dee2e6;
+        }
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+        .timeline-icon {
+            position: absolute;
+            left: -1rem;
+            top: 0;
+            width: 2rem;
+            height: 2rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+        .timeline-content {
+            padding-left: 0.5rem;
+        }
+    </style>
 </x-app-layout>

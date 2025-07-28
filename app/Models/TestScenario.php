@@ -9,9 +9,10 @@ class TestScenario extends Model
 {
     use HasFactory;
     protected $fillable = [
-        'title', 
-        'description', 
+        'title',
+        'description',
         'project_id',
+        'module_id',
         'created_by',
         'validation_status',
         'validated_by',
@@ -44,7 +45,7 @@ class TestScenario extends Model
 
     public function getValidationStatusClass(): string
     {
-        return match($this->validation_status) {
+        return match ($this->validation_status) {
             self::VALIDATION_PENDING => 'warning',
             self::VALIDATION_VALIDATED => 'success',
             self::VALIDATION_REJECTED => 'danger',
@@ -86,6 +87,10 @@ class TestScenario extends Model
     public function validator()
     {
         return $this->belongsTo(User::class, 'validated_by');
+    }
+    public function module()
+    {
+        return $this->belongsTo(Module::class);
     }
 
     // Scopes utiles pour l'admin

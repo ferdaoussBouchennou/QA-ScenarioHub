@@ -1,319 +1,286 @@
 <x-app-layout>
-    <x-slot name="header">
-        <link rel="stylesheet" href="{{ asset('css/admin/common_create.css') }}">
-        <meta name="csrf-token" content="{{ csrf_token() }}">
-    </x-slot>
-
-    <div class="container">
-        <div class="container py-4">
-            <div class="d-flex justify-content-between align-items-center mb-5">
-                <h1 class="page-header">
-                    <i class="fas fa-plus-circle me-3"></i>
+    <div class="min-h-screen bg-gray-50 p-2">
+        <div class="max-w-7xl mx-auto py-0">
+            <!-- En-tête -->
+            <div class="flex flex-col sm:flex-row justify-between items-start mb-5 gap-4">
+                <h1 class="text-2xl md:text-3xl font-bold text-gray-900 flex items-center">
+                    <i class="fas fa-plus-circle mr-3 text-blue-800"></i>
                     Créer un nouveau projet
                 </h1>
-                <div class="header-actions">
-                    <a href="{{ route('projects.index') }}" class="btn btn-modern btn-secondary">
-                        <i class="fas fa-arrow-left me-2"></i>
+                <div class="flex gap-2">
+                    <a href="{{ route('projects.index') }}" class="flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50">
+                        <i class="fas fa-arrow-left mr-2"></i>
                         Retour à la liste
                     </a>
                 </div>
             </div>
 
-            {{-- Messages de validation globaux --}}
+            <!-- Messages d'erreur -->
             @if ($errors->any())
-                <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
-                    <div class="d-flex align-items-center mb-2">
-                        <i class="fas fa-exclamation-triangle me-2"></i>
-                        <strong>Erreurs de validation</strong>
+                <div class="bg-red-50 border-l-4 border-red-500 p-4 mb-6 rounded-lg">
+                    <div class="flex items-center mb-2">
+                        <i class="fas fa-exclamation-triangle text-red-500 mr-2"></i>
+                        <strong class="text-red-800">Erreurs de validation</strong>
                     </div>
-                    <ul class="mb-0 ps-3">
+                    <ul class="text-red-700 pl-5 list-disc">
                         @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
+                            <li class="text-sm">{{ $error }}</li>
                         @endforeach
                     </ul>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
             @endif
 
-            {{-- Formulaire principal --}}
-            <div class="row">
-                <div class="col-lg-8">
-                    <div class="card main-card shadow-lg">
-                        <div class="card-body">
+            <div class="flex flex-col lg:flex-row gap-6">
+                <!-- Formulaire principal -->
+                <div class="lg:w-2/3">
+                    <div class="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+                        <div class="p-6">
                             <form action="{{ route('projects.store') }}" method="POST" id="projectForm" novalidate>
                                 @csrf
 
-                                {{-- Informations générales --}}
-                                <div class="form-section">
-                                    <div class="section-header mb-4">
-                                        <h3 class="section-title">
-                                            <i class="fas fa-info-circle me-2"></i>
+                                <!-- Informations générales -->
+                                <div class="mb-8">
+                                    <div class="flex items-center border-b border-gray-200 pb-3 mb-4">
+                                        <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                                            <i class="fas fa-info-circle mr-2 text-blue-600"></i>
                                             Informations générales
                                         </h3>
                                     </div>
 
-                                    <div class="row mb-4">
-                                        <div class="col-md-8">
-                                            <div class="form-floating">
-                                                <input type="text"
-                                                    class="form-control @error('name') is-invalid @enderror"
-                                                    id="name" name="name" value="{{ old('name') }}"
-                                                    placeholder="Nom du projet" required maxlength="255">
-                                                <label for="name" class="required">Nom du projet</label>
-                                                @error('name')
-                                                    <div class="invalid-feedback">{{ $message }}</div>
-                                                @enderror
-                                                <div class="form-text">
-                                                    <span id="name-counter">0</span>/255 caractères
-                                                </div>
-                                            </div>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                        <div class="md:col-span-1">
+                                            <label for="name" class="block text-sm font-medium text-gray-700 mb-1">
+                                                Nom du projet <span class="text-red-500">*</span>
+                                            </label>
+                                            <input type="text" id="name" name="name" value="{{ old('name') }}"
+                                                class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 @error('name') border-red-500 @enderror"
+                                                placeholder="Nom du projet" required maxlength="255">
+                                            @error('name')
+                                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                            @enderror
+                                            <p class="mt-1 text-xs text-gray-500">
+                                                <span id="name-counter">0</span>/255 caractères
+                                            </p>
                                         </div>
-                                        <div class="col-md-4">
-                                            <div class="form-floating">
-                                                <input type="text"
-                                                    class="form-control @error('version') is-invalid @enderror"
-                                                    id="version" name="version" value="{{ old('version', '1.0.0') }}"
-                                                    placeholder="Version" pattern="^\d+\.\d+\.\d+$">
-                                                <label for="version">Version</label>
-                                                @error('version')
-                                                    <div class="invalid-feedback">{{ $message }}</div>
-                                                @enderror
-                                                <div class="form-text">Format: X.Y.Z</div>
-                                            </div>
+
+                                        <div>
+                                            <label for="version" class="block text-sm font-medium text-gray-700 mb-1">
+                                                Version
+                                            </label>
+                                            <input type="text" id="version" name="version" value="{{ old('version', '1.0.0') }}"
+                                                class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 @error('version') border-red-500 @enderror"
+                                                placeholder="1.0.0" pattern="^\d+\.\d+\.\d+$">
+                                            @error('version')
+                                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                            @enderror
+                                            <p class="mt-1 text-xs text-gray-500">Format: X.Y.Z</p>
                                         </div>
                                     </div>
 
                                     <div class="mb-4">
-                                        <div class="form-floating">
-                                            <textarea class="form-control @error('description') is-invalid @enderror" id="description" name="description"
-                                                style="min-height: 120px" placeholder="Description détaillée du projet..." maxlength="1000">{{ old('description') }}</textarea>
-                                            <label for="description">Description</label>
-                                            @error('description')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                            <div class="form-text">
-                                                <span id="description-counter">0</span>/1000 caractères
-                                            </div>
-                                        </div>
+                                        <label for="description" class="block text-sm font-medium text-gray-700 mb-1">
+                                            Description
+                                        </label>
+                                        <textarea id="description" name="description" rows="4"
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 @error('description') border-red-500 @enderror"
+                                            placeholder="Description détaillée du projet..." maxlength="1000">{{ old('description') }}</textarea>
+                                        @error('description')
+                                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                        @enderror
+                                        <p class="mt-1 text-xs text-gray-500">
+                                            <span id="description-counter">0</span>/1000 caractères
+                                        </p>
                                     </div>
 
-                                    <div class="row mb-4">
-                                        <div class="col-md-4">
-                                            <div class="form-floating">
-                                                <select class="form-select @error('status') is-invalid @enderror"
-                                                    id="status" name="status" required>
-                                                    <option value="">Choisir...</option>
-                                                    <option value="active"
-                                                        {{ old('status') == 'active' ? 'selected' : '' }}>
-                                                        🟢 Actif
-                                                    </option>
-                                                    <option value="inactive"
-                                                        {{ old('status') == 'inactive' ? 'selected' : '' }}>
-                                                        🟡 Inactif
-                                                    </option>
-                                                    <option value="archived"
-                                                        {{ old('status') == 'archived' ? 'selected' : '' }}>
-                                                        🔴 Archivé
-                                                    </option>
-                                                </select>
-                                                <label for="status" class="required">Statut</label>
-                                                @error('status')
-                                                    <div class="invalid-feedback">{{ $message }}</div>
-                                                @enderror
-                                            </div>
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                                        <div>
+                                            <label for="status" class="block text-sm font-medium text-gray-700 mb-1">
+                                                Statut <span class="text-red-500">*</span>
+                                            </label>
+                                            <select id="status" name="status" required
+                                                class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 @error('status') border-red-500 @enderror">
+                                                <option value="">Choisir...</option>
+                                                <option value="active" {{ old('status') == 'active' ? 'selected' : '' }}>🟢 Actif</option>
+                                                <option value="inactive" {{ old('status') == 'inactive' ? 'selected' : '' }}>🟡 Inactif</option>
+                                                <option value="archived" {{ old('status') == 'archived' ? 'selected' : '' }}>🔴 Archivé</option>
+                                            </select>
+                                            @error('status')
+                                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                            @enderror
                                         </div>
-                                        <div class="col-md-4">
-                                            <div class="form-floating">
-                                                <input type="date"
-                                                    class="form-control @error('start_date') is-invalid @enderror"
-                                                    id="start_date" name="start_date"
-                                                    value="{{ old('start_date', date('Y-m-d')) }}"
-                                                    min="{{ date('Y-m-d') }}">
-                                                <label for="start_date">Date de début</label>
-                                                @error('start_date')
-                                                    <div class="invalid-feedback">{{ $message }}</div>
-                                                @enderror
-                                            </div>
+
+                                        <div>
+                                            <label for="start_date" class="block text-sm font-medium text-gray-700 mb-1">
+                                                Date de début
+                                            </label>
+                                            <input type="date" id="start_date" name="start_date"
+                                                value="{{ old('start_date', date('Y-m-d')) }}"
+                                                min="{{ date('Y-m-d') }}"
+                                                class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 @error('start_date') border-red-500 @enderror">
+                                            @error('start_date')
+                                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                            @enderror
                                         </div>
-                                        <div class="col-md-4">
-                                            <div class="form-floating">
-                                                <input type="date"
-                                                    class="form-control @error('end_date') is-invalid @enderror"
-                                                    id="end_date" name="end_date" value="{{ old('end_date') }}"
-                                                    min="{{ date('Y-m-d') }}">
-                                                <label for="end_date">Date de fin</label>
-                                                @error('end_date')
-                                                    <div class="invalid-feedback">{{ $message }}</div>
-                                                @enderror
-                                            </div>
+
+                                        <div>
+                                            <label for="end_date" class="block text-sm font-medium text-gray-700 mb-1">
+                                                Date de fin
+                                            </label>
+                                            <input type="date" id="end_date" name="end_date" value="{{ old('end_date') }}"
+                                                min="{{ date('Y-m-d') }}"
+                                                class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 @error('end_date') border-red-500 @enderror">
+                                            @error('end_date')
+                                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                            @enderror
                                         </div>
                                     </div>
                                 </div>
 
-                                {{-- Responsable du projet --}}
-                                <div class="form-section">
-                                    <div class="section-header mb-4">
-                                        <h3 class="section-title">
-                                            <i class="fas fa-user-tie me-2"></i>
+                                <!-- Responsable du projet -->
+                                <div class="mb-8">
+                                    <div class="flex items-center border-b border-gray-200 pb-3 mb-4">
+                                        <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                                            <i class="fas fa-user-tie mr-2 text-blue-600"></i>
                                             Responsable du projet
                                         </h3>
                                     </div>
 
                                     <div class="mb-4">
-                                        <div class="form-floating">
-                                            <select class="form-select @error('created_by') is-invalid @enderror"
-                                                id="created_by" name="created_by" required>
-                                                <option value="">Sélectionner un manager</option>
-                                                @foreach ($managers as $manager)
-                                                    <option value="{{ $manager->id }}"
-                                                        {{ old('created_by') == $manager->id ? 'selected' : '' }}
-                                                        data-email="{{ $manager->email }}">
-                                                        {{ $manager->name }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                            <label for="created_by" class="required">Manager responsable</label>
-                                            @error('created_by')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                            <div class="form-text" id="manager-info"></div>
-                                        </div>
+                                        <label for="created_by" class="block text-sm font-medium text-gray-700 mb-1">
+                                            Manager responsable <span class="text-red-500">*</span>
+                                        </label>
+                                        <select id="created_by" name="created_by" required
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 @error('created_by') border-red-500 @enderror">
+                                            <option value="">Sélectionner un manager</option>
+                                            @foreach ($managers as $manager)
+                                                <option value="{{ $manager->id }}"
+                                                    {{ old('created_by') == $manager->id ? 'selected' : '' }}
+                                                    data-email="{{ $manager->email }}">
+                                                    {{ $manager->name }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        @error('created_by')
+                                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                        @enderror
+                                        <p class="mt-1 text-xs text-gray-500" id="manager-info"></p>
                                     </div>
                                 </div>
 
-                                {{-- Testeurs assignés --}}
-                                <div class="form-section">
-                                    <div class="section-header mb-4">
-                                        <h3 class="section-title">
-                                            <i class="fas fa-users me-2"></i>
+                                <!-- Testeurs assignés -->
+                                <div class="mb-8">
+                                    <div class="flex items-center border-b border-gray-200 pb-3 mb-4">
+                                        <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                                            <i class="fas fa-users mr-2 text-blue-600"></i>
                                             Testeurs assignés
-                                            <span class="badge bg-secondary ms-2" id="selected-testers-count">0</span>
+                                            <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800" id="selected-testers-count">0</span>
                                         </h3>
                                     </div>
 
                                     <div class="mb-4">
-                                        <div class="d-flex justify-content-between align-items-center mb-3">
-                                            <label class="form-label mb-0">Sélectionner les testeurs</label>
-                                            <div class="btn-group btn-group-sm" role="group">
-                                                <button type="button" class="btn btn-outline-primary"
-                                                    id="select-all-testers">
-                                                    <i class="fas fa-check-double me-1"></i>Tout sélectionner
+                                        <div class="flex justify-between items-center mb-3">
+                                            <label class="block text-sm font-medium text-gray-700">Sélectionner les testeurs</label>
+                                            <div class="flex gap-2">
+                                                <button type="button" id="select-all-testers" class="inline-flex items-center px-2.5 py-1.5 border border-gray-300 shadow-sm text-xs font-medium rounded text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                                    <i class="fas fa-check-double mr-1"></i>Tout sélectionner
                                                 </button>
-                                                <button type="button" class="btn btn-outline-secondary"
-                                                    id="deselect-all-testers">
-                                                    <i class="fas fa-times me-1"></i>Tout désélectionner
+                                                <button type="button" id="deselect-all-testers" class="inline-flex items-center px-2.5 py-1.5 border border-gray-300 shadow-sm text-xs font-medium rounded text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                                    <i class="fas fa-times mr-1"></i>Tout désélectionner
                                                 </button>
                                             </div>
                                         </div>
 
-                                        <div class="testers-search mb-3">
-                                            <div class="input-group">
-                                                <span class="input-group-text">
-                                                    <i class="fas fa-search"></i>
-                                                </span>
-                                                <input type="text" class="form-control" id="testers-search"
-                                                    placeholder="Rechercher un testeur par nom ou email...">
+                                        <div class="relative mb-3">
+                                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                                <i class="fas fa-search text-gray-400"></i>
                                             </div>
+                                            <input type="text" id="testers-search" class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" placeholder="Rechercher un testeur...">
                                         </div>
 
-                                        <div class="testers-grid" id="testers-grid">
+                                        <div class="border border-gray-200 rounded-lg p-2 max-h-96 overflow-y-auto" id="testers-grid">
                                             @foreach ($testeurs as $testeur)
-                                                <div class="tester-item-wrapper"
-                                                    data-name="{{ strtolower($testeur->name) }}"
-                                                    data-email="{{ strtolower($testeur->email) }}">
-                                                    <div class="form-check tester-item">
-                                                        <input class="form-check-input tester-checkbox"
-                                                            type="checkbox" name="testers[]"
-                                                            value="{{ $testeur->id }}"
-                                                            id="tester_{{ $testeur->id }}"
-                                                            {{ in_array($testeur->id, old('testers', [])) ? 'checked' : '' }}>
-                                                        <label class="form-check-label w-100"
-                                                            for="tester_{{ $testeur->id }}">
-                                                            <div class="d-flex align-items-center">
-                                                                <div class="avatar-circle me-3">
-                                                                    {{ strtoupper(substr($testeur->name, 0, 1)) }}
-                                                                </div>
-                                                                <div class="flex-grow-1">
-                                                                    <div class="fw-semibold">{{ $testeur->name }}
-                                                                    </div>
-                                                                    <small
-                                                                        class="text-muted">{{ $testeur->email }}</small>
-                                                                    @if ($testeur->department)
-                                                                        <small
-                                                                            class="d-block text-info">{{ $testeur->department }}</small>
-                                                                    @endif
-                                                                </div>
-                                                                <div class="tester-status">
-                                                                    <i class="fas fa-check-circle text-success"
-                                                                        style="display: none;"></i>
-                                                                </div>
+                                                <div class="tester-item-wrapper mb-2 last:mb-0" data-name="{{ strtolower($testeur->name) }}" data-email="{{ strtolower($testeur->email) }}">
+                                                    <div class="relative flex items-start py-2 px-3 hover:bg-gray-50 rounded-lg">
+                                                        <div class="flex items-center h-5">
+                                                            <input id="tester_{{ $testeur->id }}" name="testers[]" type="checkbox" value="{{ $testeur->id }}"
+                                                                class="focus:ring-blue-500 h-4 w-4 text-blue-600 border-gray-300 rounded" 
+                                                                {{ in_array($testeur->id, old('testers', [])) ? 'checked' : '' }}>
+                                                        </div>
+                                                        <div class="ml-3 flex items-center w-full">
+                                                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-gradient-to-r from-blue-600 to-blue-800 flex items-center justify-center text-white font-semibold text-lg mr-3">
+                                                                {{ strtoupper(substr($testeur->name, 0, 1)) }}
                                                             </div>
-                                                        </label>
+                                                            <div class="flex-grow">
+                                                                <label for="tester_{{ $testeur->id }}" class="block text-sm font-medium text-gray-700 cursor-pointer">
+                                                                    {{ $testeur->name }}
+                                                                </label>
+                                                                <p class="text-xs text-gray-500">{{ $testeur->email }}</p>
+                                                                @if ($testeur->department)
+                                                                    <p class="text-xs text-blue-600">{{ $testeur->department }}</p>
+                                                                @endif
+                                                            </div>
+                                                            <div class="tester-status">
+                                                                <i class="fas fa-check-circle text-green-500 hidden"></i>
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             @endforeach
                                         </div>
 
-                                        <div id="no-testers-found" class="text-center py-4" style="display: none;">
-                                            <i class="fas fa-search fa-2x text-muted mb-2"></i>
-                                            <p class="text-muted">Aucun testeur trouvé</p>
+                                        <div id="no-testers-found" class="text-center py-4 hidden">
+                                            <i class="fas fa-search fa-2x text-gray-400 mb-2"></i>
+                                            <p class="text-gray-500">Aucun testeur trouvé</p>
                                         </div>
 
                                         @error('testers')
-                                            <div class="text-danger small mt-2">{{ $message }}</div>
+                                            <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
                                         @enderror
                                     </div>
                                 </div>
 
-                                {{-- Modules fonctionnels --}}
-                                <div class="form-section">
-                                    <div class="section-header mb-4">
-                                        <h3 class="section-title">
-                                            <i class="fas fa-cubes me-2"></i>
+                                <!-- Modules fonctionnels -->
+                                <div class="mb-8">
+                                    <div class="flex items-center border-b border-gray-200 pb-3 mb-4">
+                                        <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                                            <i class="fas fa-cubes mr-2 text-blue-600"></i>
                                             Modules fonctionnels
-                                            <span class="badge bg-secondary ms-2" id="modules-count">1</span>
+                                            <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800" id="modules-count">1</span>
                                         </h3>
                                     </div>
 
                                     <div class="mb-4">
-                                        <label class="form-label">Modules du projet</label>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Modules du projet</label>
                                         <div id="modules-container">
                                             <div class="module-input-group mb-3">
-                                                <div class="input-group">
-                                                    <span class="input-group-text">
+                                                <div class="flex rounded-md shadow-sm">
+                                                    <span class="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500">
                                                         <i class="fas fa-cube"></i>
                                                     </span>
-                                                    <input type="text" class="form-control module-input"
-                                                        name="modules[]"
-                                                        placeholder="Nom du module (ex: Authentification, Gestion des utilisateurs...)"
-                                                        maxlength="100">
-                                                    <button type="button"
-                                                        class="btn btn-outline-danger remove-module" disabled>
+                                                    <input type="text" class="module-input flex-1 min-w-0 block w-full px-3 py-2 rounded-none border-gray-300 focus:ring-blue-500 focus:border-blue-500 sm:text-sm border" name="modules[]" placeholder="Nom du module..." maxlength="100">
+                                                    <button type="button" class="remove-module inline-flex items-center px-3 rounded-r-md border border-l-0 border-gray-300 bg-gray-50 text-gray-500 hover:text-red-500 focus:outline-none" disabled>
                                                         <i class="fas fa-trash"></i>
                                                     </button>
                                                 </div>
-                                                <div class="form-text">
+                                                <p class="mt-1 text-xs text-gray-500">
                                                     <span class="module-counter">0</span>/100 caractères
-                                                </div>
+                                                </p>
                                             </div>
                                         </div>
-                                        <button type="button" id="add-module"
-                                            class="btn btn-outline-primary btn-sm">
-                                            <i class="fas fa-plus me-1"></i> Ajouter un module
+                                        <button type="button" id="add-module" class="mt-2 inline-flex items-center px-3 py-1.5 border border-gray-300 shadow-sm text-xs font-medium rounded text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                            <i class="fas fa-plus mr-1"></i> Ajouter un module
                                         </button>
                                     </div>
                                 </div>
 
-                                {{-- Boutons d'action --}}
-                                <div class="form-actions d-flex justify-content-end gap-3 pt-4 border-top">
-
-                                    <a href="{{ route('projects.index') }}" class="btn btn-secondary">
-                                        <i class="fas fa-times me-2"></i>Annuler
+                                <!-- Boutons d'action -->
+                                <div class="pt-4 border-t border-gray-200 flex justify-end gap-3">
+                                    <a href="{{ route('projects.index') }}" class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                        <i class="fas fa-times mr-2"></i>Annuler
                                     </a>
-                                    <button type="submit" class="btn btn-primary" id="submit-btn">
-                                        <span class="spinner-border spinner-border-sm me-2"
-                                            style="display: none;"></span>
-                                        <i class="fas fa-save me-2"></i>Créer le projet
+                                    <button type="submit" id="submit-btn" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-gradient-to-r from-blue-600 to-blue-800 hover:from-blue-700 hover:to-blue-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                        <span class="spinner-border spinner-border-sm mr-2 hidden"></span>
+                                        <i class="fas fa-save mr-2"></i>Créer le projet
                                     </button>
                                 </div>
                             </form>
@@ -321,57 +288,61 @@
                     </div>
                 </div>
 
-                {{-- Aide et conseils --}}
-                <div class="col-lg-4">
-                    <div class="card info-card shadow-sm">
-                        <div class="card-body">
-                            <h5 class="card-title">
-                                <i class="fas fa-lightbulb me-2 text-warning"></i>
-                                Conseils & Aide
-                            </h5>
-                            <div class="help-content">
-                                <div class="help-item">
-                                    <h6><i class="fas fa-project-diagram me-2"></i>Nom du projet</h6>
-                                    <p class="small text-muted">
-                                        Choisissez un nom descriptif et unique. Il sera visible par tous les membres de
-                                        l'équipe.
-                                    </p>
-                                </div>
+                <!-- Aide et conseils -->
+                <div class="lg:w-1/3">
+                    <div class="bg-white rounded-xl shadow border border-gray-200 p-6">
+                        <h5 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                            <i class="fas fa-lightbulb mr-2 text-yellow-500"></i>
+                            Conseils & Aide
+                        </h5>
+                        <div class="space-y-4">
+                            <div class="p-3 bg-white border-l-4 border-blue-500 rounded-lg shadow-sm">
+                                <h6 class="font-medium text-gray-900 flex items-center">
+                                    <i class="fas fa-project-diagram mr-2 text-blue-500"></i>Nom du projet
+                                </h6>
+                                <p class="text-sm text-gray-600 mt-1">
+                                    Choisissez un nom descriptif et unique. Il sera visible par tous les membres de l'équipe.
+                                </p>
+                            </div>
 
-                                <div class="help-item">
-                                    <h6><i class="fas fa-user-tie me-2"></i>Manager responsable</h6>
-                                    <p class="small text-muted">
-                                        Le manager aura tous les droits sur le projet : modification, suppression,
-                                        gestion des testeurs.
-                                    </p>
-                                </div>
+                            <div class="p-3 bg-white border-l-4 border-purple-500 rounded-lg shadow-sm">
+                                <h6 class="font-medium text-gray-900 flex items-center">
+                                    <i class="fas fa-user-tie mr-2 text-purple-500"></i>Manager responsable
+                                </h6>
+                                <p class="text-sm text-gray-600 mt-1">
+                                    Le manager aura tous les droits sur le projet : modification, suppression, gestion des testeurs.
+                                </p>
+                            </div>
 
-                                <div class="help-item">
-                                    <h6><i class="fas fa-users me-2"></i>Sélection des testeurs</h6>
-                                    <p class="small text-muted">
-                                        Utilisez la barre de recherche pour trouver rapidement les testeurs.
-                                        Vous pouvez modifier cette liste après création.
-                                    </p>
-                                </div>
+                            <div class="p-3 bg-white border-l-4 border-green-500 rounded-lg shadow-sm">
+                                <h6 class="font-medium text-gray-900 flex items-center">
+                                    <i class="fas fa-users mr-2 text-green-500"></i>Sélection des testeurs
+                                </h6>
+                                <p class="text-sm text-gray-600 mt-1">
+                                    Utilisez la barre de recherche pour trouver rapidement les testeurs.
+                                    Vous pouvez modifier cette liste après création.
+                                </p>
+                            </div>
 
-                                <div class="help-item">
-                                    <h6><i class="fas fa-cubes me-2"></i>Organisation en modules</h6>
-                                    <p class="small text-muted">
-                                        Les modules permettent d'organiser vos tests par fonctionnalités.
-                                        Exemple : "Connexion", "Profil utilisateur", "Paiements".
-                                    </p>
-                                </div>
+                            <div class="p-3 bg-white border-l-4 border-indigo-500 rounded-lg shadow-sm">
+                                <h6 class="font-medium text-gray-900 flex items-center">
+                                    <i class="fas fa-cubes mr-2 text-indigo-500"></i>Organisation en modules
+                                </h6>
+                                <p class="text-sm text-gray-600 mt-1">
+                                    Les modules permettent d'organiser vos tests par fonctionnalités.
+                                    Exemple : "Connexion", "Profil utilisateur", "Paiements".
+                                </p>
                             </div>
                         </div>
                     </div>
-
-
                 </div>
             </div>
         </div>
     </div>
 
-    {{-- JavaScript amélioré --}}
+    <!-- Toast container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-2"></div>
+
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             // Éléments du DOM
@@ -395,10 +366,7 @@
                 modulesContainer: document.getElementById('modules-container'),
                 addModuleBtn: document.getElementById('add-module'),
                 modulesCount: document.getElementById('modules-count'),
-                submitBtn: document.getElementById('submit-btn'),
-                statsTesters: document.getElementById('stats-testers'),
-                statsModules: document.getElementById('stats-modules'),
-                statsStatus: document.getElementById('stats-status')
+                submitBtn: document.getElementById('submit-btn')
             };
 
             // Variables d'état
@@ -415,7 +383,8 @@
                 setupTestersSelection();
                 setupModulesManagement();
                 setupFormValidation();
-                updateStats();
+                updateRemoveButtons();
+                updateTestersCount();
             }
 
             // Compteurs de caractères
@@ -461,11 +430,10 @@
                         const selectedOption = this.options[this.selectedIndex];
                         if (selectedOption.value) {
                             const email = selectedOption.dataset.email;
-                            elements.managerInfo.innerHTML = `<i class="fas fa-envelope me-1"></i>${email}`;
+                            elements.managerInfo.innerHTML = `<i class="fas fa-envelope mr-1"></i>${email}`;
                         } else {
                             elements.managerInfo.innerHTML = '';
                         }
-                        updateStats();
                     });
                 }
             }
@@ -481,8 +449,7 @@
                         testerItems.forEach(item => {
                             const name = item.dataset.name;
                             const email = item.dataset.email;
-                            const isVisible = name.includes(searchTerm) || email.includes(
-                                searchTerm);
+                            const isVisible = name.includes(searchTerm) || email.includes(searchTerm);
 
                             item.style.display = isVisible ? 'block' : 'none';
                             if (isVisible) visibleCount++;
@@ -499,35 +466,32 @@
                 if (elements.selectAllBtn) {
                     elements.selectAllBtn.addEventListener('click', function() {
                         const visibleCheckboxes = document.querySelectorAll(
-                            '.tester-item-wrapper:not([style*="display: none"]) .tester-checkbox');
+                            '.tester-item-wrapper:not([style*="display: none"]) input[type="checkbox"]');
                         visibleCheckboxes.forEach(checkbox => {
                             checkbox.checked = true;
                             updateTesterStatus(checkbox);
                         });
                         updateTestersCount();
-                        updateStats();
                     });
                 }
 
                 // Désélectionner tous
                 if (elements.deselectAllBtn) {
                     elements.deselectAllBtn.addEventListener('click', function() {
-                        const checkboxes = document.querySelectorAll('.tester-checkbox');
+                        const checkboxes = document.querySelectorAll('.tester-item-wrapper input[type="checkbox"]');
                         checkboxes.forEach(checkbox => {
                             checkbox.checked = false;
                             updateTesterStatus(checkbox);
                         });
                         updateTestersCount();
-                        updateStats();
                     });
                 }
 
                 // Événements sur les checkboxes
                 document.addEventListener('change', function(e) {
-                    if (e.target.classList.contains('tester-checkbox')) {
+                    if (e.target.matches('.tester-item-wrapper input[type="checkbox"]')) {
                         updateTesterStatus(e.target);
                         updateTestersCount();
-                        updateStats();
                     }
                 });
 
@@ -536,14 +500,14 @@
             }
 
             function updateTesterStatus(checkbox) {
-                const statusIcon = checkbox.closest('.tester-item').querySelector('.tester-status i');
+                const statusIcon = checkbox.closest('.tester-item-wrapper').querySelector('.tester-status i');
                 if (statusIcon) {
-                    statusIcon.style.display = checkbox.checked ? 'inline' : 'none';
+                    statusIcon.style.display = checkbox.checked ? 'inline-block' : 'none';
                 }
             }
 
             function updateTestersCount() {
-                const selectedCount = document.querySelectorAll('.tester-checkbox:checked').length;
+                const selectedCount = document.querySelectorAll('.tester-item-wrapper input[type="checkbox"]:checked').length;
                 if (elements.selectedTestersCount) {
                     elements.selectedTestersCount.textContent = selectedCount;
                 }
@@ -568,15 +532,13 @@
                         moduleCount--;
                         updateModulesCount();
                         updateRemoveButtons();
-                        updateStats();
                     }
                 });
 
                 // Compteurs de caractères pour les modules
                 document.addEventListener('input', function(e) {
                     if (e.target.classList.contains('module-input')) {
-                        const counter = e.target.closest('.module-input-group').querySelector(
-                            '.module-counter');
+                        const counter = e.target.closest('.module-input-group').querySelector('.module-counter');
                         if (counter) {
                             counter.textContent = e.target.value.length;
                         }
@@ -591,27 +553,22 @@
                 const newModule = document.createElement('div');
                 newModule.className = 'module-input-group mb-3';
                 newModule.innerHTML = `
-            <div class="input-group">
-                <span class="input-group-text">
-                    <i class="fas fa-cube"></i>
-                </span>
-                <input type="text" 
-                       class="form-control module-input" 
-                       name="modules[]" 
-                       placeholder="Nom du module (ex: Authentification, Gestion des utilisateurs...)"
-                       maxlength="100">
-                <button type="button" class="btn btn-outline-danger remove-module">
-                    <i class="fas fa-trash"></i>
-                </button>
-            </div>
-            <div class="form-text">
-                <span class="module-counter">0</span>/100 caractères
-            </div>
-        `;
+                    <div class="flex rounded-md shadow-sm">
+                        <span class="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500">
+                            <i class="fas fa-cube"></i>
+                        </span>
+                        <input type="text" class="module-input flex-1 min-w-0 block w-full px-3 py-2 rounded-none border-gray-300 focus:ring-blue-500 focus:border-blue-500 sm:text-sm border" name="modules[]" placeholder="Nom du module..." maxlength="100">
+                        <button type="button" class="remove-module inline-flex items-center px-3 rounded-r-md border border-l-0 border-gray-300 bg-gray-50 text-gray-500 hover:text-red-500 focus:outline-none">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                    <p class="mt-1 text-xs text-gray-500">
+                        <span class="module-counter">0</span>/100 caractères
+                    </p>
+                `;
                 elements.modulesContainer.appendChild(newModule);
                 updateModulesCount();
                 updateRemoveButtons();
-                updateStats();
 
                 // Focus sur le nouveau champ
                 const newInput = newModule.querySelector('.module-input');
@@ -637,6 +594,10 @@
                     elements.form.addEventListener('submit', function(e) {
                         if (!validateForm()) {
                             e.preventDefault();
+                        } else {
+                            // Show loading state
+                            elements.submitBtn.disabled = true;
+                            elements.submitBtn.querySelector('.spinner-border').classList.remove('hidden');
                         }
                     });
                 }
@@ -649,38 +610,38 @@
                 // Validation du nom
                 if (!elements.nameInput.value.trim()) {
                     errors.push('Le nom du projet est obligatoire.');
-                    addFieldError(elements.nameInput);
+                    elements.nameInput.classList.add('border-red-500');
                     isValid = false;
                 } else {
-                    removeFieldError(elements.nameInput);
+                    elements.nameInput.classList.remove('border-red-500');
                 }
 
                 // Validation du statut
                 if (!elements.statusSelect.value) {
                     errors.push('Le statut est obligatoire.');
-                    addFieldError(elements.statusSelect);
+                    elements.statusSelect.classList.add('border-red-500');
                     isValid = false;
                 } else {
-                    removeFieldError(elements.statusSelect);
+                    elements.statusSelect.classList.remove('border-red-500');
                 }
 
                 // Validation du manager
                 if (!elements.managerSelect.value) {
                     errors.push('Le manager responsable est obligatoire.');
-                    addFieldError(elements.managerSelect);
+                    elements.managerSelect.classList.add('border-red-500');
                     isValid = false;
                 } else {
-                    removeFieldError(elements.managerSelect);
+                    elements.managerSelect.classList.remove('border-red-500');
                 }
 
                 // Validation des dates
                 if (elements.startDateInput.value && elements.endDateInput.value) {
                     if (new Date(elements.startDateInput.value) >= new Date(elements.endDateInput.value)) {
                         errors.push('La date de fin doit être postérieure à la date de début.');
-                        addFieldError(elements.endDateInput);
+                        elements.endDateInput.classList.add('border-red-500');
                         isValid = false;
                     } else {
-                        removeFieldError(elements.endDateInput);
+                        elements.endDateInput.classList.remove('border-red-500');
                     }
                 }
 
@@ -690,10 +651,10 @@
                     const versionPattern = /^\d+\.\d+\.\d+$/;
                     if (!versionPattern.test(versionInput.value)) {
                         errors.push('Le format de la version doit être X.Y.Z (ex: 1.0.0).');
-                        addFieldError(versionInput);
+                        versionInput.classList.add('border-red-500');
                         isValid = false;
                     } else {
-                        removeFieldError(versionInput);
+                        versionInput.classList.remove('border-red-500');
                     }
                 }
 
@@ -701,7 +662,7 @@
                 if (!isValid) {
                     showToast(errors.join('<br>'), 'error');
                     // Scroll vers la première erreur
-                    const firstError = document.querySelector('.is-invalid');
+                    const firstError = document.querySelector('.border-red-500');
                     if (firstError) {
                         firstError.scrollIntoView({
                             behavior: 'smooth',
@@ -714,189 +675,29 @@
                 return isValid;
             }
 
-            function addFieldError(field) {
-                field.classList.add('is-invalid');
-            }
-
-            function removeFieldError(field) {
-                field.classList.remove('is-invalid');
-            }
-
-            // Mise à jour des statistiques
-            function updateStats() {
-                // Testeurs sélectionnés
-                const selectedTestersCount = document.querySelectorAll('.tester-checkbox:checked').length;
-                if (elements.statsTesters) {
-                    elements.statsTesters.textContent = selectedTestersCount;
-                }
-
-                // Modules
-                if (elements.statsModules) {
-                    elements.statsModules.textContent = moduleCount;
-                }
-
-                // Statut
-                if (elements.statsStatus) {
-                    const statusText = elements.statusSelect.options[elements.statusSelect.selectedIndex]?.text ||
-                        'Non défini';
-                    elements.statsStatus.textContent = statusText;
-                }
-            }
-
             // Système de notifications toast
             function showToast(message, type = 'info', duration = 5000) {
-                // Créer le toast
                 const toast = document.createElement('div');
-                toast.className = `toast align-items-center text-white bg-${getBootstrapClass(type)} border-0`;
+                toast.className = `flex items-center p-4 w-full max-w-xs text-white rounded-lg shadow ${type === 'error' ? 'bg-red-600' : type === 'warning' ? 'bg-yellow-500' : 'bg-blue-600'}`;
                 toast.setAttribute('role', 'alert');
-                toast.setAttribute('aria-live', 'assertive');
-                toast.setAttribute('aria-atomic', 'true');
 
                 toast.innerHTML = `
-            <div class="d-flex">
-                <div class="toast-body">
-                    <i class="fas ${getIcon(type)} me-2"></i>
-                    ${message}
-                </div>
-                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
-            </div>
-        `;
+                    <div class="inline-flex items-center justify-center flex-shrink-0 w-8 h-8 rounded-lg">
+                        <i class="fas ${type === 'error' ? 'fa-exclamation-circle' : type === 'warning' ? 'fa-exclamation-triangle' : 'fa-info-circle'} text-white"></i>
+                    </div>
+                    <div class="ml-3 text-sm font-normal">${message}</div>
+                    <button type="button" class="ml-auto -mx-1.5 -my-1.5 text-white hover:text-gray-100 rounded-lg p-1.5 inline-flex items-center justify-center h-8 w-8" onclick="this.parentElement.remove()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
 
-                // Ajouter le toast au conteneur (ou le créer s'il n'existe pas)
-                let toastContainer = document.getElementById('toast-container');
-                if (!toastContainer) {
-                    toastContainer = document.createElement('div');
-                    toastContainer.id = 'toast-container';
-                    toastContainer.className = 'toast-container position-fixed top-0 end-0 p-3';
-                    toastContainer.style.zIndex = '9999';
-                    document.body.appendChild(toastContainer);
-                }
-
+                const toastContainer = document.getElementById('toast-container');
                 toastContainer.appendChild(toast);
 
-                // Initialiser et afficher le toast
-                const bsToast = new bootstrap.Toast(toast, {
-                    delay: duration
-                });
-                bsToast.show();
-
-                // Supprimer le toast après fermeture
-                toast.addEventListener('hidden.bs.toast', function() {
+                setTimeout(() => {
                     toast.remove();
-                });
+                }, duration);
             }
-
-            function getBootstrapClass(type) {
-                const classes = {
-                    'success': 'success',
-                    'error': 'danger',
-                    'warning': 'warning',
-                    'info': 'info'
-                };
-                return classes[type] || 'info';
-            }
-
-            function getIcon(type) {
-                const icons = {
-                    'success': 'fa-check-circle',
-                    'error': 'fa-exclamation-circle',
-                    'warning': 'fa-exclamation-triangle',
-                    'info': 'fa-info-circle'
-                };
-                return icons[type] || 'fa-info-circle';
-            }
-
-            // Initialiser les compteurs et boutons
-            updateRemoveButtons();
-            updateTestersCount();
-            updateStats();
         });
     </script>
-
-    {{-- Styles additionnels pour les améliorations --}}
-    <style>
-        .form-floating>.form-control:focus~label,
-        .form-floating>.form-control:not(:placeholder-shown)~label,
-        .form-floating>.form-select~label {
-            color: var(--primary-color);
-            transform: scale(0.85) translateY(-0.5rem) translateX(0.15rem);
-        }
-
-        .form-section {
-            margin-bottom: 3rem;
-        }
-
-        .header-actions {
-            display: flex;
-            gap: 1rem;
-            align-items: center;
-        }
-
-        .testers-search {
-            position: sticky;
-            top: 0;
-            background: white;
-            z-index: 10;
-            padding: 0.5rem 0;
-            margin: -0.5rem 0 1rem 0;
-            border-bottom: 1px solid var(--gray-200);
-        }
-
-        .tester-status {
-            margin-left: auto;
-        }
-
-        .project-stats .stat-item {
-            padding: 0.5rem 0;
-            border-bottom: 1px solid var(--gray-100);
-        }
-
-        .project-stats .stat-item:last-child {
-            border-bottom: none;
-        }
-
-        .form-actions {
-            background: linear-gradient(to right, transparent, var(--gray-50));
-            margin: 0 -2rem -2rem -2rem;
-            padding: 1.5rem 2rem;
-            border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-        }
-
-        .module-input-group {
-            transition: all 0.3s ease;
-        }
-
-        .module-input-group:hover {
-            transform: translateX(5px);
-        }
-
-        .btn-group-sm>.btn {
-            font-size: 0.8rem;
-            padding: 0.25rem 0.75rem;
-        }
-
-        kbd {
-            background-color: var(--gray-700);
-            color: white;
-            padding: 0.125rem 0.25rem;
-            border-radius: 0.25rem;
-            font-size: 0.75rem;
-        }
-
-        @media (max-width: 768px) {
-            .header-actions {
-                width: 100%;
-                justify-content: center;
-            }
-
-            .form-actions {
-                flex-direction: column;
-                gap: 1rem !important;
-            }
-
-            .form-actions .btn {
-                width: 100%;
-            }
-        }
-    </style>
 </x-app-layout>

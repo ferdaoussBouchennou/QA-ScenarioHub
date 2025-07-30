@@ -1,446 +1,248 @@
 {{-- resources/views/components/navbar.blade.php --}}
-<nav class="navbar navbar-expand-lg navbar-glass shadow-lg">
-    <div class="container-fluid">
+<nav class="bg-white border-b border-slate-200 shadow-sm fixed top-0 left-0 right-0 z-30 h-16">
+    <div class="flex items-center justify-between h-full">
 
+        {{-- Left side - Mobile toggle button with sidebar spacing --}}
+        <div class="pl-64 flex items-center">
+            <button
+                class="lg:hidden p-2 rounded-lg hover:bg-slate-100 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16">
+                    </path>
+                </svg>
+            </button>
+        </div>
 
-        {{-- Bouton toggle pour mobile --}}
-        <button class="navbar-toggler custom-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-
-        <div class="collapse navbar-collapse" id="navbarNav">
-            {{-- Partie droite de la navbar --}}
-            <ul class="navbar-nav ms-auto">
-                @if(auth()->user()->role === 'testeur' || auth()->user()->role==='manager')
-                {{-- Notifications --}}
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle position-relative nav-icon-hover" href="#"
-                        id="notificationDropdown" role="button" data-bs-toggle="dropdown">
-                        <div class="notification-wrapper">
-                            <i class="fas fa-bell"></i>
-                            {{-- Badge de notification --}}
-                            <span class="notification-badge">
-                                {{ $notificationCount ?? 0 }}
+        {{-- Right side navigation --}}
+        <div class="flex items-center space-x-2 pr-6">
+            @if (auth()->user()->role === 'testeur' || auth()->user()->role === 'manager')
+                {{-- Notifications Dropdown --}}
+                <div class="relative">
+                    <button
+                        class="relative p-2 rounded-full hover:bg-slate-100 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-slate-500"
+                        onclick="toggleDropdown('notificationDropdown')">
+                        <i class="fas fa-bell"></i>
+                        {{-- Notification badge --}}
+                        @if (($notificationCount ?? 0) > 0)
+                            <span
+                                class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-semibold border-2 border-white">
+                                {{ $notificationCount }}
                             </span>
-                        </div>
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end custom-dropdown">
-                        <li>
-                            <div class="dropdown-header-custom">
-                                <i class="fas fa-bell me-2"></i>
+                        @endif
+                    </button>
+
+                    {{-- Notifications dropdown --}}
+                    <div id="notificationDropdown"
+                        class="hidden absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-lg border border-slate-200 py-1 z-50">
+                        {{-- Header --}}
+                        <div class="px-4 py-3 border-b border-slate-200">
+                            <div class="flex items-center text-sm font-semibold text-slate-900">
+                                <i class="fas fa-bell"></i>
                                 Notifications
                             </div>
-                        </li>
-                        
-                        {{-- Notifications selon le rôle --}}
+                        </div>
+
+                        {{-- Notifications based on role --}}
                         @if (auth()->user()->role === 'manager')
-                            <li><a class="dropdown-item custom-dropdown-item" href="#">
-                                    <div class="notification-item">
-                                        <i class="fas fa-check-circle text-success"></i>
-                                        <span>Nouveau résultat de test</span>
-                                    </div>
-                                </a></li>
-                            <li><a class="dropdown-item custom-dropdown-item" href="#">
-                                    <div class="notification-item">
-                                        <i class="fas fa-user-plus text-info"></i>
-                                        <span>Testeur assigné au projet</span>
-                                    </div>
-                                </a></li>
+                            <a href="#"
+                                class="flex items-center px-4 py-3 hover:bg-slate-50 transition-colors duration-200">
+                                <div class="flex items-center justify-center w-8 h-8 bg-green-100 rounded-full mr-3">
+                                    <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm text-slate-900">Nouveau résultat de test</p>
+                                    <p class="text-xs text-slate-500">Il y a 2 minutes</p>
+                                </div>
+                            </a>
+                            <a href="#"
+                                class="flex items-center px-4 py-3 hover:bg-slate-50 transition-colors duration-200">
+                                <div class="flex items-center justify-center w-8 h-8 bg-blue-100 rounded-full mr-3">
+                                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 4v16m8-8H4"></path>
+                                    </svg>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm text-slate-900">Testeur assigné au projet</p>
+                                    <p class="text-xs text-slate-500">Il y a 5 minutes</p>
+                                </div>
+                            </a>
                         @elseif(auth()->user()->role === 'testeur')
-                            <li><a class="dropdown-item custom-dropdown-item" href="#">
-                                    <div class="notification-item">
-                                        <i class="fas fa-clipboard-list text-warning"></i>
-                                        <span>Nouveau scénario assigné</span>
-                                    </div>
-                                </a></li>
-                            <li><a class="dropdown-item custom-dropdown-item" href="#">
-                                    <div class="notification-item">
-                                        <i class="fas fa-exclamation-triangle text-danger"></i>
-                                        <span>Test urgent à exécuter</span>
-                                    </div>
-                                </a></li>
+                            <a href="#"
+                                class="flex items-center px-4 py-3 hover:bg-slate-50 transition-colors duration-200">
+                                <div class="flex items-center justify-center w-8 h-8 bg-yellow-100 rounded-full mr-3">
+                                    <svg class="w-4 h-4 text-yellow-600" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M9 5H7a2 2 0 00-2 2v6a2 2 0 002 2h6a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2">
+                                        </path>
+                                    </svg>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm text-slate-900">Nouveau scénario assigné</p>
+                                    <p class="text-xs text-slate-500">Il y a 10 minutes</p>
+                                </div>
+                            </a>
+                            <a href="#"
+                                class="flex items-center px-4 py-3 hover:bg-slate-50 transition-colors duration-200">
+                                <div class="flex items-center justify-center w-8 h-8 bg-red-100 rounded-full mr-3">
+                                    <svg class="w-4 h-4 text-red-600" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L5.082 16.5c-.77.833.192 2.5 1.732 2.5z">
+                                        </path>
+                                    </svg>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm text-slate-900">Test urgent à exécuter</p>
+                                    <p class="text-xs text-slate-500">Il y a 15 minutes</p>
+                                </div>
+                            </a>
                         @endif
-                        <li>
-                            <hr class="dropdown-divider custom-divider">
-                        </li>
-                        <li><a class="dropdown-item custom-dropdown-item text-center view-all" href="#">
+
+                        {{-- View all notifications --}}
+                        <div class="border-t border-slate-200 mt-1">
+                            <a href="#"
+                                class="block px-4 py-3 text-center text-sm text-blue-600 hover:bg-slate-50 transition-colors duration-200 font-medium">
                                 Voir toutes les notifications
-                            </a></li>
-                    </ul>
-                </li>
-                @endif
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            @endif
 
-                {{-- Profil utilisateur --}}
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle d-flex align-items-center profile-link" href="#"
-                        id="profileDropdown" role="button" data-bs-toggle="dropdown">
-                        <div class="profile-avatar">
-                            <i class="fas fa-user"></i>
+            {{-- User Profile Dropdown --}}
+            <div class="relative">
+                <button
+                    class="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-100 transition-colors duration-200 focus:outline-none focus:ring-2 "
+                    onclick="toggleDropdown('profileDropdown')">
+                    {{-- Avatar --}}
+                    <div
+                        class="w-8 h-8 bg-gradient-to-r from-blue-800 to-purple-800 rounded-full flex items-center justify-center text-white text-sm font-semibold">
+                        {{ substr(auth()->user()->name, 0, 1) }}
+                    </div>
+                    {{-- User info --}}
+                    <div class="hidden md:block text-right">
+                        <p class="text-sm font-medium text-slate-900">{{ auth()->user()->name }}</p>
+                        <p class="text-xs text-slate-500">{{ ucfirst(auth()->user()->role) }}</p>
+                    </div>
+                    {{-- Dropdown arrow --}}
+                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                    </svg>
+                </button>
+
+                {{-- Profile dropdown --}}
+                <div id="profileDropdown"
+                    class="hidden absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-slate-200 py-1 z-50">
+                    {{-- Header --}}
+                    <div class="px-4 py-3 border-b border-slate-200">
+                        <div class="flex items-center text-sm font-semibold text-slate-900">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                            </svg>
+                            Mon compte
                         </div>
-                        <div class="profile-info">
-                            <span class="profile-name">{{ auth()->user()->name }}</span>
-                            <small class="profile-role">{{ ucfirst(auth()->user()->role) }}</small>
-                        </div>
+                    </div>
+
+                    {{-- Profile link --}}
+                    <a href="{{ route('profile.edit') }}"
+                        class="flex items-center px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors duration-200">
+                        <svg class="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z">
+                            </path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        Mon profil
                     </a>
-                    <ul class="dropdown-menu dropdown-menu-end custom-dropdown">
-                        <li>
-                            <div class="dropdown-header-custom">
-                                <i class="fas fa-user-circle me-2"></i>
-                                Mon compte
-                            </div>
-                        </li>
-                        <li><a class="dropdown-item custom-dropdown-item" href="{{ route('profile.edit') }}">
-                                <i class="fas fa-user-cog me-2"></i>Mon profil
-                            </a></li>
 
-                        <li>
-                            <hr class="dropdown-divider custom-divider">
-                        </li>
-                        <li>
-                            <form method="POST" action="{{ route('logout') }}">
-                                @csrf
-                                <button type="submit" class="dropdown-item custom-dropdown-item logout-btn">
-                                    <i class="fas fa-sign-out-alt me-2"></i>Déconnexion
-                                </button>
-                            </form>
-                        </li>
-                    </ul>
-                </li>
-            </ul>
+                    {{-- Divider --}}
+                    <div class="border-t border-slate-200 my-1"></div>
+
+                    {{-- Logout --}}
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit"
+                            class="w-full flex items-center px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors duration-200">
+                            <svg class="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
+                                </path>
+                            </svg>
+                            Déconnexion
+                        </button>
+                    </form>
+                </div>
+            </div>
         </div>
     </div>
 </nav>
 
-<style>
-    /* Navbar Moderne - QA-ScenarioHub */
-    :root {
-    --primary-color: #2563eb;
-    --primary-light: #3b82f6;
-    --primary-dark: #1d4ed8;
-    --secondary-color: #64748b;
-    --accent-color: #10b981;
-    --text-primary: #1e293b;
-    --text-secondary: #64748b;
-    --text-muted: #94a3b8;
-    --bg-white: #ffffff;
-    --bg-light: #f8fafc;
-    --bg-hover: #f1f5f9;
-    --border-color: #e2e8f0;
-    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-    --border-radius: 8px;
-    --transition: all 0.2s ease-in-out;
-}
+{{-- JavaScript for dropdown functionality --}}
+<script>
+    function toggleDropdown(dropdownId) {
+        const dropdown = document.getElementById(dropdownId);
+        const isHidden = dropdown.classList.contains('hidden');
 
-/* Navbar principale */
-.navbar-glass {
-    background: var(--bg-white);
-    border-bottom: 1px solid var(--border-color);
-    box-shadow: var(--shadow-sm);
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 1030;
-    height: 68px;
-    transition: var(--transition);
-}
+        // Close all other dropdowns
+        document.querySelectorAll('[id$="Dropdown"]').forEach(d => {
+            if (d.id !== dropdownId) {
+                d.classList.add('hidden');
+            }
+        });
 
-.navbar-glass .container-fluid {
-    padding-left: 260px;
-    padding-right: 24px;
-    height: 100%;
-    display: flex;
-    align-items: center;
-}
-
-/* Toggle button pour mobile */
-.custom-toggler {
-    border: none;
-    background: transparent;
-    padding: 8px;
-    border-radius: var(--border-radius);
-    transition: var(--transition);
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.custom-toggler:hover {
-    background: var(--bg-hover);
-}
-
-.custom-toggler:focus {
-    outline: none;
-    box-shadow: 0 0 0 2px var(--primary-color);
-}
-
-.navbar-toggler-icon {
-    background-image: none;
-    width: 20px;
-    height: 2px;
-    background: var(--text-primary);
-    border-radius: 1px;
-    position: relative;
-    transition: var(--transition);
-}
-
-.navbar-toggler-icon::before,
-.navbar-toggler-icon::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    width: 20px;
-    height: 2px;
-    background: var(--text-primary);
-    border-radius: 1px;
-    transition: var(--transition);
-}
-
-.navbar-toggler-icon::before {
-    top: -6px;
-}
-
-.navbar-toggler-icon::after {
-    bottom: -6px;
-}
-
-/* Navigation items */
-.navbar-nav {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.nav-item {
-    position: relative;
-}
-
-.nav-link {
-    display: flex;
-    align-items: center;
-    padding: 8px 12px;
-    color: var(--text-secondary);
-    text-decoration: none;
-    border-radius: var(--border-radius);
-    transition: var(--transition);
-    font-weight: 500;
-    font-size: 14px;
-}
-
-.nav-link:hover {
-    color: var(--text-primary);
-    background: var(--bg-hover);
-    text-decoration: none;
-}
-
-/* Notifications */
-.nav-icon-hover {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: var(--transition);
-    background: transparent;
-    position: relative;
-}
-
-.nav-icon-hover:hover {
-    background: var(--bg-hover);
-}
-
-.notification-wrapper {
-    position: relative;
-}
-
-.notification-wrapper i {
-    font-size: 18px;
-    color: var(--text-secondary);
-    transition: var(--transition);
-}
-
-.nav-icon-hover:hover .notification-wrapper i {
-    color: var(--primary-color);
-}
-
-.notification-badge {
-    position: absolute;
-    top: -6px;
-    right: -6px;
-    background: #dc2626;
-    color: white;
-    border-radius: 50%;
-    width: 18px;
-    height: 18px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 10px;
-    font-weight: 600;
-    border: 2px solid var(--bg-white);
-}
-
-/* Profil utilisateur */
-.profile-link {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 6px 12px;
-    border-radius: var(--border-radius);
-    transition: var(--transition);
-    color: var(--text-primary);
-    text-decoration: none;
-}
-
-.profile-link:hover {
-    background: var(--bg-hover);
-    color: var(--text-primary);
-    text-decoration: none;
-}
-
-.profile-avatar {
-    width: 36px;
-    height: 36px;
-    background: var(--primary-color);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-size: 14px;
-    flex-shrink: 0;
-}
-
-.profile-info {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-}
-
-.profile-name {
-    font-weight: 600;
-    font-size: 14px;
-    color: var(--text-primary);
-    line-height: 1.2;
-}
-
-.profile-role {
-    font-size: 12px;
-    color: var(--text-secondary);
-    line-height: 1.2;
-}
-
-/* Dropdowns */
-.custom-dropdown {
-    background: var(--bg-white);
-    border: 1px solid var(--border-color);
-    border-radius: var(--border-radius);
-    box-shadow: var(--shadow-lg);
-    padding: 4px 0;
-    margin-top: 4px;
-    min-width: 240px;
-}
-
-.dropdown-header-custom {
-    padding: 12px 16px 8px;
-    color: var(--text-primary);
-    font-weight: 600;
-    font-size: 13px;
-    display: flex;
-    align-items: center;
-    border-bottom: 1px solid var(--border-color);
-    margin-bottom: 4px;
-}
-
-.custom-dropdown-item {
-    display: flex;
-    align-items: center;
-    padding: 10px 16px;
-    color: var(--text-secondary);
-    text-decoration: none;
-    transition: var(--transition);
-    font-size: 14px;
-    border: none;
-    background: transparent;
-    width: 100%;
-    text-align: left;
-}
-
-.custom-dropdown-item:hover {
-    color: var(--text-primary);
-    background: var(--bg-hover);
-    text-decoration: none;
-}
-
-.custom-dropdown-item i {
-    margin-right: 10px;
-    width: 16px;
-    text-align: center;
-    transition: var(--transition);
-}
-
-.custom-dropdown-item:hover i {
-    color: var(--primary-color);
-}
-
-.notification-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex: 1;
-}
-
-.notification-item span {
-    flex: 1;
-    font-size: 13px;
-}
-
-.custom-divider {
-    border-top: 1px solid var(--border-color);
-    margin: 4px 0;
-}
-
-.view-all {
-    color: var(--primary-color) !important;
-    font-weight: 600;
-    justify-content: center;
-    text-align: center;
-}
-
-.logout-btn {
-    color: #dc2626 !important;
-    cursor: pointer;
-}
-
-.logout-btn:hover {
-    color: #b91c1c !important;
-    background: rgba(220, 38, 38, 0.1);
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-    .navbar-glass .container-fluid {
-        padding-left: 16px;
+        // Toggle current dropdown
+        if (isHidden) {
+            dropdown.classList.remove('hidden');
+        } else {
+            dropdown.classList.add('hidden');
+        }
     }
 
-    .profile-info {
-        display: none;
-    }
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', function(event) {
+        const dropdowns = document.querySelectorAll('[id$="Dropdown"]');
+        const buttons = document.querySelectorAll('[onclick*="toggleDropdown"]');
 
-    .custom-dropdown {
-        min-width: 200px;
-    }
-}
+        let clickedInsideDropdown = false;
+        let clickedButton = false;
 
-/* Focus states */
-.nav-link:focus,
-.custom-dropdown-item:focus {
-    outline: none;
-    box-shadow: 0 0 0 2px var(--primary-color);
-}
-</style>
+        // Check if clicked inside any dropdown
+        dropdowns.forEach(dropdown => {
+            if (dropdown.contains(event.target)) {
+                clickedInsideDropdown = true;
+            }
+        });
+
+        // Check if clicked on any dropdown button
+        buttons.forEach(button => {
+            if (button.contains(event.target)) {
+                clickedButton = true;
+            }
+        });
+
+        // Close all dropdowns if clicked outside
+        if (!clickedInsideDropdown && !clickedButton) {
+            dropdowns.forEach(dropdown => {
+                dropdown.classList.add('hidden');
+            });
+        }
+    });
+
+    // Close dropdowns on escape key
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            document.querySelectorAll('[id$="Dropdown"]').forEach(dropdown => {
+                dropdown.classList.add('hidden');
+            });
+        }
+    });
+</script>

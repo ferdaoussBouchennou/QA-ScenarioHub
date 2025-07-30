@@ -94,7 +94,7 @@ class ProjectController extends Controller
         /** @var User $user */
         $user = Auth::user();
         
-        if (!$user->isAdmin()) {
+        if (!$user->isAdmin() ) {
             abort(403, 'Seuls les administrateurs peuvent créer des projets');
         }
 

@@ -1,262 +1,260 @@
 <x-app-layout>
-    <x-slot name="header">
-        <link rel="stylesheet" href="{{ asset('css/admin/common_create.css') }}">
-        <meta name="csrf-token" content="{{ csrf_token() }}">
-    </x-slot>
-
-    <div class="container">
-        <div class="container py-4">
-            <div class="d-flex justify-content-between align-items-center mb-5">
-                <h1 class="page-header">
-                    <i class="fas fa-user-edit me-3"></i>
-                    Modifier l'utilisateur : {{ $user->name }}
-                </h1>
-                <div class="header-actions">
-                    <a href="{{ route('admin.users.show', $user->id) }}" class="btn btn-modern ">
-                        <i class="fas fa-eye me-2"></i>
+    <div class="min-h-screen bg-gray-50 p-2">
+        <div class="max-w-7xl mx-auto py-0">
+            <!-- En-tête -->
+            <div class="flex flex-col sm:flex-row justify-between items-start mb-5 gap-4">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold text-gray-900 flex items-center">
+                        <i class="fas fa-user-edit mr-3 text-blue-800"></i>
+                        Modifier l'utilisateur : {{ $user->name }}
+                    </h1>
+                </div>
+                <div class="flex gap-2">
+                    <a href="{{ route('admin.users.show', $user->id) }}" class="flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50">
+                        <i class="fas fa-eye mr-2"></i>
                         Voir les détails
                     </a>
-                    <a href="{{ route('admin.users.index') }}" class="btn btn-modern btn-secondary">
-                        <i class="fas fa-arrow-left me-2"></i>
+                    <a href="{{ route('admin.users.index') }}" class="flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50">
+                        <i class="fas fa-arrow-left mr-2"></i>
                         Retour à la liste
                     </a>
                 </div>
             </div>
 
-            {{-- Messages de validation globaux --}}
+            <!-- Messages d'erreur -->
             @if ($errors->any())
-                <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
-                    <div class="d-flex align-items-center mb-2">
-                        <i class="fas fa-exclamation-triangle me-2"></i>
-                        <strong>Erreurs de validation</strong>
+                <div class="bg-red-50 border-l-4 border-red-500 p-4 mb-6 rounded-lg">
+                    <div class="flex items-center mb-2">
+                        <i class="fas fa-exclamation-triangle text-red-500 mr-2"></i>
+                        <strong class="text-red-800">Erreurs de validation</strong>
                     </div>
-                    <ul class="mb-0 ps-3">
+                    <ul class="text-red-700 pl-5 list-disc">
                         @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
+                            <li class="text-sm">{{ $error }}</li>
                         @endforeach
                     </ul>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
             @endif
 
-            {{-- Formulaire principal --}}
-            <div class="row">
-                <div class="col-lg-8">
-                    <div class="card main-card shadow-lg">
-                        <div class="card-body">
-                            <form action="{{ route('admin.users.update', $user->id) }}" method="POST" id="userForm" novalidate>
+            <div class="flex flex-col lg:flex-row gap-6">
+                <!-- Formulaire principal -->
+                <div class="lg:w-2/3">
+                    <div class="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+                        <div class="p-6">
+                            <form action="{{ route('admin.users.update', $user->id) }}" method="POST" id="userForm">
                                 @csrf
                                 @method('PUT')
 
-                                {{-- Informations personnelles --}}
-                                <div class="form-section">
-                                    <div class="section-header mb-4">
-                                        <h3 class="section-title">
-                                            <i class="fas fa-user me-2"></i>
+                                <!-- Informations personnelles -->
+                                <div class="mb-8">
+                                    <div class="flex items-center border-b border-gray-200 pb-3 mb-4">
+                                        <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                                            <i class="fas fa-user mr-2 text-blue-600"></i>
                                             Informations personnelles
                                         </h3>
                                     </div>
 
-                                    <div class="row mb-4">
-                                        <div class="col-md-6">
-                                            <div class="form-floating">
-                                                <input type="text"
-                                                    class="form-control @error('name') is-invalid @enderror"
-                                                    id="name" name="name" value="{{ old('name', $user->name) }}"
-                                                    placeholder="Nom complet" required maxlength="255">
-                                                <label for="name" class="required">Nom complet</label>
-                                                @error('name')
-                                                    <div class="invalid-feedback">{{ $message }}</div>
-                                                @enderror
-                                                <div class="form-text">
-                                                    <span id="name-counter">{{ strlen(old('name', $user->name)) }}</span>/255 caractères
-                                                </div>
-                                            </div>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                        <div>
+                                            <label for="name" class="block text-sm font-medium text-gray-700 mb-1">
+                                                Nom complet <span class="text-red-500">*</span>
+                                            </label>
+                                            <input type="text"
+                                                class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 @error('name') border-red-500 @enderror"
+                                                id="name" name="name" value="{{ old('name', $user->name) }}"
+                                                placeholder="Nom complet" required maxlength="255">
+                                            @error('name')
+                                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                            @enderror
+                                            <p class="mt-1 text-xs text-gray-500">
+                                                <span id="name-counter">{{ strlen(old('name', $user->name)) }}</span>/255 caractères
+                                            </p>
                                         </div>
-                                        <div class="col-md-6">
-                                            <div class="form-floating">
-                                                <input type="email"
-                                                    class="form-control @error('email') is-invalid @enderror"
-                                                    id="email" name="email" value="{{ old('email', $user->email) }}"
-                                                    placeholder="Adresse email" required>
-                                                <label for="email" class="required">Adresse email</label>
-                                                @error('email')
-                                                    <div class="invalid-feedback">{{ $message }}</div>
-                                                @enderror
-                                                <div class="form-text">Format: exemple@domaine.com</div>
-                                            </div>
+                                        <div>
+                                            <label for="email" class="block text-sm font-medium text-gray-700 mb-1">
+                                                Adresse email <span class="text-red-500">*</span>
+                                            </label>
+                                            <input type="email"
+                                                class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 @error('email') border-red-500 @enderror"
+                                                id="email" name="email" value="{{ old('email', $user->email) }}"
+                                                placeholder="Adresse email" required>
+                                            @error('email')
+                                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                            @enderror
+                                            <p class="mt-1 text-xs text-gray-500">Format: exemple@domaine.com</p>
                                         </div>
                                     </div>
 
-                                    <div class="row mb-4">
-                                        <div class="col-md-6">
-                                            <div class="form-floating">
-                                                @if ($user->role === 'testeur_junior')
-                                                    <select class="form-select @error('role') is-invalid @enderror"
-                                                        id="role" name="role" required>
-                                                        <option value="">Choisir...</option>
-                                                        <option value="testeur_junior"
-                                                            {{ old('role', $user->role) == 'testeur_junior' ? 'selected' : '' }}>
-                                                            Testeur Junior
-                                                        </option>
-                                                        <option value="manager"
-                                                            {{ old('role', $user->role) == 'manager' ? 'selected' : '' }}>
-                                                            Manager
-                                                        </option>
-                                                    </select>
-                                                    <label for="role" class="required">Rôle</label>
-                                                    @error('role')
-                                                        <div class="invalid-feedback">{{ $message }}</div>
-                                                    @enderror
-                                                    <div class="form-text" id="role-info"></div>
-                                                @else
-                                                    <input type="text" class="form-control" 
-                                                        value="{{ $user->role == 'admin' ? 'Administrateur' : ($user->role == 'manager' ? 'Manager' : 'Testeur Junior') }}" 
-                                                        disabled>
-                                                    <label for="role_display">Rôle</label>
-                                                    <input type="hidden" name="role" value="{{ $user->role }}">
-                                                    <div class="form-text text-warning">
-                                                        <i class="fas fa-info-circle me-1"></i>
-                                                        Le rôle ne peut pas être modifié pour un {{ $user->role }}.
-                                                    </div>
-                                                @endif
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div class="form-floating">
-                                                <input type="text"
-                                                    class="form-control @error('department') is-invalid @enderror"
-                                                    id="department" name="department" value="{{ old('department', $user->department) }}"
-                                                    placeholder="Département" maxlength="100">
-                                                <label for="department">Département</label>
-                                                @error('department')
-                                                    <div class="invalid-feedback">{{ $message }}</div>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                        <div>
+                                            @if ($user->role === 'testeur_junior')
+                                                <label for="role" class="block text-sm font-medium text-gray-700 mb-1">
+                                                    Rôle <span class="text-red-500">*</span>
+                                                </label>
+                                                <select class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 @error('role') border-red-500 @enderror"
+                                                    id="role" name="role" required>
+                                                    <option value="">Choisir...</option>
+                                                    <option value="testeur_junior"
+                                                        {{ old('role', $user->role) == 'testeur_junior' ? 'selected' : '' }}>
+                                                        Testeur Junior
+                                                    </option>
+                                                    <option value="manager"
+                                                        {{ old('role', $user->role) == 'manager' ? 'selected' : '' }}>
+                                                        Manager
+                                                    </option>
+                                                </select>
+                                                @error('role')
+                                                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                                                 @enderror
-                                                <div class="form-text">Optionnel - Service/Équipe</div>
-                                            </div>
+                                                <p class="mt-1 text-xs text-gray-500" id="role-info"></p>
+                                            @else
+                                                <label class="block text-sm font-medium text-gray-700 mb-1">Rôle</label>
+                                                <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm bg-gray-100"
+                                                    value="{{ $user->role == 'admin' ? 'Administrateur' : ($user->role == 'manager' ? 'Manager' : 'Testeur Junior') }}" 
+                                                    disabled>
+                                                <input type="hidden" name="role" value="{{ $user->role }}">
+                                                <p class="mt-1 text-xs text-yellow-600">
+                                                    <i class="fas fa-info-circle mr-1"></i>
+                                                    Le rôle ne peut pas être modifié pour un {{ $user->role }}.
+                                                </p>
+                                            @endif
+                                        </div>
+                                        <div>
+                                            <label for="department" class="block text-sm font-medium text-gray-700 mb-1">
+                                                Département
+                                            </label>
+                                            <input type="text"
+                                                class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 @error('department') border-red-500 @enderror"
+                                                id="department" name="department" value="{{ old('department', $user->department) }}"
+                                                placeholder="Département" maxlength="100">
+                                            @error('department')
+                                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                            @enderror
+                                            <p class="mt-1 text-xs text-gray-500">Optionnel - Service/Équipe</p>
                                         </div>
                                     </div>
                                 </div>
 
-                                {{-- Sécurité et accès --}}
-                                <div class="form-section">
-                                    <div class="section-header mb-4">
-                                        <h3 class="section-title">
-                                            <i class="fas fa-shield-alt me-2"></i>
+                                <!-- Sécurité et accès -->
+                                <div class="mb-8">
+                                    <div class="flex items-center border-b border-gray-200 pb-3 mb-4">
+                                        <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                                            <i class="fas fa-shield-alt mr-2 text-blue-600"></i>
                                             Sécurité et accès
                                         </h3>
                                     </div>
 
-                                    <div class="row mb-4">
-                                        <div class="col-md-6">
-                                            <div class="form-floating">
-                                                <input type="password"
-                                                    class="form-control @error('password') is-invalid @enderror"
-                                                    id="password" name="password"
-                                                    placeholder="Nouveau mot de passe" minlength="8">
-                                                <label for="password">Nouveau mot de passe</label>
-                                                @error('password')
-                                                    <div class="invalid-feedback">{{ $message }}</div>
-                                                @enderror
-                                                <div class="form-text">
-                                                    Laissez vide pour ne pas changer le mot de passe
-                                                    <span id="password-strength"></span>
-                                                </div>
-                                            </div>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                        <div>
+                                            <label for="password" class="block text-sm font-medium text-gray-700 mb-1">
+                                                Nouveau mot de passe
+                                            </label>
+                                            <input type="password"
+                                                class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 @error('password') border-red-500 @enderror"
+                                                id="password" name="password"
+                                                placeholder="Nouveau mot de passe" minlength="8">
+                                            @error('password')
+                                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                            @enderror
+                                            <p class="mt-1 text-xs text-gray-500">
+                                                Laissez vide pour ne pas changer le mot de passe
+                                                <span id="password-strength"></span>
+                                            </p>
                                         </div>
-                                        <div class="col-md-6">
-                                            <div class="form-floating">
-                                                <input type="password"
-                                                    class="form-control @error('password_confirmation') is-invalid @enderror"
-                                                    id="password_confirmation" name="password_confirmation"
-                                                    placeholder="Confirmer le nouveau mot de passe">
-                                                <label for="password_confirmation">Confirmer le nouveau mot de passe</label>
-                                                @error('password_confirmation')
-                                                    <div class="invalid-feedback">{{ $message }}</div>
-                                                @enderror
-                                                <div class="form-text" id="password-match"></div>
-                                            </div>
+                                        <div>
+                                            <label for="password_confirmation" class="block text-sm font-medium text-gray-700 mb-1">
+                                                Confirmer le nouveau mot de passe
+                                            </label>
+                                            <input type="password"
+                                                class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 @error('password_confirmation') border-red-500 @enderror"
+                                                id="password_confirmation" name="password_confirmation"
+                                                placeholder="Confirmer le nouveau mot de passe">
+                                            @error('password_confirmation')
+                                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                            @enderror
+                                            <p class="mt-1 text-xs text-gray-500" id="password-match"></p>
                                         </div>
                                     </div>
 
                                     <div class="mb-4">
-                                        <div class="form-check form-switch">
-                                            <input class="form-check-input" type="checkbox" id="is_active" 
+                                        <div class="flex items-center">
+                                            <input class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" 
+                                                type="checkbox" id="is_active" 
                                                 name="is_active" value="1" 
                                                 {{ old('is_active', $user->is_active) ? 'checked' : '' }}
                                                 {{ $user->id === auth()->id() ? 'disabled' : '' }}>
-                                            <label class="form-check-label" for="is_active">
-                                                <strong>Compte actif</strong>
+                                            <label class="ml-2 block text-sm font-medium text-gray-700" for="is_active">
+                                                Compte actif
                                             </label>
-                                            @if ($user->id === auth()->id())
-                                                <div class="form-text text-warning">
-                                                    <i class="fas fa-exclamation-triangle me-1"></i>
-                                                    Vous ne pouvez pas modifier le statut de votre propre compte
-                                                </div>
-                                            @else
-                                                <div class="form-text">Si décoché, l'utilisateur ne pourra pas se connecter</div>
-                                            @endif
                                         </div>
+                                        @if ($user->id === auth()->id())
+                                            <p class="mt-1 text-xs text-yellow-600">
+                                                <i class="fas fa-exclamation-triangle mr-1"></i>
+                                                Vous ne pouvez pas modifier le statut de votre propre compte
+                                            </p>
+                                        @else
+                                            <p class="mt-1 text-xs text-gray-500">Si décoché, l'utilisateur ne pourra pas se connecter</p>
+                                        @endif
                                     </div>
                                 </div>
 
-                                {{-- Informations supplémentaires --}}
-                                <div class="form-section">
-                                    <div class="section-header mb-4">
-                                        <h3 class="section-title">
-                                            <i class="fas fa-info-circle me-2"></i>
+                                <!-- Informations supplémentaires -->
+                                <div class="mb-8">
+                                    <div class="flex items-center border-b border-gray-200 pb-3 mb-4">
+                                        <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                                            <i class="fas fa-info-circle mr-2 text-blue-600"></i>
                                             Informations supplémentaires
                                         </h3>
                                     </div>
 
                                     <div class="mb-4">
-                                        <div class="form-floating">
-                                            <textarea class="form-control @error('notes') is-invalid @enderror" 
-                                                id="notes" name="notes" style="min-height: 100px" 
-                                                placeholder="Notes administratives..." maxlength="500">{{ old('notes', $user->notes) }}</textarea>
-                                            <label for="notes">Notes administratives</label>
-                                            @error('notes')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                            <div class="form-text">
-                                                <span id="notes-counter">{{ strlen(old('notes', $user->notes ?? '')) }}</span>/500 caractères - Optionnel
-                                            </div>
-                                        </div>
+                                        <label for="notes" class="block text-sm font-medium text-gray-700 mb-1">
+                                            Notes administratives
+                                        </label>
+                                        <textarea class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 @error('notes') border-red-500 @enderror" 
+                                            id="notes" name="notes" rows="4"
+                                            placeholder="Notes administratives..." maxlength="500">{{ old('notes', $user->notes) }}</textarea>
+                                        @error('notes')
+                                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                        @enderror
+                                        <p class="mt-1 text-xs text-gray-500">
+                                            <span id="notes-counter">{{ strlen(old('notes', $user->notes ?? '')) }}</span>/500 caractères - Optionnel
+                                        </p>
                                     </div>
 
-                                    {{-- Informations du compte --}}
+                                    <!-- Informations du compte -->
                                     <div class="mb-4">
-                                        <div class="alert alert-info">
-                                            <h6 class="alert-heading">
-                                                <i class="fas fa-clock me-2"></i>
+                                        <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-lg">
+                                            <h6 class="font-medium text-blue-800 flex items-center mb-2">
+                                                <i class="fas fa-clock mr-2"></i>
                                                 Informations du compte
                                             </h6>
-                                            <div class="row">
-                                                <div class="col-md-6">
-                                                    <small>
+                                            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                                                <div>
+                                                    <p class="text-xs text-blue-700">
                                                         <strong>Créé le :</strong>
                                                         {{ $user->created_at->format('d/m/Y à H:i') }}
-                                                    </small>
+                                                    </p>
                                                 </div>
-                                                <div class="col-md-6">
-                                                    <small>
+                                                <div>
+                                                    <p class="text-xs text-blue-700">
                                                         <strong>Dernière modification :</strong>
                                                         {{ $user->updated_at->format('d/m/Y à H:i') }}
-                                                    </small>
+                                                    </p>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
 
-                                {{-- Boutons d'action --}}
-                                <div class="form-actions d-flex justify-content-end gap-3 pt-4 border-top">
-                                    <a href="{{ route('admin.users.index') }}" class="btn btn-secondary">
-                                        <i class="fas fa-times me-2"></i>Annuler
+                                <!-- Boutons d'action -->
+                                <div class="pt-4 border-t border-gray-200 flex justify-end gap-3">
+                                    <a href="{{ route('admin.users.index') }}" class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                        <i class="fas fa-times mr-2"></i>Annuler
                                     </a>
-                                    <button type="submit" class="btn btn-primary" id="submit-btn">
-                                        <span class="spinner-border spinner-border-sm me-2" style="display: none;"></span>
-                                        <i class="fas fa-save me-2"></i>Mettre à jour l'utilisateur
+                                    <button type="submit" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-gradient-to-r from-blue-600 to-blue-800 hover:from-blue-700 hover:to-blue-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                        <span class="spinner-border spinner-border-sm mr-2 hidden"></span>
+                                        <i class="fas fa-save mr-2"></i>Mettre à jour l'utilisateur
                                     </button>
                                 </div>
                             </form>
@@ -264,44 +262,50 @@
                     </div>
                 </div>
 
-                {{-- Aide et conseils --}}
-                <div class="col-lg-4">
-                    <div class="card info-card shadow-sm">
-                        <div class="card-body">
-                            <h5 class="card-title">
-                                <i class="fas fa-lightbulb me-2 text-warning"></i>
-                                Conseils & Aide
-                            </h5>
-                            <div class="help-content">
-                                <div class="help-item">
-                                    <h6><i class="fas fa-user me-2"></i>Modification du profil</h6>
-                                    <p class="small text-muted">
-                                        Vous pouvez modifier les informations de base de l'utilisateur. Certains champs peuvent être restreints selon votre niveau d'accès.
-                                    </p>
-                                </div>
+                <!-- Aide et conseils -->
+                <div class="lg:w-1/3">
+                    <div class="bg-white rounded-xl shadow border border-gray-200 p-6">
+                        <h5 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                            <i class="fas fa-lightbulb mr-2 text-yellow-500"></i>
+                            Conseils & Aide
+                        </h5>
+                        <div class="space-y-4">
+                            <div class="p-3 bg-white border-l-4 border-blue-500 rounded-lg shadow-sm">
+                                <h6 class="font-medium text-gray-900 flex items-center">
+                                    <i class="fas fa-user mr-2 text-blue-500"></i>Modification du profil
+                                </h6>
+                                <p class="text-sm text-gray-600 mt-1">
+                                    Vous pouvez modifier les informations de base de l'utilisateur. Certains champs peuvent être restreints selon votre niveau d'accès.
+                                </p>
+                            </div>
 
-                                <div class="help-item">
-                                    <h6><i class="fas fa-user-tag me-2"></i>Rôles disponibles</h6>
-                                    <p class="small text-muted">
-                                        <strong>Admin:</strong> Accès complet au système<br>
-                                        <strong>Manager:</strong> Gestion des projets et testeurs<br>
-                                        <strong>Testeur Junior:</strong> Exécution des tests
-                                    </p>
-                                </div>
+                            <div class="p-3 bg-white border-l-4 border-purple-500 rounded-lg shadow-sm">
+                                <h6 class="font-medium text-gray-900 flex items-center">
+                                    <i class="fas fa-user-tag mr-2 text-purple-500"></i>Rôles disponibles
+                                </h6>
+                                <p class="text-sm text-gray-600 mt-1">
+                                    <strong>Admin:</strong> Accès complet au système<br>
+                                    <strong>Manager:</strong> Gestion des projets et testeurs<br>
+                                    <strong>Testeur Junior:</strong> Exécution des tests
+                                </p>
+                            </div>
 
-                                <div class="help-item">
-                                    <h6><i class="fas fa-lock me-2"></i>Changement de mot de passe</h6>
-                                    <p class="small text-muted">
-                                        Laissez les champs vides si vous ne souhaitez pas modifier le mot de passe. Si vous le changez, assurez-vous qu'il respecte les critères de sécurité.
-                                    </p>
-                                </div>
+                            <div class="p-3 bg-white border-l-4 border-green-500 rounded-lg shadow-sm">
+                                <h6 class="font-medium text-gray-900 flex items-center">
+                                    <i class="fas fa-lock mr-2 text-green-500"></i>Changement de mot de passe
+                                </h6>
+                                <p class="text-sm text-gray-600 mt-1">
+                                    Laissez les champs vides si vous ne souhaitez pas modifier le mot de passe. Si vous le changez, assurez-vous qu'il respecte les critères de sécurité.
+                                </p>
+                            </div>
 
-                                <div class="help-item">
-                                    <h6><i class="fas fa-shield-alt me-2"></i>Statut du compte</h6>
-                                    <p class="small text-muted">
-                                        Un compte inactif ne peut pas se connecter au système. Vous ne pouvez pas désactiver votre propre compte.
-                                    </p>
-                                </div>
+                            <div class="p-3 bg-white border-l-4 border-indigo-500 rounded-lg shadow-sm">
+                                <h6 class="font-medium text-gray-900 flex items-center">
+                                    <i class="fas fa-shield-alt mr-2 text-indigo-500"></i>Statut du compte
+                                </h6>
+                                <p class="text-sm text-gray-600 mt-1">
+                                    Un compte inactif ne peut pas se connecter au système. Vous ne pouvez pas désactiver votre propre compte.
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -310,7 +314,6 @@
         </div>
     </div>
 
-    {{-- JavaScript pour les fonctionnalités interactives --}}
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             // Éléments du DOM
@@ -377,7 +380,7 @@
                 }
             }
 
-            // Validation du mot de passe (optionnel pour modification)
+            // Validation du mot de passe
             function setupPasswordValidation() {
                 if (elements.passwordInput && elements.passwordStrength) {
                     elements.passwordInput.addEventListener('input', function() {
@@ -409,15 +412,15 @@
 
                 score = Object.values(checks).filter(Boolean).length;
 
-                if (score < 2) return { level: 'weak', text: 'Faible', color: 'danger' };
-                if (score < 4) return { level: 'medium', text: 'Moyen', color: 'warning' };
-                return { level: 'strong', text: 'Fort', color: 'success' };
+                if (score < 2) return { level: 'weak', text: 'Faible', color: 'red' };
+                if (score < 4) return { level: 'medium', text: 'Moyen', color: 'yellow' };
+                return { level: 'strong', text: 'Fort', color: 'green' };
             }
 
             function displayPasswordStrength(strength) {
                 if (elements.passwordStrength) {
                     elements.passwordStrength.innerHTML = 
-                        ` - <span class="text-${strength.color}"><i class="fas fa-shield-alt me-1"></i>${strength.text}</span>`;
+                        ` - <span class="text-${strength.color}-600"><i class="fas fa-shield-alt mr-1"></i>${strength.text}</span>`;
                 }
             }
 
@@ -433,14 +436,14 @@
                     
                     if (password === confirm) {
                         elements.passwordMatch.innerHTML = 
-                            '<span class="text-success"><i class="fas fa-check me-1"></i>Les mots de passe correspondent</span>';
-                        elements.passwordConfirmInput.classList.remove('is-invalid');
-                        elements.passwordConfirmInput.classList.add('is-valid');
+                            '<span class="text-green-600"><i class="fas fa-check mr-1"></i>Les mots de passe correspondent</span>';
+                        elements.passwordConfirmInput.classList.remove('border-red-500');
+                        elements.passwordConfirmInput.classList.add('border-green-500');
                     } else {
                         elements.passwordMatch.innerHTML = 
-                            '<span class="text-danger"><i class="fas fa-times me-1"></i>Les mots de passe ne correspondent pas</span>';
-                        elements.passwordConfirmInput.classList.remove('is-valid');
-                        elements.passwordConfirmInput.classList.add('is-invalid');
+                            '<span class="text-red-600"><i class="fas fa-times mr-1"></i>Les mots de passe ne correspondent pas</span>';
+                        elements.passwordConfirmInput.classList.remove('border-green-500');
+                        elements.passwordConfirmInput.classList.add('border-red-500');
                     }
                 }
             }
@@ -451,9 +454,9 @@
                     elements.emailInput.addEventListener('blur', function() {
                         const email = this.value;
                         if (email && !isValidEmail(email)) {
-                            this.classList.add('is-invalid');
+                            this.classList.add('border-red-500');
                         } else {
-                            this.classList.remove('is-invalid');
+                            this.classList.remove('border-red-500');
                         }
                     });
                 }
@@ -473,7 +476,7 @@
                         } else {
                             // Show loading state
                             elements.submitBtn.disabled = true;
-                            elements.submitBtn.querySelector('.spinner-border').style.display = 'inline-block';
+                            elements.submitBtn.querySelector('.spinner-border').classList.remove('hidden');
                         }
                     });
                 }
@@ -529,7 +532,7 @@
                 if (!isValid) {
                     showToast(errors.join('<br>'), 'error');
                     // Scroll vers la première erreur
-                    const firstError = document.querySelector('.is-invalid');
+                    const firstError = document.querySelector('.border-red-500');
                     if (firstError) {
                         firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
                         firstError.focus();
@@ -540,136 +543,43 @@
             }
 
             function addFieldError(field) {
-                field.classList.add('is-invalid');
+                field.classList.add('border-red-500');
             }
 
             function removeFieldError(field) {
-                field.classList.remove('is-invalid');
+                field.classList.remove('border-red-500');
             }
 
             // Système de notifications toast
             function showToast(message, type = 'info', duration = 5000) {
                 const toast = document.createElement('div');
-                toast.className = `toast align-items-center text-white bg-${getBootstrapClass(type)} border-0`;
+                toast.className = `flex items-center p-4 w-full max-w-xs text-white rounded-lg shadow ${type === 'error' ? 'bg-red-600' : type === 'warning' ? 'bg-yellow-500' : 'bg-blue-600'}`;
                 toast.setAttribute('role', 'alert');
-                toast.setAttribute('aria-live', 'assertive');
-                toast.setAttribute('aria-atomic', 'true');
 
                 toast.innerHTML = `
-                    <div class="d-flex">
-                        <div class="toast-body">
-                            <i class="fas ${getIcon(type)} me-2"></i>
-                            ${message}
-                        </div>
-                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                    <div class="inline-flex items-center justify-center flex-shrink-0 w-8 h-8 rounded-lg">
+                        <i class="fas ${type === 'error' ? 'fa-exclamation-circle' : type === 'warning' ? 'fa-exclamation-triangle' : 'fa-info-circle'} text-white"></i>
                     </div>
+                    <div class="ml-3 text-sm font-normal">${message}</div>
+                    <button type="button" class="ml-auto -mx-1.5 -my-1.5 text-white hover:text-gray-100 rounded-lg p-1.5 inline-flex items-center justify-center h-8 w-8" onclick="this.parentElement.remove()">
+                        <i class="fas fa-times"></i>
+                    </button>
                 `;
 
-                let toastContainer = document.getElementById('toast-container');
+                const toastContainer = document.getElementById('toast-container');
                 if (!toastContainer) {
                     toastContainer = document.createElement('div');
                     toastContainer.id = 'toast-container';
-                    toastContainer.className = 'toast-container position-fixed top-0 end-0 p-3';
-                    toastContainer.style.zIndex = '9999';
+                    toastContainer.className = 'fixed top-4 right-4 z-50 space-y-2';
                     document.body.appendChild(toastContainer);
                 }
 
                 toastContainer.appendChild(toast);
 
-                const bsToast = new bootstrap.Toast(toast, { delay: duration });
-                bsToast.show();
-
-                toast.addEventListener('hidden.bs.toast', function() {
+                setTimeout(() => {
                     toast.remove();
-                });
-            }
-
-            function getBootstrapClass(type) {
-                const classes = {
-                    'success': 'success',
-                    'error': 'danger',
-                    'warning': 'warning',
-                    'info': 'info'
-                };
-                return classes[type] || 'info';
-            }
-
-            function getIcon(type) {
-                const icons = {
-                    'success': 'fa-check-circle',
-                    'error': 'fa-exclamation-circle',
-                    'warning': 'fa-exclamation-triangle',
-                    'info': 'fa-info-circle'
-                };
-                return icons[type] || 'fa-info-circle';
+                }, duration);
             }
         });
     </script>
-
-    {{-- Styles additionnels --}}
-    <style>
-        .form-floating>.form-control:focus~label,
-        .form-floating>.form-control:not(:placeholder-shown)~label,
-        .form-floating>.form-select~label {
-            color: var(--primary-color);
-            transform: scale(0.85) translateY(-0.5rem) translateX(0.15rem);
-        }
-
-        .form-section {
-            margin-bottom: 3rem;
-        }
-
-        .header-actions {
-            display: flex;
-            gap: 1rem;
-            align-items: center;
-        }
-
-        .form-check-input:checked {
-            background-color: var(--success-color);
-            border-color: var(--success-color);
-        }
-
-        .form-actions {
-            background: linear-gradient(to right, transparent, var(--gray-50));
-            margin: 0 -2rem -2rem -2rem;
-            padding: 1.5rem 2rem;
-            border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-        }
-
-        .help-item {
-            margin-bottom: 1.5rem;
-            padding-bottom: 1rem;
-            border-bottom: 1px solid var(--gray-100);
-        }
-
-        .help-item:last-child {
-            border-bottom: none;
-            margin-bottom: 0;
-        }
-
-        .is-valid {
-            border-color: #198754;
-            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23198754' d='m2.3 6.73.7-.4 1.9-2.26 1.5-1.74L9 1.05 8.2.26 6.2 2.3 5.4 3.3 3.9 5.3 2.3 6.73Z'/%3e%3c/svg%3e");
-            background-repeat: no-repeat;
-            background-position: right calc(0.375em + 0.1875rem) center;
-            background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
-        }
-
-        @media (max-width: 768px) {
-            .header-actions {
-                width: 100%;
-                justify-content: center;
-            }
-
-            .form-actions {
-                flex-direction: column;
-                gap: 1rem !important;
-            }
-
-            .form-actions .btn {
-                width: 100%;
-            }
-        }
-    </style>
 </x-app-layout>

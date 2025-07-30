@@ -1,4 +1,3 @@
-{{-- resources/views/layouts/app.blade.php --}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -15,111 +14,35 @@
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
 
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
-
-    <!-- Styles supplémentaires -->
-    <style>
-        /* CSS ici, inchangé */
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f0f2fa;
-        }
-        .main-content {
-            margin-left: 250px;
-            padding-top: 76px; /* Hauteur de la navbar */
-            min-height: 100vh;
-            transition: margin-left 0.3s ease;
-        }
-        .navbar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 1030;
-            height: 76px;
-        }
-        .content-wrapper {
-            padding: 20px;
-        }
-        .card {
-            border: none;
-            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
-            border-radius: 0.5rem;
-        }
-        .card-header {
-            background-color: #f8f9fa;
-            border-bottom: 1px solid #dee2e6;
-        }
-        .btn-primary {
-            background-color: #0d6efd;
-            border-color: #0d6efd;
-        }
-        .btn-primary:hover {
-            background-color: #0b5ed7;
-            border-color: #0a58ca;
-        }
-        /* Alertes modernes */
-            .alert-modern {
-                border: 1px solid;
-                border-radius: var(--radius);
-                padding: 1rem 1.25rem;
-                margin-bottom: 1.5rem;
-                margin-top: 20px;
-                margin-left: 40px;
-                margin-right: 40px;
-                position: relative;
-                display: flex;
-                align-items: center;
-            }
-
-            .alert-modern i {
-                margin-right: 0.5rem;
-            }
-
-            .alert-success {
-                background: rgb(220 252 231);
-                border-color: var(--success-color);
-                color: rgb(21 128 61);
-            }
-
-            .alert-danger {
-                background: rgb(254 242 242);
-                border-color: var(--danger-color);
-                color: rgb(153 27 27);
-            }
-
-        @media (max-width: 768px) {
-            .main-content {
-                margin-left: 0;
-            }
-            .sidebar {
-                transform: translateX(-100%);
-            }
-            .sidebar.show {
-                transform: translateX(0);
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Figtree', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.3s ease-in',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            'from': { opacity: '0', transform: 'translateY(10px)' },
+                            'to': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
             }
         }
-        .fade-in {
-            animation: fadeIn 0.3s ease-in;
-        }
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-    </style>
+    </script>
 
     {{-- Slot pour header additionnel dans <head> --}}
     {{ $header ?? '' }}
 
 </head>
-<body>
+<body class="bg-gray-50 font-sans">
     <div id="app">
         {{-- Navbar --}}
         @include('components.navbar')
@@ -128,50 +51,51 @@
         @include('components.sidebar')
 
         {{-- Main Content --}}
-        <div class="main-content">
+        <div class="main-content ml-[250px] pt-[76px] min-h-screen transition-all duration-300 ease-in-out">
 
             {{-- Flash Messages --}}
             @if (session('success'))
-                <div class="alert alert-success alert-modern alert-dismissible fade show" role="alert">
-                    <i class="fas fa-check-circle me-2 icon-gradient"></i>
-                    {{ session('success') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mx-10 my-5 rounded flex items-center alert-modern" role="alert">
+                    <i class="fas fa-check-circle mr-2"></i>
+                    <div>{{ session('success') }}</div>
+                    <button type="button" class="ml-auto text-green-700 hover:text-green-900" onclick="this.parentElement.remove()">
+                        <i class="fas fa-times"></i>
+                    </button>
                 </div>
             @endif
 
             @if (session('error'))
-                <div class="alert alert-danger alert-modern alert-dismissible fade show" role="alert">
-                    <i class="fas fa-exclamation-circle me-2 icon-gradient"></i>
-                    {{ session('error') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mx-10 my-5 rounded flex items-center alert-modern" role="alert">
+                    <i class="fas fa-exclamation-circle mr-2"></i>
+                    <div>{{ session('error') }}</div>
+                    <button type="button" class="ml-auto text-red-700 hover:text-red-900" onclick="this.parentElement.remove()">
+                        <i class="fas fa-times"></i>
+                    </button>
                 </div>
             @endif
 
             @if(session('warning'))
-                <div class="alert alert-warning alert-dismissible fade show" role="alert">
-                    <i class="fas fa-exclamation-circle me-2"></i>
-                    {{ session('warning') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4 mx-10 my-5 rounded flex items-center alert-modern" role="alert">
+                    <i class="fas fa-exclamation-circle mr-2"></i>
+                    <div>{{ session('warning') }}</div>
+                    <button type="button" class="ml-auto text-yellow-700 hover:text-yellow-900" onclick="this.parentElement.remove()">
+                        <i class="fas fa-times"></i>
+                    </button>
                 </div>
             @endif
 
             {{-- Page Content --}}
-            <div class="content-wrapper fade-in">
+            <div class="p-5 animate-fade-in">
                 {{ $slot }}
             </div>
         </div>
     </div>
 
-    <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-
     <script>
         // Auto-hide alerts après 5 secondes
         setTimeout(function() {
-            var alerts = document.querySelectorAll('.alert');
-            alerts.forEach(function(alert) {
-                var bsAlert = new bootstrap.Alert(alert);
-                bsAlert.close();
+            document.querySelectorAll('.alert-modern').forEach(function(alert) {
+                alert.remove();
             });
         }, 5000);
     </script>

@@ -4,18 +4,20 @@
     <div class="p-5 border-b border-slate-200 bg-white">
         <!-- Logo -->
         <div class="mb-5">
-            <a href="{{ route('dashboard') }}" class="flex items-center gap-3 text-slate-900 hover:text-slate-900 no-underline group">
+            <a href="{{ route('dashboard') }}"
+                class="flex items-center gap-3 text-slate-900 hover:text-slate-900 no-underline group">
                 <div class="text-2xl bg-gradient-to-r from-blue-800 to-purple-800 bg-clip-text text-transparent">
                     <i class="fas fa-vial"></i>
                 </div>
                 <span class="text-lg font-bold text-slate-900">QA-ScenarioHub</span>
             </a>
         </div>
-        
+
         <!-- Role Indicator -->
         <div class="flex items-center gap-3">
             @if (auth()->user()->role === 'admin')
-                <div class="w-11 h-11 rounded-lg bg-gradient-to-r from-blue-800 to-purple-800 flex items-center justify-center text-white text-lg">
+                <div
+                    class="w-11 h-11 rounded-lg bg-gradient-to-r from-blue-800 to-purple-800 flex items-center justify-center text-white text-lg">
                     <i class="fas fa-shield-alt"></i>
                 </div>
                 <div>
@@ -23,7 +25,7 @@
                     <span class="text-xs text-slate-500">Contrôle total</span>
                 </div>
             @elseif(auth()->user()->role === 'manager')
-                <div class="w-11 h-11 rounded-lg bg-slate-500 flex items-center justify-center text-white text-lg">
+                <div class="w-11 h-11 rounded-lg bg-indigo-600 flex items-center justify-center text-white text-lg">
                     <i class="fas fa-user-tie"></i>
                 </div>
                 <div>
@@ -72,7 +74,7 @@
                     </a>
                 </li>
                 <li>
-                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 {{ request()->routeIs('admin.projects.*') ? 'bg-gradient-to-r from-blue-800 to-purple-800 text-white' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-80' }}" 
+                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 {{ request()->routeIs('admin.projects.*') ? 'bg-gradient-to-r from-blue-800 to-purple-800 text-white' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-80' }}"
                         href="{{ route('admin.projects.index') }}">
                         <div class="w-5 h-5 mr-3 flex items-center justify-center">
                             <i class="fas fa-folder-open"></i>
@@ -120,7 +122,8 @@
                     </a>
                 </li>
                 <li>
-                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 text-slate-500 hover:text-slate-900 hover:bg-slate-50" href="#">
+                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 text-slate-500 hover:text-slate-900 hover:bg-slate-50"
+                        href="#">
                         <div class="w-5 h-5 mr-3 flex items-center justify-center">
                             <i class="fas fa-download"></i>
                         </div>
@@ -146,22 +149,22 @@
                     </a>
                 </li>
                 <li>
-                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 {{ request()->routeIs('') ? 'bg-gradient-to-r from-blue-800 to-purple-800 text-white' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}"
-                        href="#">
+                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 {{ request()->routeIs('manager.testers.*') ? 'bg-gradient-to-r from-blue-800 to-purple-800 text-white' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}"
+                        href="{{ route('manager.testers.index') }}">
                         <div class="w-5 h-5 mr-3 flex items-center justify-center">
-                            <i class="fas fa-plus"></i>
+                            <i class="fas fa-users"></i>
                         </div>
-                        <span class="flex-1">Créer un projet</span>
+                        <span class="flex-1">Testeurs</span>
                         <div class="ml-auto text-xs opacity-0 group-hover:opacity-100 transition-opacity">
                             <i class="fas fa-chevron-right"></i>
                         </div>
                     </a>
                 </li>
                 <li>
-                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 {{ request()->routeIs('projects.index') ? 'bg-gradient-to-r from-blue-800 to-purple-800 text-white' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}"
-                        href="{{ route('projects.index') }}">
+                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 {{ request()->routeIs('manager.projects.*') ? 'bg-gradient-to-r from-blue-800 to-purple-800 text-white' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}"
+                        href="{{ route('manager.projects.index') }}">
                         <div class="w-5 h-5 mr-3 flex items-center justify-center">
-                            <i class="fas fa-folder"></i>
+                            <i class="fas fa-folder-open"></i>
                         </div>
                         <span class="flex-1">Mes projets</span>
                         <div class="ml-auto text-xs opacity-0 group-hover:opacity-100 transition-opacity">
@@ -169,9 +172,10 @@
                         </div>
                     </a>
                 </li>
+                
                 <li>
-                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 {{ request()->routeIs('test-scenarios*') ? 'bg-gradient-to-r from-blue-800 to-purple-800 text-white' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}"
-                        href="{{ route('test-scenarios.index') }}">
+                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 {{ request()->routeIs('manager.scenarios.*') ? 'bg-gradient-to-r from-blue-800 to-purple-800 text-white' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}"
+                        href="{{ route('manager.scenarios.index') }}">
                         <div class="w-5 h-5 mr-3 flex items-center justify-center">
                             <i class="fas fa-vial"></i>
                         </div>
@@ -182,20 +186,8 @@
                     </a>
                 </li>
                 <li>
-                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 {{ request()->routeIs('manager.testers*') ? 'bg-gradient-to-r from-blue-800 to-purple-800 text-white' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}"
-                        href="{{ route('manager.testers.index') }}">
-                        <div class="w-5 h-5 mr-3 flex items-center justify-center">
-                            <i class="fas fa-users"></i>
-                        </div>
-                        <span class="flex-1">Gérer les testeurs</span>
-                        <div class="ml-auto text-xs opacity-0 group-hover:opacity-100 transition-opacity">
-                            <i class="fas fa-chevron-right"></i>
-                        </div>
-                    </a>
-                </li>
-                <li>
-                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 {{ request()->routeIs('test-campaigns*') ? 'bg-gradient-to-r from-blue-800 to-purple-800 text-white' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}"
-                        href="{{ route('test-campaigns.index') }}">
+                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 {{ request()->routeIs('manager.campaigns.*') ? 'bg-gradient-to-r from-blue-800 to-purple-800 text-white' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}"
+                        href="{{ route('manager.campaigns.index') }}">
                         <div class="w-5 h-5 mr-3 flex items-center justify-center">
                             <i class="fas fa-chart-line"></i>
                         </div>
@@ -205,31 +197,21 @@
                         </div>
                     </a>
                 </li>
-
                 <li>
-                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 text-slate-500 hover:text-slate-900 hover:bg-slate-50" href="#">
+                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 text-slate-500 hover:text-slate-900 hover:bg-slate-50"
+                        href="#">
                         <div class="w-5 h-5 mr-3 flex items-center justify-center">
-                            <i class="fas fa-bell"></i>
+                            <i class="fas fa-chart-bar"></i>
                         </div>
-                        <span class="flex-1">Notifications</span>
-                        <div class="ml-auto">
-                            <span class="inline-flex items-center justify-center w-5 h-5 bg-slate-500 text-white rounded-full text-xs font-semibold"></span>
+                        <span class="flex-1">Résultats</span>
+                        <div class="ml-auto text-xs opacity-0 group-hover:opacity-100 transition-opacity">
+                            <i class="fas fa-chevron-right"></i>
                         </div>
                     </a>
                 </li>
                 <li>
-                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 text-slate-500 hover:text-slate-900 hover:bg-slate-50" href="#">
-                        <div class="w-5 h-5 mr-3 flex items-center justify-center">
-                            <i class="fas fa-robot"></i>
-                        </div>
-                        <span class="flex-1">Assistant AI</span>
-                        <div class="ml-auto">
-                            <span class="inline-flex items-center px-2 py-1 bg-emerald-500 text-white rounded-full text-xs font-semibold uppercase">Nouveau</span>
-                        </div>
-                    </a>
-                </li>
-                <li>
-                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 text-slate-500 hover:text-slate-900 hover:bg-slate-50" href="#">
+                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 text-slate-500 hover:text-slate-900 hover:bg-slate-50"
+                        href="#">
                         <div class="w-5 h-5 mr-3 flex items-center justify-center">
                             <i class="fas fa-download"></i>
                         </div>
@@ -304,29 +286,34 @@
                 </li>
 
                 <li>
-                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 text-slate-500 hover:text-slate-900 hover:bg-slate-50" href="#">
+                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 text-slate-500 hover:text-slate-900 hover:bg-slate-50"
+                        href="#">
                         <div class="w-5 h-5 mr-3 flex items-center justify-center">
                             <i class="fas fa-bell"></i>
                         </div>
                         <span class="flex-1">Notifications</span>
                         <div class="ml-auto">
-                            <span class="inline-flex items-center justify-center w-5 h-5 bg-slate-500 text-white rounded-full text-xs font-semibold"></span>
+                            <span
+                                class="inline-flex items-center justify-center w-5 h-5 bg-slate-500 text-white rounded-full text-xs font-semibold"></span>
                         </div>
                     </a>
                 </li>
                 <li>
-                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 text-slate-500 hover:text-slate-900 hover:bg-slate-50" href="#">
+                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 text-slate-500 hover:text-slate-900 hover:bg-slate-50"
+                        href="#">
                         <div class="w-5 h-5 mr-3 flex items-center justify-center">
                             <i class="fas fa-robot"></i>
                         </div>
                         <span class="flex-1">Assistant AI</span>
                         <div class="ml-auto">
-                            <span class="inline-flex items-center px-2 py-1 bg-emerald-500 text-white rounded-full text-xs font-semibold uppercase">Nouveau</span>
+                            <span
+                                class="inline-flex items-center px-2 py-1 bg-emerald-500 text-white rounded-full text-xs font-semibold uppercase">Nouveau</span>
                         </div>
                     </a>
                 </li>
                 <li>
-                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 text-slate-500 hover:text-slate-900 hover:bg-slate-50" href="#">
+                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 text-slate-500 hover:text-slate-900 hover:bg-slate-50"
+                        href="#">
                         <div class="w-5 h-5 mr-3 flex items-center justify-center">
                             <i class="fas fa-download"></i>
                         </div>

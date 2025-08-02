@@ -20,9 +20,6 @@ class TestScenarioController extends Controller
     /**
      * Affichage de tous les scénarios selon le rôle
      */
-    /**
-     * Affichage de tous les scénarios selon le rôle
-     */
     public function index(Request $request)
     {
         /** @var User $user */
@@ -35,18 +32,10 @@ class TestScenarioController extends Controller
             $query->withCount(['testCases']);
         } elseif ($user->isManager()) {
             // Manager voit :
-            // 1. Les scénarios de SES projets
+            // 1. Les scénarios de SES projets (créés par lui ou des testeurs juniors dans ses projets)
             // 2. Les scénarios en attente de validation dans SES projets
-            $query->where(function ($q) use ($user) {
-                $q->whereHas('project', function ($subQ) use ($user) {
-                    $subQ->where('created_by', $user->id);
-                })
-                    ->orWhere(function ($q) use ($user) {
-                        $q->where('validation_status', TestScenario::VALIDATION_PENDING)
-                            ->whereHas('project.testers', function ($subQ) use ($user) {
-                                $subQ->where('user_id', $user->id);
-                            });
-                    });
+            $query->whereHas('project', function ($subQ) use ($user) {
+                $subQ->where('created_by', $user->id);
             })->withCount(['testCases']);
         } elseif ($user->isTesteurJunior()) {
             // Testeur voit les scénarios des projets où il est assigné
@@ -84,14 +73,8 @@ class TestScenarioController extends Controller
         if ($user->isAdmin()) {
             $projects = Project::with('modules')->get();
         } elseif ($user->isManager()) {
-            // Manager voit ses propres projets + projets où il doit valider des scénarios
+            // Manager voit ses propres projets
             $projects = Project::where('created_by', $user->id)
-                ->orWhereHas('testScenarios', function ($q) use ($user) {
-                    $q->where('validation_status', TestScenario::VALIDATION_PENDING)
-                        ->whereHas('project.testers', function ($subQ) use ($user) {
-                            $subQ->where('user_id', $user->id);
-                        });
-                })
                 ->with('modules')
                 ->get();
         }
@@ -185,7 +168,6 @@ class TestScenarioController extends Controller
         abort(403, 'Accès non autorisé');
     }
 
-
     /**
      * Enregistrer un nouveau scénario
      */
@@ -221,12 +203,13 @@ class TestScenarioController extends Controller
             }
         }
 
-        // Déterminer le statut de validation
+         // Déterminer le statut de validation
         $validationStatus = TestScenario::VALIDATION_PENDING;
         $validatedBy = null;
         $validatedAt = null;
 
-        if ($user->isAdmin()) {
+        // Les scénarios créés par l'admin et le manager sont automatiquement validés
+        if ($user->isAdmin() || $user->isManager()) {
             $validationStatus = TestScenario::VALIDATION_VALIDATED;
             $validatedBy = $user->id;
             $validatedAt = now();
@@ -254,7 +237,7 @@ class TestScenarioController extends Controller
 
         return redirect()->route($routeName, $testScenario)
             ->with('success', 'Scénario créé avec succès! ' .
-                ($validationStatus === TestScenario::VALIDATION_PENDING ? 'Il est en attente de validation par un manager.' : ''));
+                ($validationStatus === TestScenario::VALIDATION_PENDING ? 'Il est en attente de validation.' : ''));
     }
 
     /**
@@ -313,15 +296,26 @@ class TestScenarioController extends Controller
         // Admin peut changer le projet et garde le statut validé
         if ($user->isAdmin()) {
             $updateData['project_id'] = $request->project_id;
-
             // Si l'admin modifie, c'est automatiquement validé
             if ($testScenario->validation_status !== TestScenario::VALIDATION_VALIDATED) {
                 $updateData['validation_status'] = TestScenario::VALIDATION_VALIDATED;
                 $updateData['validated_by'] = $user->id;
                 $updateData['validated_at'] = now();
             }
+        } elseif ($user->isManager()) {
+            // Si un manager modifie son propre scénario, il reste validé
+            if ($testScenario->created_by === $user->id) {
+                $updateData['validation_status'] = TestScenario::VALIDATION_VALIDATED;
+                $updateData['validated_by'] = $user->id;
+                $updateData['validated_at'] = now();
+            } else {
+                // Si un manager modifie un scénario d'un testeur, il repasse en pending
+                $updateData['validation_status'] = TestScenario::VALIDATION_PENDING;
+                $updateData['validated_by'] = null;
+                $updateData['validated_at'] = null;
+            }
         } else {
-            // Si un manager modifie son scénario, il repasse en pending
+            // Si un testeur modifie son scénario, il repasse en pending
             $updateData['validation_status'] = TestScenario::VALIDATION_PENDING;
             $updateData['validated_by'] = null;
             $updateData['validated_at'] = null;
@@ -329,7 +323,11 @@ class TestScenarioController extends Controller
 
         $testScenario->update($updateData);
 
-        return redirect()->route('admin.scenarios.show', $testScenario)
+        // Redirection appropriée selon le rôle
+        $routeName = $user->isAdmin() ? 'admin.scenarios.show' : 
+                    ($user->isManager() ? 'manager.scenarios.show' : 'testeur.scenarios.show');
+
+        return redirect()->route($routeName, $testScenario)
             ->with('success', 'Scénario mis à jour avec succès!');
     }
 
@@ -348,20 +346,23 @@ class TestScenarioController extends Controller
         $scenarioTitle = $testScenario->title;
         $testScenario->delete();
 
-        return redirect()->route('admin.scenarios.index')
+        // Redirection appropriée selon le rôle
+        $routeName = $user->isAdmin() ? 'admin.scenarios.index' : 'manager.scenarios.index';
+
+        return redirect()->route($routeName)
             ->with('success', "Le scénario '{$scenarioTitle}' a été supprimé avec succès!");
     }
 
     /**
-     * Valider un scénario (Admin uniquement)
+     * Valider un scénario
      */
     public function validateScenario(TestScenario $testScenario)
     {
         /** @var User $user */
         $user = Auth::user();
 
-        if (!$user->isAdmin() && !$user->isManager()) {
-            abort(403, 'Seuls les administrateurs peuvent valider les scénarios');
+        if (!$this->canValidateScenario($user, $testScenario)) {
+            abort(403, 'Vous n\'avez pas les permissions pour valider ce scénario');
         }
 
         $testScenario->update([
@@ -375,15 +376,15 @@ class TestScenarioController extends Controller
     }
 
     /**
-     * Rejeter un scénario (Admin uniquement)
+     * Rejeter un scénario
      */
     public function reject(Request $request, TestScenario $testScenario)
     {
         /** @var User $user */
         $user = Auth::user();
 
-        if (!$user->isAdmin() && !$user->isManager()) {
-            abort(403, 'Seuls les administrateurs peuvent rejeter les scénarios');
+        if (!$this->canValidateScenario($user, $testScenario)) {
+            abort(403, 'Vous n\'avez pas les permissions pour rejeter ce scénario');
         }
 
         $request->validate([
@@ -401,7 +402,7 @@ class TestScenarioController extends Controller
     }
 
     /**
-     * Actions en lot pour l'admin (validation multiple, suppression, etc.)
+     * Actions en lot pour l'admin et manager
      */
     public function bulkAction(Request $request)
     {
@@ -442,6 +443,18 @@ class TestScenarioController extends Controller
             DB::transaction(function () use ($validated, $scenarios, $user, &$count, &$errors) {
                 foreach ($scenarios as $scenario) {
                     try {
+                        // Vérifier les permissions pour chaque action
+                        if ($validated['action'] === 'delete' && !$this->canDeleteScenario($user, $scenario)) {
+                            $errors[] = "Vous n'avez pas les permissions pour supprimer le scénario '{$scenario->title}'.";
+                            continue;
+                        }
+
+                        if (($validated['action'] === 'validate' || $validated['action'] === 'reject') && 
+                            !$this->canValidateScenario($user, $scenario)) {
+                            $errors[] = "Vous n'avez pas les permissions pour valider/rejeter le scénario '{$scenario->title}'.";
+                            continue;
+                        }
+
                         switch ($validated['action']) {
                             case 'validate':
                                 if ($scenario->validation_status !== TestScenario::VALIDATION_VALIDATED) {
@@ -537,7 +550,8 @@ class TestScenarioController extends Controller
         }
 
         if ($user->isManager()) {
-            return $testScenario->project->created_by === $user->id;
+            // Manager peut modifier ses propres scénarios seulement
+            return $testScenario->created_by === $user->id;
         }
 
         // Testeurs juniors peuvent modifier leurs propres scénarios non validés
@@ -552,19 +566,41 @@ class TestScenarioController extends Controller
     private function canDeleteScenario(User $user, TestScenario $testScenario): bool
     {
         if ($user->isAdmin()) {
-            return true; // Admin peut tout supprimer
+            // Admin peut supprimer seulement les scénarios des testeurs juniors
+            return $testScenario->creator && $testScenario->creator->isTesteurJunior();
         }
 
         if ($user->isManager()) {
-            // Manager peut supprimer ses scénarios non validés
-            return $testScenario->project->created_by === $user->id &&
-                $testScenario->validation_status !== TestScenario::VALIDATION_VALIDATED;
+            // Manager peut supprimer :
+            // 1. Ses propres scénarios
+            // 2. Les scénarios des testeurs juniors dans ses projets
+            return ($testScenario->created_by === $user->id) ||
+                   ($testScenario->creator && 
+                    $testScenario->creator->isTesteurJunior() && 
+                    $testScenario->project->created_by === $user->id);
         }
 
         // Testeurs juniors peuvent supprimer leurs propres scénarios non validés
         if ($user->isTesteurJunior()) {
             return $testScenario->created_by === $user->id &&
                 $testScenario->validation_status === TestScenario::VALIDATION_PENDING;
+        }
+
+        return false;
+    }
+
+    private function canValidateScenario(User $user, TestScenario $testScenario): bool
+    {
+        if ($user->isAdmin()) {
+            // Admin peut valider/rejeter seulement les scénarios des testeurs juniors
+            return $testScenario->creator && $testScenario->creator->isTesteurJunior();
+        }
+
+        if ($user->isManager()) {
+            // Manager peut valider/rejeter les scénarios des testeurs juniors dans ses projets
+            return $testScenario->creator && 
+                   $testScenario->creator->isTesteurJunior() && 
+                   $testScenario->project->created_by === $user->id;
         }
 
         return false;
@@ -579,6 +615,7 @@ class TestScenarioController extends Controller
         if ($user->isManager()) {
             return $project->created_by === $user->id;
         }
+
         return false;
     }
 }

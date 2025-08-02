@@ -2,6 +2,7 @@
 // routes/web.php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Manager\TesterController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\WelcomeController;
@@ -138,10 +139,58 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
 Route::middleware(['auth', 'verified', 'role:manager'])->prefix('manager')->name('manager.')->group(function () {
     Route::get('/dashboard', [ManagerDashboardController::class, 'index'])->name('dashboard');
 
+    // Gestion des projets pour les managers
+    Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
+    Route::get('/projects/create', [ProjectController::class, 'create'])->name('projects.create');
+    Route::post('/projects', [ProjectController::class, 'store'])->name('projects.store');
+    Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('projects.show');
+    Route::get('/projects/{project}/edit', [ProjectController::class, 'edit'])->name('projects.edit');
+    Route::put('/projects/{project}', [ProjectController::class, 'update'])->name('projects.update');
+
+
     // Gestion des testeurs
-    Route::get('/testers', [ManagerDashboardController::class, 'testers'])->name('testers.index');
-    Route::post('/testers/assign', [ManagerDashboardController::class, 'assignTester'])->name('testers.assign');
-    Route::delete('/testers/unassign', [ManagerDashboardController::class, 'unassignTester'])->name('testers.unassign');
+    Route::get('/testers', [TesterController::class, 'testers'])->name('testers.index');
+    Route::post('/testers/assign', [TesterController::class, 'assignTester'])->name('testers.assign');
+    Route::delete('/testers/unassign', [TesterController::class, 'unassignTester'])->name('testers.unassign');
+
+    // Gestion des scénarios pour les managers
+    Route::get('/scenarios', [TestScenarioController::class, 'index'])->name('scenarios.index');
+    Route::get('/scenarios/create', [TestScenarioController::class, 'create'])->name('scenarios.create');
+    Route::post('/scenarios', [TestScenarioController::class, 'store'])->name('scenarios.store');
+    Route::get('/scenarios/{testScenario}', [TestScenarioController::class, 'show'])->name('scenarios.show');
+    Route::get('/scenarios/{testScenario}/edit', [TestScenarioController::class, 'edit'])->name('scenarios.edit');
+    Route::put('/scenarios/{testScenario}', [TestScenarioController::class, 'update'])->name('scenarios.update');
+    Route::delete('/scenarios/{testScenario}', [TestScenarioController::class, 'destroy'])->name('scenarios.destroy');
+
+    Route::post('scenarios/{testScenario}/validate', [TestScenarioController::class, 'validateScenario'])->name('scenarios.validate');
+    Route::post('scenarios/{testScenario}/reject', [TestScenarioController::class, 'reject'])->name('scenarios.reject');
+    Route::post('scenarios/bulk-action', [TestScenarioController::class, 'bulkAction'])->name('scenarios.bulk-action');
+
+    Route::get('test-cases', [TestCaseController::class, 'index'])->name('test-cases.index');
+    Route::get('test-cases/create', [TestCaseController::class, 'create'])->name('test-cases.create');
+    Route::post('test-cases', [TestCaseController::class, 'store'])->name('test-cases.store');
+    Route::get('test-cases/{testCase}', [TestCaseController::class, 'show'])->name('test-cases.show');
+    Route::get('test-cases/{testCase}/edit', [TestCaseController::class, 'edit'])->name('test-cases.edit');
+    Route::put('test-cases/{testCase}', [TestCaseController::class, 'update'])->name('test-cases.update');
+    Route::delete('test-cases/{testCase}', [TestCaseController::class, 'destroy'])->name('test-cases.destroy');
+
+    // Routes pour les étapes de test
+    Route::get('test-cases/{testCase}/steps', [TestStepController::class, 'index'])->name('test-steps.index');
+    Route::get('test-cases/{testCase}/steps/create', [TestStepController::class, 'create'])->name('test-steps.create');
+    Route::post('test-cases/{testCase}/steps', [TestStepController::class, 'store'])->name('test-steps.store');
+    Route::get('test-cases/{testCase}/steps/{testStep}', [TestStepController::class, 'show'])->name('test-steps.show');
+    Route::get('test-cases/{testCase}/steps/{testStep}/edit', [TestStepController::class, 'edit'])->name('test-steps.edit');
+    Route::put('test-cases/{testCase}/steps/{testStep}', [TestStepController::class, 'update'])->name('test-steps.update');
+    Route::delete('test-cases/{testCase}/steps/{testStep}', [TestStepController::class, 'destroy'])->name('test-steps.destroy');
+
+    // Gestion des campagnes pour les managers
+    Route::get('/campaigns', [TestCampaignController::class, 'index'])->name('campaigns.index');
+    Route::get('/campaigns/create', [TestCampaignController::class, 'create'])->name('campaigns.create');
+    Route::post('/campaigns', [TestCampaignController::class, 'store'])->name('campaigns.store');
+    Route::get('/campaigns/{campaign}', [TestCampaignController::class, 'show'])->name('campaigns.show');
+    Route::get('/campaigns/{campaign}/edit', [TestCampaignController::class, 'edit'])->name('campaigns.edit');
+    Route::put('/campaigns/{campaign}', [TestCampaignController::class, 'update'])->name('campaigns.update');
+    Route::delete('/campaigns/{campaign}', [TestCampaignController::class, 'destroy'])->name('campaigns.destroy');
 });
 
 // Routes TESTEUR
@@ -166,7 +215,7 @@ Route::middleware(['auth', 'verified', 'role:testeur_junior'])->prefix('testeur'
     Route::get('/results/{execution}', [TesteurDashboardController::class, 'showResult'])->name('results.show');
 });
 
-// Routes PROJETS (Manager + Admin)
+// Routes PROJETS (Manager + Admin) - Routes partagées
 Route::middleware(['auth', 'verified', 'role:manager,admin'])->group(function () {
     Route::resource('projects', ProjectController::class);
     Route::post('/projects/{project}/assign-user', [ProjectController::class, 'assignUser'])->name('projects.assign-user');

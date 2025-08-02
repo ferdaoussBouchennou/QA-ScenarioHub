@@ -87,60 +87,82 @@ class ProjectController extends Controller
     }
 
     /**
-     * Afficher le formulaire de création d'un projet (Admin seulement)
+     * Afficher le formulaire de création d'un projet (Admin et Manager)
      */
     public function create()
     {
         /** @var User $user */
         $user = Auth::user();
         
-        if (!$user->isAdmin() ) {
-            abort(403, 'Seuls les administrateurs peuvent créer des projets');
+        if (!$user->isAdmin() && !$user->isManager()) {
+            abort(403, 'Seuls les administrateurs et managers peuvent créer des projets');
         }
 
         $managers = User::where('role', User::ROLE_MANAGER)->get();
         $testeurs = User::where('role', User::ROLE_TESTEUR_JUNIOR)->get();
 
-        return view('admin.projects.create', compact('managers', 'testeurs'));
+        // Retourner la vue appropriée selon le rôle
+        if ($user->isAdmin()) {
+            return view('admin.projects.create', compact('managers', 'testeurs'));
+        } elseif ($user->isManager()) {
+            return view('manager.projects.create', compact('managers', 'testeurs'));
+        }
+
+        abort(403, 'Accès non autorisé');
     }
 
     /**
-     * Enregistrer un nouveau projet (Admin seulement)
+     * Enregistrer un nouveau projet (Admin et Manager)
      */
     public function store(Request $request)
     {
         /** @var User $user */
         $user = Auth::user();
         
-        if (!$user->isAdmin()) {
-            abort(403, 'Seuls les administrateurs peuvent créer des projets');
+        if (!$user->isAdmin() && !$user->isManager()) {
+            abort(403, 'Seuls les administrateurs et managers peuvent créer des projets');
         }
 
-        $request->validate([
+        $rules = [
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'status' => 'required|in:active,inactive,archived',
             'version' => 'nullable|string|max:50',
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date|after_or_equal:start_date',
-            'created_by' => 'required|exists:users,id',
             'testers' => 'nullable|array',
             'testers.*' => 'exists:users,id',
             'modules' => 'nullable|array',
             'modules.*' => 'string|max:255'
-        ]);
+        ];
 
-        DB::transaction(function () use ($request) {
+        // Seuls les admins peuvent assigner un responsable différent
+        if ($user->isAdmin()) {
+            $rules['created_by'] = 'required|exists:users,id';
+        }
+
+        $request->validate($rules);
+
+        DB::transaction(function () use ($request, $user) {
             // Créer le projet
-            $project = Project::create([
+            $projectData = [
                 'name' => $request->name,
                 'description' => $request->description,
                 'status' => $request->status,
                 'version' => $request->version,
                 'start_date' => $request->start_date,
                 'end_date' => $request->end_date,
-                'created_by' => $request->created_by,
-            ]);
+            ];
+
+            // Déterminer le responsable du projet
+            if ($user->isAdmin() && $request->has('created_by')) {
+                $projectData['created_by'] = $request->created_by;
+            } else {
+                // Manager crée un projet dont il est responsable
+                $projectData['created_by'] = $user->id;
+            }
+
+            $project = Project::create($projectData);
 
             // Assigner les testeurs
             if ($request->has('testers') && is_array($request->testers)) {
@@ -165,7 +187,10 @@ class ProjectController extends Controller
             }
         });
 
-        return redirect()->route('projects.index')
+        // Redirection appropriée selon le rôle
+        $routeName = $user->isAdmin() ? 'admin.projects.index' : 'manager.projects.index';
+        
+        return redirect()->route($routeName)
             ->with('success', 'Projet créé avec succès!');
     }
 
@@ -313,26 +338,32 @@ class ProjectController extends Controller
             }
         });
 
-        return redirect()->route('projects.show', $project)
+        // Redirection appropriée selon le rôle
+        $routeName = $user->isAdmin() ? 'admin.projects.show' : 'manager.projects.show';
+        
+        return redirect()->route($routeName, $project)
             ->with('success', 'Projet mis à jour avec succès!');
     }
 
     /**
-     * Supprimer un projet (Admin seulement)
+     * Supprimer un projet
      */
     public function destroy(Project $project)
     {
         /** @var User $user */
         $user = Auth::user();
 
-        if (!$user->isAdmin()) {
-            abort(403, 'Seuls les administrateurs peuvent supprimer des projets');
+        if (!$this->canDeleteProject($user, $project)) {
+            abort(403, 'Vous n\'avez pas les permissions pour supprimer ce projet');
         }
 
         $projectName = $project->name;
         $project->delete();
 
-        return redirect()->route('projects.index')
+        // Redirection appropriée selon le rôle
+        $routeName = $user->isAdmin() ? 'admin.projects.index' : 'manager.projects.index';
+        
+        return redirect()->route($routeName)
             ->with('success', "Le projet '{$projectName}' a été supprimé avec succès!");
     }
 
@@ -342,15 +373,15 @@ class ProjectController extends Controller
     private function canViewProject(User $user, Project $project): bool
     {
         if ($user->isAdmin()) {
-            return true;
+            return true; // Admin voit tous les projets
         }
 
         if ($user->isManager()) {
-            return $project->created_by === $user->id;
+            return $project->created_by === $user->id; // Manager voit ses propres projets
         }
 
         if ($user->isTesteurJunior()) {
-            return $project->testers()->where('user_id', $user->id)->exists();
+            return $project->testers()->where('user_id', $user->id)->exists(); // Testeur voit les projets assignés
         }
 
         return false;
@@ -362,13 +393,31 @@ class ProjectController extends Controller
     private function canEditProject(User $user, Project $project): bool
     {
         if ($user->isAdmin()) {
-            return true; // Les admins peuvent modifier tous les projets
+            return true; // Admin peut modifier tous les projets
         }
 
         if ($user->isManager()) {
-            return $project->created_by === $user->id; // Les managers peuvent modifier leurs propres projets
+            // Manager peut modifier seulement ses propres projets (pas ceux créés par l'admin)
+            return $project->created_by === $user->id;
         }
 
         return false; // Les testeurs ne peuvent pas modifier les projets
+    }
+
+    /**
+     * Vérifier si un utilisateur peut supprimer un projet
+     */
+    private function canDeleteProject(User $user, Project $project): bool
+    {
+        if ($user->isAdmin()) {
+            return true; // Admin peut supprimer tous les projets
+        }
+
+        if ($user->isManager()) {
+            // Manager peut supprimer seulement ses propres projets (pas ceux créés par l'admin)
+            return $project->created_by === $user->id;
+        }
+
+        return false; // Les testeurs ne peuvent pas supprimer les projets
     }
 }

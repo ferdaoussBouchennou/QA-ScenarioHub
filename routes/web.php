@@ -150,8 +150,12 @@ Route::middleware(['auth', 'verified', 'role:manager'])->prefix('manager')->name
 
     // Gestion des testeurs
     Route::get('/testers', [TesterController::class, 'testers'])->name('testers.index');
+    Route::get('/testers/{tester}', [TesterController::class, 'show'])->name('testers.show');
+    Route::post('/testers/assign', [TesterController::class, 'assignTester'])->name('testers.assign');
     Route::post('/testers/assign', [TesterController::class, 'assignTester'])->name('testers.assign');
     Route::delete('/testers/unassign', [TesterController::class, 'unassignTester'])->name('testers.unassign');
+    Route::post('scenarios/bulk-assign', [TesterController::class, 'bulkAssign'])->name('testers.bulk-assign');
+    Route::post('scenarios/bulk-unassign', [TesterController::class, 'bulkUnassign'])->name('testers.bulk-unassign');
 
     // Gestion des scénarios pour les managers
     Route::get('/scenarios', [TestScenarioController::class, 'index'])->name('scenarios.index');

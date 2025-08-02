@@ -33,7 +33,7 @@
                     <span class="text-xs text-slate-500">Gestion de projets</span>
                 </div>
             @else
-                <div class="w-11 h-11 rounded-lg bg-emerald-500 flex items-center justify-center text-white text-lg">
+                <div class="w-11 h-11 rounded-lg bg-blue-800 flex items-center justify-center text-white text-lg">
                     <i class="fas fa-user-check"></i>
                 </div>
                 <div>

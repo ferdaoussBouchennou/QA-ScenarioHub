@@ -202,8 +202,8 @@ Route::middleware(['auth', 'verified', 'role:testeur_junior'])->prefix('testeur'
     Route::get('/dashboard', [TesteurDashboardController::class, 'index'])->name('dashboard');
 
     // Projets assignés (lecture seule)
-    Route::get('/projects', [TesteurDashboardController::class, 'projects'])->name('projects.index');
-    Route::get('/projects/{project}', [TesteurDashboardController::class, 'showProject'])->name('projects.show');
+    Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
+    Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('projects.show');
 
     // Scénarios assignés
     Route::get('/scenarios', [TesteurDashboardController::class, 'scenarios'])->name('scenarios.index');

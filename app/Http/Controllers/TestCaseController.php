@@ -216,9 +216,13 @@ class TestCaseController extends Controller
                 }
             }
         });
-
-        return redirect()->route('admin.scenarios.show', $request->test_scenario_id)
-            ->with('success', 'Cas de test créé avec succès!');
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.scenarios.show', $request->test_scenario_id)
+                ->with('success', 'Cas de test créé avec succès!');
+        } elseif ($user->isManager()) {
+            return redirect()->route('manager.scenarios.show', $request->test_scenario_id)
+                ->with('success', 'Cas de test créé avec succès!');
+        }
     }
 
     /**

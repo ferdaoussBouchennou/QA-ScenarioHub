@@ -199,15 +199,17 @@ Route::middleware(['auth', 'verified', 'role:manager'])->prefix('manager')->name
 
 // Routes TESTEUR
 Route::middleware(['auth', 'verified', 'role:testeur_junior'])->prefix('testeur')->name('testeur.')->group(function () {
+    Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
     Route::get('/dashboard', [TesteurDashboardController::class, 'index'])->name('dashboard');
 
     // Projets assignés (lecture seule)
-    Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
+    
     Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('projects.show');
 
     // Scénarios assignés
-    Route::get('/scenarios', [TesteurDashboardController::class, 'scenarios'])->name('scenarios.index');
-    Route::get('/scenarios/{scenario}', [TesteurDashboardController::class, 'showScenario'])->name('scenarios.show');
+    Route::get('/scenarios', [TestScenarioController::class, 'index'])->name('scenarios.index');
+    Route::get('/scenarios/create', [TestScenarioController::class, 'create'])->name('scenarios.create');
+    Route::get('/scenarios/{scenario}', [TestScenarioController::class, 'show'])->name('scenarios.show');
 
     // Exécution des tests
     Route::get('/execute', [TesteurDashboardController::class, 'executeIndex'])->name('execute.index');

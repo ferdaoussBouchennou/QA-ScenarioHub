@@ -252,10 +252,7 @@
                                                             <i class="fas fa-layer-group mr-1"></i>
                                                             {{ $scenario->module->name ?? 'Aucun module' }}
                                                         </span>
-                                                        <span class="flex items-center">
-                                                            <i class="fas fa-list mr-1"></i>
-                                                            {{ $scenario->testSteps->count() }} étapes
-                                                        </span>
+                                                       
                                                     </div>
                                                 </div>
                                                 <div class="flex items-center gap-2">

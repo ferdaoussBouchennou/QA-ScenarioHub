@@ -8,7 +8,7 @@
                     Profil de {{ $user->name }}
                 </h1>
                 <div class="flex gap-2">
-                    <a href="{{ route('admin.users.edit', $user->id) }}" class="flex items-center px-4 py-2 bg-purple-700 border border-purple-800 rounded-lg shadow-sm text-sm font-medium text-white hover:bg-purple-600">
+                    <a href="{{ route('admin.users.edit', $user->id) }}" class="flex items-center px-4 py-2 bg-blue-700 border border-blue-800 rounded-lg shadow-sm text-sm font-medium text-white hover:bg-blue-600">
                         <i class="fas fa-edit mr-2"></i>
                         Modifier
                     </a>
@@ -124,7 +124,7 @@
                         <div class="p-6">
                             <div class="space-y-3">
                                 <!-- Modifier -->
-                                <a href="{{ route('admin.users.edit', $user->id) }}" class="flex items-center justify-center px-4 py-2 bg-purple-700 border border-purple-800 rounded-md shadow-sm text-sm font-medium text-white hover:bg-purple-600">
+                                <a href="{{ route('admin.users.edit', $user->id) }}" class="flex items-center justify-center px-4 py-2 bg-blue-700 border border-blue-800 rounded-md shadow-sm text-sm font-medium text-white hover:bg-blue-600">
                                     <i class="fas fa-edit mr-2"></i>
                                     Modifier les informations
                                 </a>

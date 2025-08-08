@@ -5,7 +5,7 @@
             <div class="flex flex-col sm:flex-row justify-between items-start mb-6 gap-3">
                 <h1 class="text-3xl font-bold text-gray-900 flex items-center mb-4">
                     <i class="fas fa-play-circle mr-2 text-blue-800"></i>
-                    Gestion des Campagnes de Test
+                    Gestion des Campagnes
                 </h1>
                 <a href="{{ route('admin.campaigns.create') }}"
                     class="bg-gradient-to-r from-blue-800 to-purple-800 hover:from-blue-700 hover:to-purple-700 text-white font-medium px-4 py-2 rounded-lg shadow hover:shadow-md transform hover:-translate-y-0.5 transition-all duration-200 flex items-center text-sm">
@@ -26,29 +26,29 @@
                     </div>
                     <div class="text-2xl font-bold text-gray-900">{{ $campaigns->total() }}</div>
                 </div>
-
-                <!-- Prévues -->
-                <div class="bg-white rounded-lg p-4 shadow-md border-l-4 border-gray-500 hover:shadow-lg transition-all duration-300">
+                
+                <!-- Planifiées -->
+                <div class="bg-white rounded-lg p-4 shadow-md border-l-4 border-yellow-500 hover:shadow-lg transition-all duration-300">
                     <div class="flex justify-between items-start mb-2">
-                        <h3 class="text-xs font-medium text-gray-500 uppercase tracking-wide">Prévues</h3>
-                        <div class="w-8 h-8 bg-gradient-to-r from-gray-500 to-gray-600 rounded-lg flex items-center justify-center">
-                            <i class="fas fa-edit text-white text-sm"></i>
+                        <h3 class="text-xs font-medium text-gray-500 uppercase tracking-wide">Planifiées</h3>
+                        <div class="w-8 h-8 bg-gradient-to-r from-yellow-500 to-yellow-600 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-calendar-alt text-white text-sm"></i>
                         </div>
                     </div>
-                    <div class="text-2xl font-bold text-gray-900">{{ $campaigns->where('status', 'planned')->count() }}</div>
+                    <div class="text-2xl font-bold text-gray-900">{{ $campaigns->where('status', \App\Models\TestCampaign::STATUS_PLANNED)->count() }}</div>
                 </div>
-
-                <!-- Actives -->
+                
+                <!-- En cours -->
                 <div class="bg-white rounded-lg p-4 shadow-md border-l-4 border-green-500 hover:shadow-lg transition-all duration-300">
                     <div class="flex justify-between items-start mb-2">
-                        <h3 class="text-xs font-medium text-gray-500 uppercase tracking-wide">Actives</h3>
+                        <h3 class="text-xs font-medium text-gray-500 uppercase tracking-wide">En cours</h3>
                         <div class="w-8 h-8 bg-gradient-to-r from-green-500 to-green-600 rounded-lg flex items-center justify-center">
                             <i class="fas fa-play text-white text-sm"></i>
                         </div>
                     </div>
-                    <div class="text-2xl font-bold text-gray-900">{{ $campaigns->where('status', 'in_progress')->count() }}</div>
+                    <div class="text-2xl font-bold text-gray-900">{{ $campaigns->where('status', \App\Models\TestCampaign::STATUS_IN_PROGRESS)->count() }}</div>
                 </div>
-
+                
                 <!-- Terminées -->
                 <div class="bg-white rounded-lg p-4 shadow-md border-l-4 border-indigo-500 hover:shadow-lg transition-all duration-300">
                     <div class="flex justify-between items-start mb-2">
@@ -57,7 +57,7 @@
                             <i class="fas fa-check-circle text-white text-sm"></i>
                         </div>
                     </div>
-                    <div class="text-2xl font-bold text-gray-900">{{ $campaigns->where('status', 'completed')->count() }}</div>
+                    <div class="text-2xl font-bold text-gray-900">{{ $campaigns->where('status', \App\Models\TestCampaign::STATUS_COMPLETED)->count() }}</div>
                 </div>
             </div>
 
@@ -72,7 +72,7 @@
                                 </div>
                                 <input type="text" name="search"
                                     class="block w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                    placeholder="Rechercher par nom, description, projet..."
+                                    placeholder="Rechercher par nom, projet..."
                                     value="{{ request('search') }}">
                             </div>
                         </div>
@@ -92,10 +92,9 @@
                         <div class="md:col-span-3">
                             <select name="status" class="block w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                                 <option value="">Tous les statuts</option>
-                                <option value="draft" {{ request('status') == 'draft' ? 'selected' : '' }}>Brouillon</option>
-                                <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Active</option>
+                                <option value="planned" {{ request('status') == 'planned' ? 'selected' : '' }}>Planifiée</option>
+                                <option value="in_progress" {{ request('status') == 'in_progress' ? 'selected' : '' }}>En cours</option>
                                 <option value="completed" {{ request('status') == 'completed' ? 'selected' : '' }}>Terminée</option>
-                                <option value="archived" {{ request('status') == 'archived' ? 'selected' : '' }}>Archivée</option>
                             </select>
                         </div>
 
@@ -118,138 +117,156 @@
                 </div>
             </div>
 
-            {{-- Tableau des campagnes --}}
-            <div class="bg-white rounded-xl shadow-lg border border-gray-200">
-                <div class="px-6 py-4 border-b border-gray-200">
-                    <h3 class="text-xl font-semibold text-gray-900 flex items-center">
-                        <i class="fas fa-list-ul mr-3 text-blue-600"></i>
-                        Liste des campagnes de test
-                    </h3>
-                </div>
-
+            {{-- Tableau compact --}}
+            <div class="bg-white rounded-lg shadow border border-gray-200 overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full text-xs">
                         <thead class="bg-gray-50">
                             <tr>
-                                <th class="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider border-b-2 border-gray-200">
-                                    <i class="fas fa-file-alt mr-1"></i> Nom
+                                <th class="px-2 py-2 text-left font-medium text-gray-600 uppercase tracking-wider border-b border-gray-200 w-1/4">
+                                    Campagne
                                 </th>
-                                <th class="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider border-b-2 border-gray-200">
-                                    <i class="fas fa-project-diagram mr-1"></i> Projet
+                                <th class="px-2 py-2 text-left font-medium text-gray-600 uppercase tracking-wider border-b border-gray-200">
+                                    Projet
                                 </th>
-                                <th class="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider border-b-2 border-gray-200">
-                                    <i class="fas fa-toggle-on mr-1"></i> Statut
+                                <th class="px-2 py-2 text-left font-medium text-gray-600 uppercase tracking-wider border-b border-gray-200">
+                                    Statut
                                 </th>
-                                <th class="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider border-b-2 border-gray-200">
-                                    <i class="fas fa-list-check mr-1"></i> Cas de Test
+                                <th class="px-2 py-2 text-left font-medium text-gray-600 uppercase tracking-wider border-b border-gray-200">
+                                    Tests
                                 </th>
-                                <th class="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider border-b-2 border-gray-200">
-                                    <i class="fas fa-chart-line mr-1"></i> Progression
+                                <th class="px-2 py-2 text-left font-medium text-gray-600 uppercase tracking-wider border-b border-gray-200">
+                                    Résultats
                                 </th>
-                                <th class="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider border-b-2 border-gray-200">
-                                    <i class="fas fa-calendar-alt mr-1"></i> Créée le
-                                </th>
-                                <th class="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider border-b-2 border-gray-200">
-                                    <i class="fas fa-cogs mr-1"></i> Actions
+                                <th class="px-2 py-2 text-left font-medium text-gray-600 uppercase tracking-wider border-b border-gray-200">
+                                    Actions
                                 </th>
                             </tr>
                         </thead>
                         <tbody class="bg-white divide-y divide-gray-100">
                             @forelse ($campaigns as $campaign)
-                                @php
-                                    $stats = $campaign->getExecutionStats();
-                                    $statusColors = [
-                                        'draft' => 'gray',
-                                        'active' => 'blue',
-                                        'completed' => 'green',
-                                        'archived' => 'gray',
-                                        'planned' => 'yellow',
-                                        'in_progress' => 'blue',
-                                    ];
-                                    $statusLabels = [
-                                        'draft' => 'Brouillon',
-                                        'active' => 'Active',
-                                        'completed' => 'Terminée',
-                                        'archived' => 'Archivée',
-                                        'planned' => 'Prévue',
-                                        'in_progress' => 'En cours',
-                                    ];
-                                @endphp
                                 <tr class="hover:bg-gray-50">
-                                    <td class="px-3 py-2 whitespace-nowrap">
+                                    {{-- Campagne --}}
+                                    <td class="px-2 py-2">
                                         <div class="flex items-center">
-                                            <div>
+                                            <div class="flex-shrink-0 h-8 w-8 bg-blue-100 rounded-lg flex items-center justify-center mr-2">
+                                                <i class="fas fa-play-circle text-blue-600 text-sm"></i>
+                                            </div>
+                                            <div class="min-w-0">
                                                 <a href="{{ route('admin.campaigns.show', $campaign) }}"
-                                                   class="font-semibold text-gray-900 hover:text-blue-600 text-sm">
-                                                    {{ Str::limit($campaign->name, 25) }}
+                                                   class="font-semibold text-gray-900 hover:text-blue-600 truncate block">
+                                                    {{ Str::limit($campaign->name, 20) }}
                                                 </a>
-                                                @if ($campaign->description)
-                                                    <div class="text-gray-500 text-xs">
-                                                        {{ Str::limit($campaign->description, 30) }}
-                                                    </div>
-                                                @endif
+                                                <div class="text-gray-500 truncate">
+                                                    {{ $campaign->start_date ? $campaign->start_date->format('d/m/Y') : '--' }} 
+                                                    @if($campaign->end_date)
+                                                        → {{ $campaign->end_date->format('d/m/Y') }}
+                                                    @endif
+                                                </div>
                                             </div>
                                         </div>
                                     </td>
-                                    <td class="px-3 py-2 whitespace-nowrap">
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+
+                                    {{-- Projet --}}
+                                    <td class="px-2 py-2">
+                                        <div class="text-gray-900 truncate" title="{{ $campaign->project->name }}">
                                             {{ Str::limit($campaign->project->name, 15) }}
+                                        </div>
+                                        <div class="text-gray-500 text-xxs">
+                                            {{ $campaign->creator->name ?? 'N/A' }}
+                                        </div>
+                                    </td>
+
+                                    {{-- Statut --}}
+                                    <td class="px-2 py-2">
+                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-medium
+                                            @switch($campaign->status)
+                                                @case('planned') bg-yellow-100 text-yellow-800 @break
+                                                @case('in_progress') bg-blue-100 text-blue-800 @break
+                                                @case('completed') bg-green-100 text-green-800 @break
+                                                @default bg-gray-100 text-gray-800
+                                            @endswitch
+                                        ">
+                                            {{ $campaign->getStatusName() }}
                                         </span>
                                     </td>
-                                    <td class="px-3 py-2 whitespace-nowrap">
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-{{ $statusColors[$campaign->status] ?? 'gray' }}-100 text-{{ $statusColors[$campaign->status] ?? 'gray' }}-800">
-                                            {{ $statusLabels[$campaign->status] ?? $campaign->status }}
-                                        </span>
-                                    </td>
-                                    <td class="px-3 py-2 whitespace-nowrap">
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                                            {{ $campaign->test_cases_count ?? 0 }}
-                                        </span>
-                                    </td>
-                                    <td class="px-3 py-2 whitespace-nowrap">
-                                        @if ($stats['total'] > 0)
-                                            <div class="w-full bg-gray-200 rounded-full h-2">
-                                                <div class="bg-green-500 h-2 rounded-full" 
-                                                     style="width: {{ ($stats['passed'] / $stats['total']) * 100 }}%"
-                                                     title="Passés: {{ $stats['passed'] }}"></div>
-                                                <div class="bg-red-500 h-2 rounded-full" 
-                                                     style="width: {{ ($stats['failed'] / $stats['total']) * 100 }}%"
-                                                     title="Échoués: {{ $stats['failed'] }}"></div>
-                                                <div class="bg-yellow-500 h-2 rounded-full" 
-                                                     style="width: {{ ($stats['blocked'] / $stats['total']) * 100 }}%"
-                                                     title="Bloqués: {{ $stats['blocked'] }}"></div>
+
+                                    {{-- Tests --}}
+                                    <td class="px-2 py-2">
+                                        <div class="flex items-center">
+                                            <div class="text-center mr-2">
+                                                <div class="font-semibold">{{ $campaign->test_cases_count ?? 0 }}</div>
+                                                <div class="text-xxs text-gray-500">Cas</div>
                                             </div>
-                                            <div class="text-gray-500 text-xs mt-1">
-                                                {{ $stats['progress'] }}% ({{ $stats['executed'] }}/{{ $stats['total'] }})
+                                            <div class="text-center">
+                                                <div class="font-semibold">{{ $campaign->executions_count ?? 0 }}</div>
+                                                <div class="text-xxs text-gray-500">Exéc.</div>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    {{-- Résultats --}}
+                                    <td class="px-2 py-2">
+                                        @php
+                                            $total = $campaign->test_cases_count ?? 0;
+                                            $executed = $campaign->executions_count ?? 0;
+                                            $passed = $campaign->passed_test_cases ?? 0;
+                                            $successRate = $executed > 0 ? round(($passed / $executed) * 100, 0) : 0;
+                                        @endphp
+                                        
+                                        @if($total > 0)
+                                            <div class="flex items-center">
+                                                <div class="w-10 h-10 relative mr-2">
+                                                    <svg class="w-full h-full" viewBox="0 0 36 36">
+                                                        <circle cx="18" cy="18" r="16" fill="none" class="stroke-gray-200" stroke-width="2"></circle>
+                                                        <circle cx="18" cy="18" r="16" fill="none" 
+                                                            class="stroke-green-500" 
+                                                            stroke-width="2"
+                                                            stroke-dasharray="{{ $successRate * 0.01 * 100.53 }} 100.53"
+                                                            stroke-dashoffset="0"
+                                                            stroke-linecap="round"
+                                                            transform="rotate(-90 18 18)"></circle>
+                                                    </svg>
+                                                    <div class="absolute inset-0 flex items-center justify-center text-xs font-semibold text-gray-700">
+                                                        {{ $successRate }}%
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <div class="flex items-center text-xxs">
+                                                        <div class="w-2 h-2 bg-green-500 rounded-full mr-1"></div>
+                                                        {{ $passed }} passés
+                                                    </div>
+                                                    <div class="flex items-center text-xxs">
+                                                        <div class="w-2 h-2 bg-red-500 rounded-full mr-1"></div>
+                                                        {{ $executed - $passed }} échoués
+                                                    </div>
+                                                </div>
                                             </div>
                                         @else
-                                            <span class="text-gray-400 text-xs">Aucun cas</span>
+                                            <span class="text-gray-400">--</span>
                                         @endif
                                     </td>
-                                    <td class="px-3 py-2 whitespace-nowrap text-gray-500 text-sm">
-                                        {{ $campaign->created_at->format('d/m/Y') }}
-                                    </td>
-                                    <td class="px-3 py-2 whitespace-nowrap">
+
+                                    {{-- Actions --}}
+                                    <td class="px-2 py-2">
                                         <div class="flex items-center space-x-1">
-                                            {{-- Bouton Voir --}}
                                             <a href="{{ route('admin.campaigns.show', $campaign) }}"
                                                class="inline-flex items-center justify-center w-7 h-7 text-xs bg-indigo-100 hover:bg-indigo-200 text-indigo-800 rounded-full transition-all duration-200 shadow-sm hover:shadow-md"
                                                title="Voir les détails">
                                                 <i class="fas fa-eye text-xs"></i>
                                             </a>
 
-                                            {{-- Bouton Modifier --}}
-                                            <a href="{{ route('admin.campaigns.edit', $campaign) }}"
-                                               class="inline-flex items-center justify-center w-7 h-7 text-xs bg-blue-100 hover:bg-blue-200 text-blue-800 rounded-full transition-all duration-200 shadow-sm hover:shadow-md"
-                                               title="Modifier">
-                                                <i class="fas fa-pencil-alt text-xs"></i>
-                                            </a>
+                                            @if($campaign->canBeEdited())
+                                                <a href="{{ route('admin.campaigns.edit', $campaign) }}"
+                                                   class="inline-flex items-center justify-center w-7 h-7 text-xs bg-blue-100 hover:bg-blue-200 text-blue-800 rounded-full transition-all duration-200 shadow-sm hover:shadow-md"
+                                                   title="Modifier">
+                                                    <i class="fas fa-pencil-alt text-xs"></i>
+                                                </a>
+                                            @endif
 
-                                            {{-- Bouton Supprimer --}}
-                                            <button type="button"
+                                            <button onclick="confirmDelete('{{ $campaign->id }}','{{ $campaign->name }}')"
                                                     class="inline-flex items-center justify-center w-7 h-7 text-xs bg-red-100 hover:bg-red-200 text-red-800 rounded-full transition-all duration-200 shadow-sm hover:shadow-md"
-                                                    title="Supprimer"
-                                                    onclick="confirmDelete('{{ $campaign->id }}','{{ $campaign->name }}')">
+                                                    title="Supprimer">
                                                 <i class="fas fa-trash-alt text-xs"></i>
                                             </button>
                                         </div>
@@ -257,37 +274,35 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="7" class="px-3 py-8">
-                                        <div class="text-center">
-                                            <i class="fas fa-play-circle text-4xl text-gray-300 mb-3"></i>
-                                            <h5 class="text-base font-semibold text-gray-600 mb-2">Aucune campagne trouvée</h5>
-                                            @if (request()->hasAny(['search', 'project_id', 'status']))
-                                                <p class="text-gray-500 text-sm">Aucune campagne ne correspond à vos critères de recherche.</p>
-                                            @else
-                                                <p class="text-gray-500 text-sm">Commencez par créer votre première campagne de test.</p>
-                                                <a href="{{ route('admin.campaigns.create') }}" 
-                                                   class="mt-3 inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-md shadow-sm text-white bg-blue-800 hover:bg-blue-700">
-                                                    <i class="fas fa-plus mr-1"></i>Créer une campagne
-                                                </a>
-                                            @endif
-                                        </div>
+                                    <td colspan="6" class="px-4 py-6 text-center text-gray-500">
+                                        <i class="fas fa-play-circle text-3xl text-gray-300 mb-2"></i>
+                                        <p>Aucune campagne trouvée</p>
+                                        @if (request()->hasAny(['search', 'project_id', 'status']))
+                                            <a href="{{ route('admin.campaigns.index') }}" class="text-blue-600 hover:text-blue-800 text-sm">
+                                                Réinitialiser les filtres
+                                            </a>
+                                        @else
+                                            <a href="{{ route('admin.campaigns.create') }}" class="text-blue-600 hover:text-blue-800 text-sm">
+                                                Créer une campagne
+                                            </a>
+                                        @endif
                                     </td>
                                 </tr>
                             @endforelse
                         </tbody>
                     </table>
-
-                    @if ($campaigns->hasPages())
-                        <div class="px-3 py-3 border-t border-gray-200">
-                            {{ $campaigns->appends(request()->query())->links() }}
-                        </div>
-                    @endif
                 </div>
+
+                @if ($campaigns->hasPages())
+                    <div class="px-3 py-2 border-t border-gray-200">
+                        {{ $campaigns->appends(request()->query())->links('vendor.pagination.simple-tailwind') }}
+                    </div>
+                @endif
             </div>
         </div>
     </div>
 
-    {{-- Modal de confirmation de suppression --}}
+    {{-- Modal de suppression --}}
     <div id="deleteModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
         <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-lg bg-white">
             <div class="flex items-center justify-between mb-4">
@@ -303,7 +318,7 @@
                 <div class="mt-3 p-3 bg-yellow-50 border-l-4 border-yellow-400 rounded">
                     <div class="flex">
                         <i class="fas fa-exclamation-triangle text-yellow-400 mr-2 mt-0.5"></i>
-                        <p class="text-sm text-yellow-700">Cette action est irréversible et supprimera également toutes les données d'exécution associées.</p>
+                        <p class="text-sm text-yellow-700">Cette action est irréversible.</p>
                     </div>
                 </div>
             </div>

@@ -1,483 +1,532 @@
-{{-- resources/views/admin/campaigns/show.blade.php --}}
 <x-app-layout>
-    <div class="container-fluid">
-        {{-- En-tête --}}
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <div>
-                <h1 class="h3 mb-0 text-gray-800">
-                    <i class="fas fa-play-circle me-2"></i>{{ $campaign->name }}
-                </h1>
-                <p class="text-muted mb-0">
-                    Projet: <strong>{{ $campaign->project->name }}</strong> • 
-                    Créée le {{ $campaign->created_at->format('d/m/Y à H:i') }}
-                </p>
-            </div>
-            <div class="btn-group" role="group">
-                <a href="{{ route('admin.campaigns.index') }}" class="btn btn-secondary">
-                    <i class="fas fa-arrow-left me-2"></i>Retour
-                </a>
-                <a href="{{ route('admin.campaigns.edit', $campaign) }}" class="btn btn-warning">
-                    <i class="fas fa-edit me-2"></i>Modifier
-                </a>
-                <button type="button" class="btn btn-danger" onclick="confirmDelete()">
-                    <i class="fas fa-trash me-2"></i>Supprimer
-                </button>
-            </div>
+    <x-slot name="header">
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <style>
+            .progress-ring {
+                transition: stroke-dasharray 0.35s;
+                transform: rotate(-90deg);
+                transform-origin: 50% 50%;
+            }
+        </style>
+    </x-slot>
+
+    <div class="max-w-7xl mx-auto space-y-6 ">
+        <div class="flex gap-2 justify-end mb-6">
+            <a href="{{ route('test-campaigns.index') }}"
+                class="flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50">
+                <i class="fas fa-arrow-left mr-2"></i>
+                Retour à la liste
+            </a>
         </div>
 
-        <div class="row">
-            {{-- Informations générales --}}
-            <div class="col-lg-8">
-                <div class="card shadow mb-4">
-                    <div class="card-header py-3">
-                        <h6 class="m-0 font-weight-bold text-primary">
-                            <i class="fas fa-info-circle me-2"></i>Détails de la Campagne
-                        </h6>
+        {{-- En-tête de la campagne --}}
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <div class="flex justify-between items-start">
+                <div class="flex-1">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <h1 class="text-3xl font-bold text-gray-900">{{ $campaign->name }}</h1>
+                        <span
+                            class="px-3 py-1 rounded-full text-sm font-semibold 
+                            @if ($campaign->status === 'planned') bg-blue-100 text-blue-800
+                            @elseif($campaign->status === 'in_progress') bg-yellow-100 text-yellow-800
+                            @elseif($campaign->status === 'completed') bg-green-100 text-green-800
+                            @else bg-red-100 text-red-800 @endif">
+                            {{ $campaign->getStatusName() }}
+                        </span>
                     </div>
-                    <div class="card-body">
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <strong>Statut:</strong>
-                                @php
-                                    $statusColors = [
-                                        'draft' => 'secondary',
-                                        'active' => 'primary', 
-                                        'completed' => 'success',
-                                        'archived' => 'dark'
-                                    ];
-                                    $statusLabels = [
-                                        'draft' => 'Brouillon',
-                                        'active' => 'Active',
-                                        'completed' => 'Terminée', 
-                                        'archived' => 'Archivée'
-                                    ];
-                                @endphp
-                                <span class="badge bg-{{ $statusColors[$campaign->status] ?? 'secondary' }} ms-2">
-                                    {{ $statusLabels[$campaign->status] ?? $campaign->status }}
-                                </span>
-                            </div>
-                            <div class="col-md-6">
-                                <strong>Projet:</strong>
-                                <span class="badge bg-info ms-2">{{ $campaign->project->name }}</span>
-                            </div>
-                        </div>
 
-                        @if($campaign->description)
-                            <div class="mb-3">
-                                <strong>Description:</strong>
-                                <p class="text-muted mt-1">{{ $campaign->description }}</p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-600">
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-project-diagram text-gray-400"></i>
+                            <span><strong>Projet :</strong> {{ $campaign->project->name }}</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-user text-gray-400"></i>
+                            <span><strong>Créé par :</strong> {{ $campaign->creator->name }}</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-calendar text-gray-400"></i>
+                            <span><strong>Créé le :</strong> {{ $campaign->created_at->format('d/m/Y') }}</span>
+                        </div>
+                        @if ($campaign->start_date)
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-play text-gray-400"></i>
+                                <span><strong>Date début :</strong> {{ $campaign->start_date->format('d/m/Y') }}</span>
                             </div>
                         @endif
-
-                        <div class="row">
-                            <div class="col-md-6">
-                                <strong>Créée par:</strong>
-                                <span class="ms-2">{{ $campaign->project->creator->name }}</span>
+                        @if ($campaign->end_date)
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-stop text-gray-400"></i>
+                                <span><strong>Date fin :</strong> {{ $campaign->end_date->format('d/m/Y') }}</span>
                             </div>
-                            <div class="col-md-6">
-                                <strong>Dernière modification:</strong>
-                                <span class="ms-2">{{ $campaign->updated_at->format('d/m/Y à H:i') }}</span>
+                        @endif
+                        @if ($campaign->duration)
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-clock text-gray-400"></i>
+                                <span><strong>Durée :</strong> {{ $campaign->duration }} jours</span>
                             </div>
-                        </div>
+                        @endif
                     </div>
+
+                    @if ($campaign->description)
+                        <div class="mt-4">
+                            <p class="text-gray-700">{{ $campaign->description }}</p>
+                        </div>
+                    @endif
                 </div>
 
-                {{-- Cas de test de la campagne --}}
-                <div class="card shadow">
-                    <div class="card-header py-3 d-flex justify-content-between align-items-center">
-                        <h6 class="m-0 font-weight-bold text-primary">
-                            <i class="fas fa-list-check me-2"></i>Cas de Test
-                            <span class="badge bg-secondary ms-2">{{ $campaign->testCases->count() }}</span>
-                        </h6>
-                        <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addTestCasesModal">
-                            <i class="fas fa-plus me-1"></i>Ajouter des cas
-                        </button>
-                    </div>
-                    <div class="card-body p-0">
-                        @if($campaign->testCases->count() > 0)
-                            <div class="table-responsive">
-                                <table class="table table-hover mb-0">
-                                    <thead class="table-light">
-                                        <tr>
-                                            <th>Cas de Test</th>
-                                            <th>Scénario</th>
-                                            <th>Module</th>
-                                            <th>Statut d'Exécution</th>
-                                            <th>Exécuté par</th>
-                                            <th>Date</th>
-                                            <th width="120">Actions</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach($campaign->testCases as $testCase)
-                                            <tr>
-                                                <td>
-                                                    <div>
-                                                        <strong>{{ $testCase->title }}</strong>
-                                                        @if($testCase->description)
-                                                            <small class="text-muted d-block">{{ Str::limit($testCase->description, 60) }}</small>
-                                                        @endif
-                                                    </div>
-                                                </td>
-                                                <td>
-                                                    <span class="badge bg-light text-dark">{{ $testCase->scenario->title }}</span>
-                                                </td>
-                                                <td>
-                                                    @if($testCase->module)
-                                                        <span class="badge bg-secondary">{{ $testCase->module->name }}</span>
-                                                    @else
-                                                        <span class="text-muted">-</span>
-                                                    @endif
-                                                </td>
-                                                <td>
-                                                    @if($testCase->pivot->execution_status)
-                                                        @php
-                                                            $statusColors = [
-                                                                'passed' => 'success',
-                                                                'failed' => 'danger',
-                                                                'blocked' => 'warning',
-                                                                'skipped' => 'secondary'
-                                                            ];
-                                                            $statusLabels = [
-                                                                'passed' => 'Passé',
-                                                                'failed' => 'Échoué',
-                                                                'blocked' => 'Bloqué',
-                                                                'skipped' => 'Ignoré'
-                                                            ];
-                                                        @endphp
-                                                        <span class="badge bg-{{ $statusColors[$testCase->pivot->execution_status] ?? 'secondary' }}">
-                                                            {{ $statusLabels[$testCase->pivot->execution_status] ?? $testCase->pivot->execution_status }}
-                                                        </span>
-                                                    @else
-                                                        <span class="badge bg-light text-muted">Non exécuté</span>
-                                                    @endif
-                                                </td>
-                                                <td>
-                                                    @if($testCase->pivot->executed_by)
-                                                        <small>{{ $testCase->pivot->executedBy->name ?? 'Utilisateur supprimé' }}</small>
-                                                    @else
-                                                        <span class="text-muted">-</span>
-                                                    @endif
-                                                </td>
-                                                <td>
-                                                    @if($testCase->pivot->executed_at)
-                                                        <small>{{ \Carbon\Carbon::parse($testCase->pivot->executed_at)->format('d/m/Y H:i') }}</small>
-                                                    @else
-                                                        <span class="text-muted">-</span>
-                                                    @endif
-                                                </td>
-                                                <td>
-                                                    <div class="btn-group" role="group">
-                                                        <a href="{{ route('admin.test-cases.show', $testCase) }}" 
-                                                           class="btn btn-sm btn-outline-primary" title="Voir">
-                                                            <i class="fas fa-eye"></i>
-                                                        </a>
-                                                        <a href="{{ route('admin.campaigns.execute-test', [$campaign, $testCase]) }}" 
-                                                           class="btn btn-sm btn-outline-success" title="Exécuter">
-                                                            <i class="fas fa-play"></i>
-                                                        </a>
-                                                        <button type="button" class="btn btn-sm btn-outline-danger" 
-                                                                onclick="removeTestCase({{ $testCase->id }}, '{{ $testCase->title }}')" 
-                                                                title="Retirer">
-                                                            <i class="fas fa-times"></i>
-                                                        </button>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
-                            </div>
-                        @else
-                            <div class="text-center py-5">
-                                <i class="fas fa-list-check fa-3x text-muted mb-3"></i>
-                                <h5 class="text-muted">Aucun cas de test</h5>
-                                <p class="text-muted">Cette campagne ne contient encore aucun cas de test.</p>
-                                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTestCasesModal">
-                                    <i class="fas fa-plus me-2"></i>Ajouter des cas de test
+                {{-- Actions --}}
+                @if (auth()->user()->isAdmin() || auth()->user()->isManager())
+                    <div class="flex space-x-2">
+                        @if ($campaign->canBeStarted())
+                            <form
+                                action="{{ route(auth()->user()->isAdmin() ? 'admin.campaigns.start' : 'manager.campaigns.start', $campaign) }}"
+                                method="POST" class="inline">
+                                @csrf
+                                <button type="submit"
+                                    class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                                    <i class="fas fa-play mr-2"></i>Démarrer
                                 </button>
-                            </div>
+                            </form>
                         @endif
-                    </div>
-                </div>
-            </div>
 
-            {{-- Sidebar avec statistiques --}}
-            <div class="col-lg-4">
-                {{-- Statistiques d'exécution --}}
-                <div class="card shadow mb-4">
-                    <div class="card-header py-3">
-                        <h6 class="m-0 font-weight-bold text-primary">
-                            <i class="fas fa-chart-pie me-2"></i>Statistiques d'Exécution
-                        </h6>
-                    </div>
-                    <div class="card-body">
-                        <div class="row text-center mb-3">
-                            <div class="col-6">
-                                <div class="border-end">
-                                    <h4 class="text-primary mb-0">{{ $stats['total'] }}</h4>
-                                    <small class="text-muted">Total</small>
-                                </div>
-                            </div>
-                            <div class="col-6">
-                                <h4 class="text-success mb-0">{{ $stats['executed'] }}</h4>
-                                <small class="text-muted">Exécutés</small>
-                            </div>
-                        </div>
-
-                        {{-- Barre de progression --}}
-                        @if($stats['total'] > 0)
-                            <div class="mb-3">
-                                <div class="d-flex justify-content-between mb-1">
-                                    <small class="text-muted">Progression</small>
-                                    <small class="text-muted">{{ $stats['progress'] }}%</small>
-                                </div>
-                                <div class="progress mb-2" style="height: 10px;">
-                                    <div class="progress-bar bg-primary" 
-                                         style="width: {{ $stats['progress'] }}%"></div>
-                                </div>
-                            </div>
-
-                            {{-- Détails par statut --}}
-                            <div class="row text-center">
-                                <div class="col-3">
-                                    <div class="text-success">
-                                        <strong>{{ $stats['passed'] }}</strong>
-                                        <small class="d-block">Passés</small>
-                                    </div>
-                                </div>
-                                <div class="col-3">
-                                    <div class="text-danger">
-                                        <strong>{{ $stats['failed'] }}</strong>
-                                        <small class="d-block">Échoués</small>
-                                    </div>
-                                </div>
-                                <div class="col-3">
-                                    <div class="text-warning">
-                                        <strong>{{ $stats['blocked'] }}</strong>
-                                        <small class="d-block">Bloqués</small>
-                                    </div>
-                                </div>
-                                <div class="col-3">
-                                    <div class="text-secondary">
-                                        <strong>{{ $stats['skipped'] }}</strong>
-                                        <small class="d-block">Ignorés</small>
-                                    </div>
-                                </div>
-                            </div>
-
-                            @if($stats['executed'] > 0)
-                                <hr>
-                                <div class="text-center">
-                                    <h5 class="text-primary mb-0">{{ $stats['success_rate'] }}%</h5>
-                                    <small class="text-muted">Taux de réussite</small>
-                                </div>
-                            @endif
+                        @if ($campaign->canBeCompleted())
+                            <form
+                                action="{{ route(auth()->user()->isAdmin() ? 'admin.campaigns.close' : 'manager.campaigns.close', $campaign) }}"
+                                method="POST" class="inline">
+                                @csrf
+                                <button type="submit"
+                                    class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                                    <i class="fas fa-check mr-2"></i>Clôturer
+                                </button>
+                            </form>
                         @endif
-                    </div>
-                </div>
 
-                {{-- Actions rapides --}}
-                <div class="card shadow">
-                    <div class="card-header py-3">
-                        <h6 class="m-0 font-weight-bold text-primary">
-                            <i class="fas fa-bolt me-2"></i>Actions Rapides
-                        </h6>
-                    </div>
-                    <div class="card-body">
-                        <div class="d-grid gap-2">
-                            <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#addTestCasesModal">
-                                <i class="fas fa-plus me-2"></i>Ajouter des cas de test
-                            </button>
-                            <a href="{{ route('admin.campaigns.edit', $campaign) }}" class="btn btn-outline-warning">
-                                <i class="fas fa-edit me-2"></i>Modifier la campagne
+                        @if ($campaign->canBeEdited())
+                            <a href="{{ route(auth()->user()->isAdmin() ? 'admin.campaigns.edit' : 'manager.campaigns.edit', $campaign) }}"
+                                class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                                <i class="fas fa-edit mr-2"></i>Modifier
                             </a>
-                            @if($campaign->testCases->count() > 0)
-                                <button type="button" class="btn btn-outline-success">
-                                    <i class="fas fa-play me-2"></i>Exécuter tous les tests
-                                </button>
-                                <button type="button" class="btn btn-outline-info">
-                                    <i class="fas fa-download me-2"></i>Exporter les résultats
-                                </button>
-                            @endif
-                        </div>
+                        @endif
+
+                        <a href="{{ route(auth()->user()->isAdmin() ? 'admin.campaigns.export' : 'manager.campaigns.export', $campaign) }}?format=pdf"
+                            class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                            <i class="fas fa-download mr-2"></i>Exporter PDF
+                        </a>
+                    </div>
+                @endif
+            </div>
+        </div>
+
+        {{-- Statistiques globales --}}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-blue-100 text-blue-600">
+                        <i class="fas fa-tasks text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Total cas de test</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ $results['total_test_cases'] }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-green-100 text-green-600">
+                        <i class="fas fa-check-circle text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Taux de réussite</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ $results['success_rate'] }}%</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-yellow-100 text-yellow-600">
+                        <i class="fas fa-percentage text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Taux d'achèvement</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ $results['completion_rate'] }}%</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-red-100 text-red-600">
+                        <i class="fas fa-bug text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Bugs signalés</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ $campaign->bugs->count() }}</p>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
 
-    {{-- Modal d'ajout de cas de test --}}
-    <div class="modal fade" id="addTestCasesModal" tabindex="-1">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">
-                        <i class="fas fa-plus me-2"></i>Ajouter des Cas de Test
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        {{-- Graphiques de progression --}}
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {{-- Graphique en secteurs des résultats --}}
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Répartition des résultats</h3>
+                <div class="flex justify-center">
+                    <canvas id="resultsChart" width="300" height="300"></canvas>
                 </div>
-                <form method="POST" action="{{ route('admin.campaigns.add-test-cases', $campaign) }}">
-                    @csrf
-                    <div class="modal-body">
-                        @if($availableTestCases->count() > 0)
-                            <p class="text-muted">Sélectionnez les cas de test à ajouter à cette campagne :</p>
-                            
-                            <div class="mb-3">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="selectAll">
-                                    <label class="form-check-label fw-bold" for="selectAll">
-                                        Tout sélectionner
-                                    </label>
+            </div>
+
+            {{-- Graphique de progression temporelle --}}
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Progression dans le temps</h3>
+                <div class="flex justify-center">
+                    <canvas id="progressChart" width="400" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+
+        {{-- Onglets de détails --}}
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+            <div class="border-b border-gray-200">
+                <nav class="flex space-x-8 px-6" x-data="{ activeTab: 'scenarios' }">
+                    <button @click="activeTab = 'scenarios'"
+                        :class="activeTab === 'scenarios' ? 'border-blue-500 text-blue-600' :
+                            'border-transparent text-gray-500 hover:text-gray-700'"
+                        class="py-4 px-1 border-b-2 font-medium text-sm whitespace-nowrap">
+                        <i class="fas fa-list-alt mr-2"></i>Scénarios ({{ count($scenarioStats) }})
+                    </button>
+
+                    @if (auth()->user()->isAdmin() || auth()->user()->isManager())
+                        <button @click="activeTab = 'testers'"
+                            :class="activeTab === 'testers' ? 'border-blue-500 text-blue-600' :
+                                'border-transparent text-gray-500 hover:text-gray-700'"
+                            class="py-4 px-1 border-b-2 font-medium text-sm whitespace-nowrap">
+                            <i class="fas fa-users mr-2"></i>Testeurs ({{ count($testerStats) }})
+                        </button>
+                    @endif
+
+                    <button @click="activeTab = 'executions'"
+                        :class="activeTab === 'executions' ? 'border-blue-500 text-blue-600' :
+                            'border-transparent text-gray-500 hover:text-gray-700'"
+                        class="py-4 px-1 border-b-2 font-medium text-sm whitespace-nowrap">
+                        <i class="fas fa-play-circle mr-2"></i>Exécutions ({{ $campaign->executions->count() }})
+                    </button>
+
+                    <button @click="activeTab = 'bugs'"
+                        :class="activeTab === 'bugs' ? 'border-blue-500 text-blue-600' :
+                            'border-transparent text-gray-500 hover:text-gray-700'"
+                        class="py-4 px-1 border-b-2 font-medium text-sm whitespace-nowrap">
+                        <i class="fas fa-bug mr-2"></i>Bugs ({{ $campaign->bugs->count() }})
+                    </button>
+                </nav>
+            </div>
+
+            <div class="p-6">
+                {{-- Onglet Scénarios --}}
+                <div x-show="activeTab === 'scenarios'" x-transition>
+                    <div class="space-y-4">
+                        @foreach ($scenarioStats as $stat)
+                            <div class="border border-gray-200 rounded-lg p-4">
+                                <div class="flex justify-between items-center mb-3">
+                                    <div>
+                                        <h4 class="font-semibold text-gray-900">{{ $stat['scenario']->title }}</h4>
+                                        <p class="text-sm text-gray-600">
+                                            {{ $stat['scenario']->description ?? 'Aucune description' }}</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="text-sm text-gray-600">
+                                            {{ $stat['executed'] }}/{{ $stat['total_test_cases'] }} exécutés
+                                        </div>
+                                        <div class="text-xs text-gray-500">
+                                            {{ $stat['total_test_cases'] > 0 ? round(($stat['executed'] / $stat['total_test_cases']) * 100, 1) : 0 }}%
+                                            complété
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-5 gap-4 text-center text-sm">
+                                    <div class="bg-green-50 rounded p-2">
+                                        <div class="font-semibold text-green-600">{{ $stat['passed'] }}</div>
+                                        <div class="text-green-600">Réussis</div>
+                                    </div>
+                                    <div class="bg-red-50 rounded p-2">
+                                        <div class="font-semibold text-red-600">{{ $stat['failed'] }}</div>
+                                        <div class="text-red-600">Échoués</div>
+                                    </div>
+                                    <div class="bg-orange-50 rounded p-2">
+                                        <div class="font-semibold text-orange-600">{{ $stat['blocked'] }}</div>
+                                        <div class="text-orange-600">Bloqués</div>
+                                    </div>
+                                    <div class="bg-gray-50 rounded p-2">
+                                        <div class="font-semibold text-gray-600">{{ $stat['skipped'] }}</div>
+                                        <div class="text-gray-600">Ignorés</div>
+                                    </div>
+                                    <div class="bg-blue-50 rounded p-2">
+                                        <div class="font-semibold text-blue-600">{{ $stat['not_executed'] }}</div>
+                                        <div class="text-blue-600">Non exécutés</div>
+                                    </div>
                                 </div>
                             </div>
-                            
-                            <div style="max-height: 400px; overflow-y: auto;">
-                                @foreach($availableTestCases->groupBy('scenario.title') as $scenarioTitle => $testCases)
-                                    <div class="mb-3">
-                                        <h6 class="text-primary border-bottom pb-1">
-                                            <i class="fas fa-folder me-2"></i>{{ $scenarioTitle }}
-                                        </h6>
-                                        @foreach($testCases as $testCase)
-                                            <div class="form-check ms-3 mb-2">
-                                                <input class="form-check-input test-case-checkbox" 
-                                                       type="checkbox" 
-                                                       name="test_case_ids[]" 
-                                                       value="{{ $testCase->id }}" 
-                                                       id="testCase{{ $testCase->id }}">
-                                                <label class="form-check-label" for="testCase{{ $testCase->id }}">
-                                                    <strong>{{ $testCase->title }}</strong>
-                                                    @if($testCase->module)
-                                                        <span class="badge bg-secondary ms-2">{{ $testCase->module->name }}</span>
-                                                    @endif
-                                                    @if($testCase->description)
-                                                        <br><small class="text-muted">{{ Str::limit($testCase->description, 80) }}</small>
-                                                    @endif
-                                                </label>
-                                            </div>
-                                        @endforeach
-                                    </div>
+                        @endforeach
+                    </div>
+                </div>
+
+                {{-- Onglet Testeurs --}}
+                @if (auth()->user()->isAdmin() || auth()->user()->isManager())
+                    <div x-show="activeTab === 'testers'" x-transition>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th
+                                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Testeur</th>
+                                        <th
+                                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Total exécuté</th>
+                                        <th
+                                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Réussis</th>
+                                        <th
+                                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Échoués</th>
+                                        <th
+                                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Bloqués</th>
+                                        <th
+                                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Ignorés</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    @foreach ($testerStats as $stat)
+                                        <tr>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="flex items-center">
+                                                    <div
+                                                        class="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center">
+                                                        <i class="fas fa-user text-gray-600 text-sm"></i>
+                                                    </div>
+                                                    <div class="ml-3">
+                                                        <div class="text-sm font-medium text-gray-900">
+                                                            {{ $stat['tester']->name }}</div>
+                                                        <div class="text-sm text-gray-500">
+                                                            {{ $stat['tester']->email }}</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                                {{ $stat['total_executed'] }}</td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-green-600">
+                                                {{ $stat['passed'] }}</td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600">
+                                                {{ $stat['failed'] }}</td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-orange-600">
+                                                {{ $stat['blocked'] }}</td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                                {{ $stat['skipped'] }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                @endif
+
+                {{-- Onglet Exécutions --}}
+                <div x-show="activeTab === 'executions'" x-transition>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th
+                                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Cas de test</th>
+                                    <th
+                                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Scénario</th>
+                                    <th
+                                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Statut</th>
+                                    <th
+                                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Exécuté par</th>
+                                    <th
+                                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Date d'exécution</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                @foreach ($campaign->executions->take(50) as $execution)
+                                    <tr>
+                                        <td class="px-6 py-4 text-sm text-gray-900">{{ $execution->testCase->title }}
+                                        </td>
+                                        <td class="px-6 py-4 text-sm text-gray-600">
+                                            {{ $execution->testCase->scenario->title }}</td>
+                                        <td class="px-6 py-4">
+                                            <span
+                                                class="px-2 py-1 text-xs font-semibold rounded-full
+                                            @if ($execution->status === 'passed') bg-green-100 text-green-800
+                                            @elseif($execution->status === 'failed') bg-red-100 text-red-800
+                                            @elseif($execution->status === 'blocked') bg-orange-100 text-orange-800
+                                            @else bg-gray-100 text-gray-800 @endif">
+                                                {{ ucfirst($execution->status) }}
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4 text-sm text-gray-600">{{ $execution->executor->name }}
+                                        </td>
+                                        <td class="px-6 py-4 text-sm text-gray-500">
+                                            {{ $execution->executed_at->format('d/m/Y H:i') }}</td>
+                                    </tr>
                                 @endforeach
-                            </div>
-                        @else
-                            <div class="text-center py-4">
-                                <i class="fas fa-info-circle fa-2x text-muted mb-3"></i>
-                                <h6 class="text-muted">Aucun cas de test disponible</h6>
-                                <p class="text-muted small">
-                                    Tous les cas de test du projet sont déjà dans cette campagne ou aucun cas de test n'existe pour ce projet.
-                                </p>
+                            </tbody>
+                        </table>
+                        @if ($campaign->executions->count() > 50)
+                            <div class="px-6 py-3 bg-gray-50 text-sm text-gray-500">
+                                Affichage des 50 dernières exécutions sur {{ $campaign->executions->count() }} au
+                                total.
                             </div>
                         @endif
                     </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                            <i class="fas fa-times me-2"></i>Annuler
-                        </button>
-                        @if($availableTestCases->count() > 0)
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-plus me-2"></i>Ajouter les cas sélectionnés
-                            </button>
-                        @endif
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
+                </div>
 
-    {{-- Modal de confirmation de suppression de la campagne --}}
-    <div class="modal fade" id="deleteCampaignModal" tabindex="-1">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Confirmer la suppression</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <p>Êtes-vous sûr de vouloir supprimer la campagne <strong>{{ $campaign->name }}</strong> ?</p>
-                    <p class="text-danger">
-                        <i class="fas fa-exclamation-triangle me-2"></i>
-                        Cette action est irréversible et supprimera également toutes les données d'exécution associées.
-                    </p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
-                    <form method="POST" action="{{ route('admin.campaigns.destroy', $campaign) }}" style="display: inline;">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn btn-danger">
-                            <i class="fas fa-trash me-2"></i>Supprimer
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    {{-- Modal de confirmation de suppression d'un cas de test --}}
-    <div class="modal fade" id="removeTestCaseModal" tabindex="-1">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Retirer le cas de test</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <p>Êtes-vous sûr de vouloir retirer <strong id="testCaseName"></strong> de cette campagne ?</p>
-                    <p class="text-warning">
-                        <i class="fas fa-exclamation-triangle me-2"></i>
-                        Les données d'exécution pour ce cas de test dans cette campagne seront perdues.
-                    </p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
-                    <form id="removeTestCaseForm" method="POST" style="display: inline;">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn btn-warning">
-                            <i class="fas fa-times me-2"></i>Retirer
-                        </button>
-                    </form>
+                {{-- Onglet Bugs --}}
+                <div x-show="activeTab === 'bugs'" x-transition>
+                    @if ($campaign->bugs->count() > 0)
+                        <div class="space-y-4">
+                            @foreach ($campaign->bugs as $bug)
+                                <div class="border border-gray-200 rounded-lg p-4">
+                                    <div class="flex justify-between items-start">
+                                        <div class="flex-1">
+                                            <h4 class="font-semibold text-gray-900">{{ $bug->title }}</h4>
+                                            <p class="text-sm text-gray-600 mt-1">{{ $bug->description }}</p>
+                                            <div class="flex items-center space-x-4 mt-2 text-sm text-gray-500">
+                                                <span><i
+                                                        class="fas fa-user mr-1"></i>{{ $bug->reporter->name }}</span>
+                                                <span><i
+                                                        class="fas fa-calendar mr-1"></i>{{ $bug->created_at->format('d/m/Y H:i') }}</span>
+                                                @if ($bug->scenario)
+                                                    <span><i
+                                                            class="fas fa-list-alt mr-1"></i>{{ $bug->scenario->title }}</span>
+                                                @endif
+                                            </div>
+                                        </div>
+                                        <div class="flex flex-col space-y-2">
+                                            <span
+                                                class="px-2 py-1 text-xs font-semibold rounded-full
+                                        @if ($bug->severity === 'critical') bg-red-100 text-red-800
+                                        @elseif($bug->severity === 'high') bg-orange-100 text-orange-800
+                                        @elseif($bug->severity === 'medium') bg-yellow-100 text-yellow-800
+                                        @else bg-gray-100 text-gray-800 @endif">
+                                                {{ ucfirst($bug->severity) }}
+                                            </span>
+                                            <span
+                                                class="px-2 py-1 text-xs font-semibold rounded-full
+                                        @if ($bug->status === 'open') bg-red-100 text-red-800
+                                        @elseif($bug->status === 'resolved') bg-green-100 text-green-800
+                                        @else bg-gray-100 text-gray-800 @endif">
+                                                {{ ucfirst($bug->status) }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <div class="text-center py-8">
+                            <i class="fas fa-bug text-4xl text-gray-300 mb-4"></i>
+                            <p class="text-gray-500">Aucun bug signalé pour cette campagne</p>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
     </div>
 
     @push('scripts')
-    <script>
-        // Confirmation de suppression de la campagne
-        function confirmDelete() {
-            new bootstrap.Modal(document.getElementById('deleteCampaignModal')).show();
-        }
-
-        // Confirmation de suppression d'un cas de test
-        function removeTestCase(testCaseId, testCaseName) {
-            document.getElementById('testCaseName').textContent = testCaseName;
-            document.getElementById('removeTestCaseForm').action = 
-                `{{ route('admin.campaigns.remove-test-case', [$campaign, ':testCaseId']) }}`.replace(':testCaseId', testCaseId);
-            new bootstrap.Modal(document.getElementById('removeTestCaseModal')).show();
-        }
-
-        // Gestion du "Tout sélectionner"
-        document.getElementById('selectAll')?.addEventListener('change', function() {
-            const checkboxes = document.querySelectorAll('.test-case-checkbox');
-            checkboxes.forEach(checkbox => {
-                checkbox.checked = this.checked;
-            });
-        });
-
-        // Mise à jour du "Tout sélectionner" en fonction des cases individuelles
-        document.querySelectorAll('.test-case-checkbox').forEach(checkbox => {
-            checkbox.addEventListener('change', function() {
-                const allCheckboxes = document.querySelectorAll('.test-case-checkbox');
-                const checkedCheckboxes = document.querySelectorAll('.test-case-checkbox:checked');
-                const selectAllCheckbox = document.getElementById('selectAll');
-                
-                if (selectAllCheckbox) {
-                    selectAllCheckbox.checked = allCheckboxes.length === checkedCheckboxes.length;
-                    selectAllCheckbox.indeterminate = checkedCheckboxes.length > 0 && checkedCheckboxes.length < allCheckboxes.length;
+        <script>
+            // Graphique en secteurs des résultats
+            const resultsCtx = document.getElementById('resultsChart').getContext('2d');
+            new Chart(resultsCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Réussis', 'Échoués', 'Bloqués', 'Ignorés', 'Non exécutés'],
+                    datasets: [{
+                        data: [
+                            {{ $results['passed'] }},
+                            {{ $results['failed'] }},
+                            {{ $results['blocked'] }},
+                            {{ $results['skipped'] }},
+                            {{ $results['not_executed'] }}
+                        ],
+                        backgroundColor: [
+                            '#10B981',
+                            '#EF4444',
+                            '#F59E0B',
+                            '#6B7280',
+                            '#3B82F6'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true
+                            }
+                        }
+                    }
                 }
             });
-        });
-    </script>
+
+            // Graphique de progression temporelle
+            @if (!empty($progressionData))
+                const progressCtx = document.getElementById('progressChart').getContext('2d');
+                new Chart(progressCtx, {
+                    type: 'line',
+                    data: {
+                        labels: {!! json_encode(array_column($progressionData, 'date')) !!},
+                        datasets: [{
+                                label: 'Réussis',
+                                data: {!! json_encode(array_column($progressionData, 'passed')) !!},
+                                borderColor: '#10B981',
+                                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                                tension: 0.4
+                            },
+                            {
+                                label: 'Échoués',
+                                data: {!! json_encode(array_column($progressionData, 'failed')) !!},
+                                borderColor: '#EF4444',
+                                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                                tension: 0.4
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top'
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            @endif
+        </script>
     @endpush
 </x-app-layout>

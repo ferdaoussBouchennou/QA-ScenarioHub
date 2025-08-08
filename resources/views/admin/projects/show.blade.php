@@ -11,7 +11,7 @@
                 </div>
                 <div class="flex gap-2">
                     @if(auth()->user()->isAdmin() || (auth()->user()->isManager() && $project->created_by === auth()->id()))
-                        <a href="{{ route('projects.edit', $project) }}" class="flex items-center px-4 py-2 bg-purple-700 border border-purple-800 rounded-lg shadow-sm text-sm font-medium text-white hover:bg-purple-600">
+                        <a href="{{ route('projects.edit', $project) }}" class="flex items-center px-4 py-2 bg-blue-700 border border-blue-800 rounded-lg shadow-sm text-sm font-medium text-white hover:bg-blue-600">
                             <i class="fas fa-edit mr-2"></i>
                             Modifier
                         </a>
@@ -373,14 +373,6 @@
                                 Nouvelle campagne
                             </a>
                             @endif
-                            <a href="#" class="w-full inline-flex items-center justify-center px-4 py-2.5 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors">
-                                <i class="fas fa-file-pdf mr-2"></i>
-                                Générer rapport
-                            </a>
-                            <a href="#" class="w-full inline-flex items-center justify-center px-4 py-2.5 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors">
-                                <i class="fas fa-download mr-2"></i>
-                                Exporter données
-                            </a>
                         </div>
                     </div>
                 </div>

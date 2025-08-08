@@ -74,8 +74,8 @@
                     </a>
                 </li>
                 <li>
-                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 {{ request()->routeIs('admin.projects.*') ? 'bg-gradient-to-r from-blue-800 to-purple-800 text-white' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-80' }}"
-                        href="{{ route('admin.projects.index') }}">
+                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 {{ request()->routeIs('projects.*') ? 'bg-gradient-to-r from-blue-800 to-purple-800 text-white' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-80' }}"
+                        href="{{ route('projects.index') }}">
                         <div class="w-5 h-5 mr-3 flex items-center justify-center">
                             <i class="fas fa-folder-open"></i>
                         </div>
@@ -99,7 +99,7 @@
                 </li>
                 <li>
                     <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 {{ request()->routeIs('admin.campaigns.*') ? 'bg-gradient-to-r from-blue-800 to-purple-800 text-white' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}"
-                        href="{{ route('test-campaigns.index') }}">
+                        href="{{ route('admin.campaigns.index') }}">
                         <div class="w-5 h-5 mr-3 flex items-center justify-center">
                             <i class="fas fa-chart-line"></i>
                         </div>
@@ -110,29 +110,19 @@
                     </a>
                 </li>
                 <li>
-                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 {{ request()->routeIs('admin.results*') ? 'bg-gradient-to-r from-blue-800 to-purple-800 text-white' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}"
-                        href="{{ route('testeur.results.index') }}">
-                        <div class="w-5 h-5 mr-3 flex items-center justify-center">
-                            <i class="fas fa-chart-bar"></i>
-                        </div>
-                        <span class="flex-1">Résultats</span>
-                        <div class="ml-auto text-xs opacity-0 group-hover:opacity-100 transition-opacity">
-                            <i class="fas fa-chevron-right"></i>
-                        </div>
-                    </a>
-                </li>
-                <li>
                     <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 text-slate-500 hover:text-slate-900 hover:bg-slate-50"
                         href="#">
                         <div class="w-5 h-5 mr-3 flex items-center justify-center">
-                            <i class="fas fa-download"></i>
+                            <i class="fas fa-robot"></i>
                         </div>
-                        <span class="flex-1">Export</span>
-                        <div class="ml-auto text-xs opacity-0 group-hover:opacity-100 transition-opacity">
-                            <i class="fas fa-chevron-right"></i>
+                        <span class="flex-1">Assistant AI</span>
+                        <div class="ml-auto">
+                            <span
+                                class="inline-flex items-center px-2 py-1 bg-emerald-500 text-white rounded-full text-xs font-semibold uppercase">Nouveau</span>
                         </div>
                     </a>
                 </li>
+                    
 
                 {{-- Navigation pour Manager --}}
             @elseif(auth()->user()->role === 'manager')

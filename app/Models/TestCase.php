@@ -45,12 +45,42 @@ class TestCase extends Model
          ->withPivot('status', 'executed_by', 'executed_at', 'notes');
    }
    public function executions()
-{
-    return $this->hasMany(TestExecution::class)->orderBy('executed_at', 'desc');
-}
+   {
+      return $this->hasMany(TestExecution::class)->orderBy('executed_at', 'desc');
+   }
 
-public function latestExecution()
-{
-    return $this->hasOne(TestExecution::class)->latestOfMany('executed_at');
-}
+   public function latestExecution()
+   {
+      return $this->hasOne(TestExecution::class)->latestOfMany('executed_at');
+   }
+   /**
+    * Assignations de ce cas de test dans les campagnes
+    */
+   public function assignments()
+   {
+      return $this->hasMany(TestCaseAssignment::class, 'test_case_id');
+   }
+
+   /**
+    * Testeurs assignés à ce cas de test dans une campagne donnée
+    */
+   public function assignedTestersInCampaign($campaignId)
+   {
+      return $this->assignments()
+         ->where('campaign_id', $campaignId)
+         ->with('user')
+         ->get()
+         ->pluck('user');
+   }
+
+   /**
+    * Vérifier si ce cas de test est assigné à un testeur dans une campagne
+    */
+   public function isAssignedToTesterInCampaign($userId, $campaignId): bool
+   {
+      return $this->assignments()
+         ->where('user_id', $userId)
+         ->where('campaign_id', $campaignId)
+         ->exists();
+   }
 }

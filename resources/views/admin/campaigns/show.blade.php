@@ -110,7 +110,7 @@
                         @endif
 
                         <a href="{{ route(auth()->user()->isAdmin() ? 'admin.campaigns.export' : 'manager.campaigns.export', $campaign) }}?format=pdf"
-                            class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                            class="bg-gradient-to-r from-blue-800 to-purple-800 hover:from-blue-700 hover:to-purple-700 text-white font-medium px-4 py-2 rounded-lg shadow hover:shadow-md transform hover:-translate-y-0.5 transition-all duration-200 flex items-center text-sm">
                             <i class="fas fa-download mr-2"></i>Exporter PDF
                         </a>
                     </div>

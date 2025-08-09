@@ -14,20 +14,18 @@ return new class extends Migration
         Schema::create('campaign_test_case_assignments', function (Blueprint $table) {
             $table->id();
             $table->foreignId('campaign_id')->constrained('test_campaigns')->onDelete('cascade');
-            $table->foreignId('test_case_id')->constrained('test_cases')->onDelete('cascade');
-            $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
+            $table->foreignId('test_case_id')->constrained()->onDelete('cascade');
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->timestamp('assigned_at')->nullable();
             $table->foreignId('assigned_by')->nullable()->constrained('users')->onDelete('set null');
-            $table->text('notes')->nullable();
             $table->timestamps();
 
-            // Index composé pour éviter les doublons et améliorer les performances
-            $table->unique(['campaign_id', 'test_case_id', 'user_id'], 'campaign_testcase_user_unique');
+            // Index pour les performances
+            $table->index(['campaign_id', 'user_id'], 'campaign_user_assignments_idx');
+            $table->index(['test_case_id', 'user_id'], 'test_case_user_assignments_idx');
             
-            // Index pour les requêtes fréquentes
-            $table->index(['campaign_id', 'user_id'], 'campaign_user_idx');
-            $table->index(['test_case_id', 'user_id'], 'testcase_user_idx');
-            $table->index(['assigned_at'], 'assigned_at_idx');
+            // Éviter les doublons
+            $table->unique(['campaign_id', 'test_case_id', 'user_id'], 'unique_campaign_test_case_user');
         });
     }
 

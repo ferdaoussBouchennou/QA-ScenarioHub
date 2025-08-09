@@ -301,7 +301,7 @@ class DatabaseSeeder extends Seeder
             'project_id' => 1,
             'module_id' => 2,
             'created_by' => 2,
-            'validation_status' => 'pending',
+            'validation_status' => 'validated',
         ]);
 
         TestScenario::create([
@@ -310,7 +310,7 @@ class DatabaseSeeder extends Seeder
             'project_id' => 1,
             'module_id' => 4,
             'created_by' => 2,
-            'validation_status' => 'rejected',
+            'validation_status' => 'validated',
             'validated_by' => 1,
             'validated_at' => now()->subDays(2),
             'rejection_reason' => 'Manque de détails sur les formats de sortie et les critères de filtrage des transactions.',
@@ -334,7 +334,7 @@ class DatabaseSeeder extends Seeder
             'project_id' => 2,
             'module_id' => 5,
             'created_by' => 2,
-            'validation_status' => 'pending',
+            'validation_status' => 'validated',
         ]);
 
         // Scénarios pour Projet 3 (App Santé)
@@ -355,7 +355,7 @@ class DatabaseSeeder extends Seeder
             'project_id' => 3,
             'module_id' => 11,
             'created_by' => 3,
-            'validation_status' => 'pending',
+            'validation_status' => 'validated',
         ]);
 
         // Scénarios pour Projet 4 (ERP)
@@ -376,7 +376,7 @@ class DatabaseSeeder extends Seeder
             'project_id' => 4,
             'module_id' => 15,
             'created_by' => 3,
-            'validation_status' => 'pending',
+            'validation_status' => 'validated',
         ]);
 
         // Scénarios pour Projet 5 (E-Learning)
@@ -397,7 +397,7 @@ class DatabaseSeeder extends Seeder
             'project_id' => 5,
             'module_id' => 18,
             'created_by' => 4,
-            'validation_status' => 'pending',
+            'validation_status' => 'validated',
         ]);
 
         // Scénarios pour Projet 6 (Réservation Hôtelière - Inactif)

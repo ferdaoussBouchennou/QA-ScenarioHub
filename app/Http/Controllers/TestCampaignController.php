@@ -266,10 +266,7 @@ class TestCampaignController extends Controller
 
             // Attacher les cas de test à la campagne
             foreach ($testCases as $testCase) {
-                $campaign->testCases()->attach($testCase->id, [
-                    'added_at' => now(),
-                    'added_by' => $user->id
-                ]);
+                $campaign->testCases()->attach($testCase->id);
             }
 
             // Traiter les assignations de testeurs aux cas de test

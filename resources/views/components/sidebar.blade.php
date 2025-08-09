@@ -191,26 +191,17 @@
                     <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 text-slate-500 hover:text-slate-900 hover:bg-slate-50"
                         href="#">
                         <div class="w-5 h-5 mr-3 flex items-center justify-center">
-                            <i class="fas fa-chart-bar"></i>
+                            <i class="fas fa-robot"></i>
                         </div>
-                        <span class="flex-1">Résultats</span>
-                        <div class="ml-auto text-xs opacity-0 group-hover:opacity-100 transition-opacity">
-                            <i class="fas fa-chevron-right"></i>
-                        </div>
-                    </a>
-                </li>
-                <li>
-                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 text-slate-500 hover:text-slate-900 hover:bg-slate-50"
-                        href="#">
-                        <div class="w-5 h-5 mr-3 flex items-center justify-center">
-                            <i class="fas fa-download"></i>
-                        </div>
-                        <span class="flex-1">Export</span>
-                        <div class="ml-auto text-xs opacity-0 group-hover:opacity-100 transition-opacity">
-                            <i class="fas fa-chevron-right"></i>
+                        <span class="flex-1">Assistant AI</span>
+                        <div class="ml-auto">
+                            <span
+                                class="inline-flex items-center px-2 py-1 bg-emerald-500 text-white rounded-full text-xs font-semibold uppercase">Nouveau</span>
                         </div>
                     </a>
                 </li>
+                
+                
 
                 {{-- Navigation pour Testeur --}}
             @else

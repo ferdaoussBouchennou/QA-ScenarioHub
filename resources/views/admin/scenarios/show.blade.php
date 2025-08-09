@@ -1,607 +1,364 @@
 <x-app-layout>
-    <div class="min-h-screen bg-gray-50 p-2">
-        <div class="max-w-7xl mx-auto py-0">
-            <div class="flex gap-2 justify-end mb-6">
-                <a href="{{ route('admin.scenarios.index') }}"
-                    class="flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50">
-                    <i class="fas fa-arrow-left mr-2"></i>
-                    Retour à la liste
-                </a>
+    <x-slot name="header">
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <style>
+            .progress-ring {
+                transition: stroke-dasharray 0.35s;
+                transform: rotate(-90deg);
+                transform-origin: 50% 50%;
+            }
+        </style>
+    </x-slot>
+
+    <div class="max-w-7xl mx-auto space-y-6">
+        {{-- Boutons de navigation --}}
+        <div class="flex gap-2 justify-end mb-6">
+            <a href="{{ route('test-campaigns.index') }}"
+                class="flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50">
+                <i class="fas fa-arrow-left mr-2"></i>
+                Retour à la liste
+            </a>
+        
+
+            {{-- Actions selon les permissions --}}
+            <div class="flex space-x-2">
+                {{-- Boutons de validation pour Admin/Manager --}}
+                @if ((auth()->user()->isAdmin() || auth()->user()->isManager()) && $testScenario->validation_status === 'pending')
+                    <form action="{{ route(auth()->user()->isAdmin() ? 'admin.scenarios.validate' : 'manager.scenarios.validate', $testScenario) }}" 
+                          method="POST" class="inline">
+                        @csrf
+                        <button type="submit"
+                            class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                            <i class="fas fa-check mr-2"></i>Valider
+                        </button>
+                    </form>
+
+                    <button onclick="openRejectModal()"
+                        class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                        <i class="fas fa-times mr-2"></i>Rejeter
+                    </button>
+                @endif
+
+                
             </div>
-            <div class="flex flex-col lg:flex-row gap-6">
-                <!-- Colonne principale -->
-                <div class="lg:w-2/3 space-y-4">
-                    <!-- Carte d'informations principales -->
-                    <div class="bg-white rounded-xl shadow border border-gray-200 overflow-hidden">
-                        <div class="border-b border-gray-200 px-6 py-4 flex justify-between items-center">
-                            <h5 class="font-semibold text-gray-900 flex items-center">
-                                <i class="fas fa-info-circle mr-2 text-blue-600"></i>
-                                Informations du Scénario
-                            </h5>
-                            <div>
-                                @if ($testScenario->validation_status === 'validated')
-                                    <span
-                                        class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                        <i class="fas fa-check mr-1"></i> Validé
-                                    </span>
-                                @elseif($testScenario->validation_status === 'rejected')
-                                    <span
-                                        class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                                        <i class="fas fa-times mr-1"></i> Rejeté
-                                    </span>
-                                @else
-                                    <span
-                                        class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
-                                        <i class="fas fa-clock mr-1"></i> En attente
-                                    </span>
-                                @endif
-                            </div>
+        </div>
+
+        {{-- En-tête du scénario --}}
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <div class="flex justify-between items-start">
+                <div class="flex-1">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <h1 class="text-3xl font-bold text-gray-900">{{ $testScenario->title }}</h1>
+                        <span class="px-3 py-1 rounded-full text-sm font-semibold 
+                            @if ($testScenario->validation_status === 'pending') bg-yellow-100 text-yellow-800
+                            @elseif($testScenario->validation_status === 'validated') bg-green-100 text-green-800
+                            @elseif($testScenario->validation_status === 'rejected') bg-red-100 text-red-800
+                            @else bg-gray-100 text-gray-800 @endif">
+                            @if ($testScenario->validation_status === 'pending') En attente
+                            @elseif($testScenario->validation_status === 'validated') Validé
+                            @elseif($testScenario->validation_status === 'rejected') Rejeté
+                            @else {{ ucfirst($testScenario->validation_status) }} @endif
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-600 mb-4">
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-project-diagram text-gray-400"></i>
+                            <span><strong>Projet :</strong> {{ $testScenario->project->name }}</span>
                         </div>
-                        <div class="p-6">
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                                <div>
-                                    <h6 class="font-medium text-gray-900">Titre</h6>
-                                    <p class="text-gray-600">{{ $testScenario->title }}</p>
-                                </div>
-                                <div>
-                                    <h6 class="font-medium text-gray-900">Projet</h6>
-                                    <span
-                                        class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                                        <i class="fas fa-project-diagram mr-1"></i>
-                                        {{ $testScenario->project->name }}
-                                    </span>
-                                </div>
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-user text-gray-400"></i>
+                            <span><strong>Créé par :</strong> {{ $testScenario->creator->name }}</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-calendar text-gray-400"></i>
+                            <span><strong>Créé le :</strong> {{ $testScenario->created_at->format('d/m/Y H:i') }}</span>
+                        </div>
+                        @if ($testScenario->validated_by)
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-check-circle text-gray-400"></i>
+                                <span><strong>Validé par :</strong> {{ $testScenario->validator->name }}</span>
                             </div>
-
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                                <div>
-                                    <h6 class="font-medium text-gray-900">Module fonctionnel</h6>
-                                    @if ($testScenario->module)
-                                        <span
-                                            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
-                                            <i class="fas fa-cube mr-1"></i>
-                                            {{ $testScenario->module->name }}
-                                        </span>
-                                    @else
-                                        <span class="text-gray-500">
-                                            <i class="fas fa-minus mr-1"></i>
-                                            Non spécifié
-                                        </span>
-                                    @endif
-                                </div>
-                                <div>
-                                    <h6 class="font-medium text-gray-900">Statut</h6>
-                                    @switch($testScenario->validation_status)
-                                        @case('validated')
-                                            <span
-                                                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                                <i class="fas fa-check-circle mr-1"></i> Validé
-                                            </span>
-                                        @break
-
-                                        @case('rejected')
-                                            <span
-                                                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                                                <i class="fas fa-times-circle mr-1"></i> Rejeté
-                                            </span>
-                                        @break
-
-                                        @default
-                                            <span
-                                                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
-                                                <i class="fas fa-clock mr-1"></i> En attente
-                                            </span>
-                                    @endswitch
-                                </div>
+                        @endif
+                        @if ($testScenario->validated_at)
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-clock text-gray-400"></i>
+                                <span><strong>Date validation :</strong> {{ $testScenario->validated_at->format('d/m/Y H:i') }}</span>
                             </div>
-
-                            @if ($testScenario->description)
-                                <div class="mb-3">
-                                    <h6 class="font-medium text-gray-900">Description</h6>
-                                    <div class="bg-gray-50 p-3 rounded">
-                                        {!! nl2br(e($testScenario->description)) !!}
-                                    </div>
-                                </div>
-                            @endif
+                        @endif
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-tasks text-gray-400"></i>
+                            <span><strong>Cas de test :</strong> {{ $testScenario->testCases->count() }}</span>
                         </div>
                     </div>
 
-                    <!-- Carte des cas de test -->
-                    <div class="bg-white rounded-xl shadow border border-gray-200 overflow-hidden">
-                        <div class="border-b border-gray-200 px-6 py-4 flex justify-between items-center">
-                            <h5 class="font-semibold text-gray-900 flex items-center">
-                                <i class="fas fa-list-check mr-2 text-blue-600"></i>
-                                Cas de Test Associés ({{ $testScenario->testCases->count() }})
-                            </h5>
-                            <a href="{{ route('admin.test-cases.create', ['scenario_id' => $testScenario->id]) }}"
-                                class="inline-flex items-center px-3 py-1 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
-                                <i class="fas fa-plus mr-1"></i> Nouveau cas
+                    @if ($testScenario->description)
+                        <div class="mt-4">
+                            <h3 class="font-semibold text-gray-900 mb-2">Description</h3>
+                            <p class="text-gray-700 whitespace-pre-wrap">{{ $testScenario->description }}</p>
+                        </div>
+                    @endif
+
+                    {{-- Message de rejet --}}
+                    @if ($testScenario->validation_status === 'rejected' && $testScenario->rejection_reason)
+                        <div class="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+                            <h4 class="font-semibold text-red-800 mb-2">Raison du rejet</h4>
+                            <p class="text-red-700">{{ $testScenario->rejection_reason }}</p>
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </div>
+
+        {{-- Statistiques des cas de test --}}
+        @if ($testScenario->testCases->count() > 0)
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-full bg-blue-100 text-blue-600">
+                            <i class="fas fa-list-alt text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Total cas de test</p>
+                            <p class="text-2xl font-bold text-gray-900">{{ $testScenario->testCases->count() }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-full bg-green-100 text-green-600">
+                            <i class="fas fa-check text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Cas validés</p>
+                            <p class="text-2xl font-bold text-gray-900">
+                                {{ $testScenario->testCases->where('validation_status', 'validated')->count() }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-full bg-yellow-100 text-yellow-600">
+                            <i class="fas fa-clock text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">En attente</p>
+                            <p class="text-2xl font-bold text-gray-900">
+                                {{ $testScenario->testCases->where('validation_status', 'pending')->count() }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-full bg-red-100 text-red-600">
+                            <i class="fas fa-times text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Rejetés</p>
+                            <p class="text-2xl font-bold text-gray-900">
+                                {{ $testScenario->testCases->where('validation_status', 'rejected')->count() }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endif
+
+        {{-- Liste des cas de test --}}
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-lg font-semibold text-gray-900">Cas de test ({{ $testScenario->testCases->count() }})</h3>
+                    @if (auth()->user()->isAdmin() || auth()->user()->isManager() || 
+                         (auth()->user()->isTesteurJunior() && $testScenario->project->testers()->where('user_id', auth()->user()->id)->exists()))
+                        <a href="{{ route(auth()->user()->isAdmin() ? 'admin.test-cases.create' : (auth()->user()->isManager() ? 'manager.test-cases.create' : 'testeur.test-cases.create')) }}?scenario_id={{ $testScenario->id }}"
+                            class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors text-sm">
+                            <i class="fas fa-plus mr-2"></i>Nouveau cas de test
+                        </a>
+                    @endif
+                </div>
+            </div>
+
+            <div class="p-6">
+                @if ($testScenario->testCases->count() > 0)
+                    <div class="space-y-4">
+                        @foreach ($testScenario->testCases as $testCase)
+                            <div class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors">
+                                <div class="flex justify-between items-start">
+                                    <div class="flex-1">
+                                        <div class="flex items-center space-x-3 mb-2">
+                                            <h4 class="font-semibold text-gray-900 text-lg">{{ $testCase->title }}</h4>
+                                            <span class="px-2 py-1 rounded-full text-xs font-semibold 
+                                                @if ($testCase->validation_status === 'pending') bg-yellow-100 text-yellow-800
+                                                @elseif($testCase->validation_status === 'validated') bg-green-100 text-green-800
+                                                @elseif($testCase->validation_status === 'rejected') bg-red-100 text-red-800
+                                                @else bg-gray-100 text-gray-800 @endif">
+                                                @if ($testCase->validation_status === 'pending') En attente
+                                                @elseif($testCase->validation_status === 'validated') Validé
+                                                @elseif($testCase->validation_status === 'rejected') Rejeté
+                                                @else {{ ucfirst($testCase->validation_status) }} @endif
+                                            </span>
+                                        </div>
+                                        
+                                        @if ($testCase->description)
+                                            <p class="text-gray-600 text-sm mb-2">{{ $testCase->description }}</p>
+                                        @endif
+
+                                        <div class="flex items-center space-x-4 text-xs text-gray-500">
+                                            <span><i class="fas fa-user mr-1"></i>{{ $testCase->creator->name }}</span>
+                                            <span><i class="fas fa-calendar mr-1"></i>{{ $testCase->created_at->format('d/m/Y') }}</span>
+                                            @if ($testCase->module)
+                                                <span><i class="fas fa-cube mr-1"></i>{{ $testCase->module->name }}</span>
+                                            @endif
+                                            <span><i class="fas fa-list-ol mr-1"></i>{{ $testCase->steps->count() }} étapes</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex space-x-2">
+                                        <a href="{{ route(auth()->user()->isAdmin() ? 'admin.test-cases.show' : (auth()->user()->isManager() ? 'manager.test-cases.show' : 'testeur.test-cases.show'), $testCase) }}"
+                                            class="text-blue-600 hover:text-blue-800 text-sm">
+                                            <i class="fas fa-eye mr-1"></i>Voir
+                                        </a>
+                                        
+                                        @if (
+                                            (auth()->user()->isAdmin()) ||
+                                            (auth()->user()->isManager() && $testCase->created_by === auth()->user()->id) ||
+                                            (auth()->user()->isTesteurJunior() && $testCase->created_by === auth()->user()->id && $testCase->validation_status === 'pending')
+                                        )
+                                            <a href="{{ route(auth()->user()->isAdmin() ? 'admin.test-cases.edit' : (auth()->user()->isManager() ? 'manager.test-cases.edit' : 'testeur.test-cases.edit'), $testCase) }}"
+                                                class="text-gray-600 hover:text-gray-800 text-sm">
+                                                <i class="fas fa-edit mr-1"></i>Modifier
+                                            </a>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <div class="text-center py-12">
+                        <i class="fas fa-list-alt text-4xl text-gray-300 mb-4"></i>
+                        <h3 class="text-lg font-medium text-gray-900 mb-2">Aucun cas de test</h3>
+                        <p class="text-gray-500 mb-6">Ce scénario ne contient pas encore de cas de test.</p>
+                        @if (auth()->user()->isAdmin() || auth()->user()->isManager() || 
+                             (auth()->user()->isTesteurJunior() && $testScenario->project->testers()->where('user_id', auth()->user()->id)->exists()))
+                            <a href="{{ route(auth()->user()->isAdmin() ? 'admin.test-cases.create' : (auth()->user()->isManager() ? 'manager.test-cases.create' : 'testeur.test-cases.create')) }}?scenario_id={{ $testScenario->id }}"
+                                class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                                <i class="fas fa-plus mr-2"></i>Créer le premier cas de test
                             </a>
-                        </div>
-                        <div class="p-0">
-                            @if ($testScenario->testCases->count() > 0)
-                                <div class="overflow-x-auto">
-                                    <table class="min-w-full divide-y divide-gray-200">
-                                        <thead class="bg-gray-50">
-                                            <tr>
-                                                <th scope="col"
-                                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                                    Titre</th>
-                                                <th scope="col"
-                                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                                    Priorité</th>
-                                                <th scope="col"
-                                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                                    Module</th>
-                                                <th scope="col"
-                                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                                    Étapes</th>
-                                                <th scope="col"
-                                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                                    Statut</th>
-                                                <th scope="col"
-                                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                                    Actions</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody class="bg-white divide-y divide-gray-200">
-                                            @foreach ($testScenario->testCases as $testCase)
-                                                <tr>
-                                                    <td class="px-6 py-4 whitespace-nowrap">
-                                                        <a href="{{ route('admin.test-cases.show', $testCase) }}"
-                                                            class="font-medium text-blue-600 hover:text-blue-900">
-                                                            {{ $testCase->title }}
-                                                        </a>
-                                                        @if ($testCase->description)
-                                                            <div class="text-sm text-gray-500">
-                                                                {{ Str::limit($testCase->description, 60) }}
-                                                            </div>
-                                                        @endif
-                                                    </td>
-                                                    <td class="px-6 py-4 whitespace-nowrap">
-                                                        @switch($testCase->priority)
-                                                            @case('high')
-                                                                <span
-                                                                    class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Haute</span>
-                                                            @break
-
-                                                            @case('medium')
-                                                                <span
-                                                                    class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">Moyenne</span>
-                                                            @break
-
-                                                            @default
-                                                                <span
-                                                                    class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">Basse</span>
-                                                        @endswitch
-                                                    </td>
-                                                    <td class="px-6 py-4 whitespace-nowrap">
-                                                        @if ($testCase->module)
-                                                            <span
-                                                                class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-indigo-100 text-indigo-800">
-                                                                {{ $testCase->module->name }}
-                                                            </span>
-                                                        @else
-                                                            <span class="text-gray-500">-</span>
-                                                        @endif
-                                                    </td>
-                                                    <td class="px-6 py-4 whitespace-nowrap">
-                                                        <span
-                                                            class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
-                                                            {{ $testCase->steps->count() }} étapes
-                                                        </span>
-                                                    </td>
-                                                    <td class="px-6 py-4 whitespace-nowrap">
-                                                        @if ($testCase->is_active)
-                                                            <span
-                                                                class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Actif</span>
-                                                        @else
-                                                            <span
-                                                                class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">Inactif</span>
-                                                        @endif
-                                                    </td>
-                                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                                        <div class="flex space-x-2">
-                                                            <a href="{{ route('admin.test-cases.show', $testCase) }}"
-                                                                class="text-blue-600 hover:text-blue-900"
-                                                                title="Voir">
-                                                                <i class="fas fa-eye"></i>
-                                                            </a>
-                                                            <a href="{{ route('admin.test-cases.edit', $testCase) }}"
-                                                                class="text-gray-600 hover:text-gray-900"
-                                                                title="Modifier">
-                                                                <i class="fas fa-edit"></i>
-                                                            </a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            @endforeach
-                                        </tbody>
-                                    </table>
-                                </div>
-                            @else
-                                <div class="text-center py-8">
-                                    <i class="fas fa-clipboard-list text-4xl text-gray-400 mb-3"></i>
-                                    <h6 class="text-gray-500">Aucun cas de test associé</h6>
-                                    <p class="text-gray-500 mb-4">Commencez par créer votre premier cas de test pour ce
-                                        scénario</p>
-                                    <a href="{{ route('admin.test-cases.create', ['scenario_id' => $testScenario->id]) }}"
-                                        class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
-                                        <i class="fas fa-plus mr-1"></i> Créer un cas de test
-                                    </a>
-                                </div>
-                            @endif
-                        </div>
+                        @endif
                     </div>
+                @endif
+            </div>
+        </div>
+    </div>
+
+    {{-- Modal de rejet --}}
+    <div id="rejectModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Rejeter le scénario</h3>
+            </div>
+            <form action="{{ route(auth()->user()->isAdmin() ? 'admin.scenarios.reject' : 'manager.scenarios.reject', $testScenario) }}" 
+                  method="POST">
+                @csrf
+                <div class="px-6 py-4">
+                    <label for="rejection_reason" class="block text-sm font-medium text-gray-700 mb-2">
+                        Raison du rejet *
+                    </label>
+                    <textarea name="rejection_reason" id="rejection_reason" rows="4" required
+                        class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        placeholder="Expliquez pourquoi ce scénario est rejeté..."></textarea>
                 </div>
-
-                <!-- Sidebar -->
-                <div class="lg:w-1/3 space-y-4">
-                    <!-- Carte de validation -->
-                    <div class="bg-white rounded-xl shadow border border-gray-200 overflow-hidden">
-                        <div class="border-b border-gray-200 px-6 py-4">
-                            <h6 class="font-semibold text-gray-900 flex items-center">
-                                <i class="fas fa-check-circle mr-2 text-blue-600"></i>
-                                Validation
-                            </h6>
-                        </div>
-                        <div class="p-6">
-                            @if ($testScenario->validation_status === 'validated')
-                                <div class="rounded-md bg-green-50 p-4 mb-4">
-                                    <div class="flex">
-                                        <div class="flex-shrink-0">
-                                            <i class="h-5 w-5 text-green-400 fas fa-check-circle"></i>
-                                        </div>
-                                        <div class="ml-3">
-                                            <h3 class="text-sm font-medium text-green-800">Validé</h3>
-                                            <div class="mt-2 text-sm text-green-700">
-                                                <p>Par {{ $testScenario->validator->name }}</p>
-                                                <p>Le {{ $testScenario->validated_at->format('d/m/Y à H:i') }}</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            @elseif($testScenario->validation_status === 'rejected')
-                                <div class="rounded-md bg-red-50 p-4 mb-4">
-                                    <div class="flex">
-                                        <div class="flex-shrink-0">
-                                            <i class="h-5 w-5 text-red-400 fas fa-times-circle"></i>
-                                        </div>
-                                        <div class="ml-3">
-                                            <h3 class="text-sm font-medium text-red-800">Rejeté</h3>
-                                            <div class="mt-2 text-sm text-red-700">
-                                                <p>Par {{ $testScenario->validator->name }}</p>
-                                                <p>Le {{ $testScenario->validated_at->format('d/m/Y à H:i') }}</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                @if ($testScenario->rejection_reason)
-                                    <div class="rounded-md bg-yellow-50 p-4">
-                                        <div class="flex">
-                                            <div class="flex-shrink-0">
-                                                <i class="h-5 w-5 text-yellow-400 fas fa-exclamation-triangle"></i>
-                                            </div>
-                                            <div class="ml-3">
-                                                <h3 class="text-sm font-medium text-yellow-800">Raison du rejet :</h3>
-                                                <div class="mt-2 text-sm text-yellow-700">
-                                                    <p>{{ $testScenario->rejection_reason }}</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                @endif
-                            @else
-                                <div class="rounded-md bg-yellow-50 p-4 mb-4">
-                                    <div class="flex">
-                                        <div class="flex-shrink-0">
-                                            <i class="h-5 w-5 text-yellow-400 fas fa-clock"></i>
-                                        </div>
-                                        <div class="ml-3">
-                                            <h3 class="text-sm font-medium text-yellow-800">En attente de validation
-                                            </h3>
-                                            <div class="mt-2 text-sm text-yellow-700">
-                                                <p>Ce scénario n'a pas encore été validé</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                @can('validate', $testScenario)
-                                    <div class="space-y-2">
-                                        <form method="POST"
-                                            action="{{ route('admin.scenarios.validate', $testScenario) }}">
-                                            @csrf
-                                            <button type="submit"
-                                                class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
-                                                onclick="return confirm('Valider ce scénario ?')">
-                                                <i class="fas fa-check mr-2"></i> Valider
-                                            </button>
-                                        </form>
-
-                                        <!-- Bouton de rejet avec modal -->
-                                        <div x-data="{ openRejectModal: false }">
-                                            <button @click="openRejectModal = true" type="button"
-                                                class="w-full flex justify-center py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
-                                                <i class="fas fa-times mr-2"></i> Rejeter
-                                            </button>
-
-                                            <!-- Modal de rejet -->
-                                            <div x-show="openRejectModal" class="fixed z-10 inset-0 overflow-y-auto"
-                                                aria-labelledby="modal-title" role="dialog" aria-modal="true">
-                                                <div
-                                                    class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-                                                    <!-- Fond flouté -->
-                                                    <div x-show="openRejectModal"
-                                                        x-transition:enter="ease-out duration-300"
-                                                        x-transition:enter-start="opacity-0"
-                                                        x-transition:enter-end="opacity-100"
-                                                        x-transition:leave="ease-in duration-200"
-                                                        x-transition:leave-start="opacity-100"
-                                                        x-transition:leave-end="opacity-0"
-                                                        class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"
-                                                        aria-hidden="true" @click="openRejectModal = false"></div>
-
-                                                    <!-- Contenu du modal -->
-                                                    <div x-show="openRejectModal"
-                                                        x-transition:enter="ease-out duration-300"
-                                                        x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                                                        x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
-                                                        x-transition:leave="ease-in duration-200"
-                                                        x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
-                                                        x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                                                        class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
-                                                        <form method="POST"
-                                                            action="{{ route('admin.scenarios.reject', $testScenario) }}">
-                                                            @csrf
-                                                            <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-                                                                <div class="sm:flex sm:items-start">
-                                                                    <div
-                                                                        class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
-                                                                        <i class="fas fa-times-circle text-red-600"></i>
-                                                                    </div>
-                                                                    <div
-                                                                        class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
-                                                                        <h3 class="text-lg leading-6 font-medium text-gray-900"
-                                                                            id="modal-title">
-                                                                            Rejeter le Scénario
-                                                                        </h3>
-                                                                        <div class="mt-2">
-                                                                            <div class="rounded-md bg-yellow-50 p-4 mb-4">
-                                                                                <div class="flex">
-                                                                                    <div class="flex-shrink-0">
-                                                                                        <i
-                                                                                            class="h-5 w-5 text-yellow-400 fas fa-exclamation-triangle"></i>
-                                                                                    </div>
-                                                                                    <div class="ml-3">
-                                                                                        <p class="text-sm text-yellow-700">
-                                                                                            Vous êtes sur le point de
-                                                                                            rejeter le scénario
-                                                                                            <strong>"{{ $testScenario->title }}"</strong>.
-                                                                                        </p>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                            <div class="mb-3">
-                                                                                <label for="rejection_reason"
-                                                                                    class="block text-sm font-medium text-gray-700">
-                                                                                    <strong>Raison du rejet <span
-                                                                                            class="text-red-500">*</span></strong>
-                                                                                </label>
-                                                                                <textarea
-                                                                                    class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                                                                                    id="rejection_reason" name="rejection_reason" rows="4" required
-                                                                                    placeholder="Expliquez pourquoi ce scénario est rejeté. Cette information sera visible par le créateur du scénario."></textarea>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                            <div
-                                                                class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-                                                                <button type="submit"
-                                                                    class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 sm:ml-3 sm:w-auto sm:text-sm">
-                                                                    <i class="fas fa-times mr-2"></i> Rejeter le scénario
-                                                                </button>
-                                                                <button @click="openRejectModal = false" type="button"
-                                                                    class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
-                                                                    Annuler
-                                                                </button>
-                                                            </div>
-                                                        </form>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                @endcan
-                            @endif
-                        </div>
-                    </div>
-
-                    <!-- Carte des métadonnées -->
-                    <div class="bg-white rounded-xl shadow border border-gray-200 overflow-hidden">
-                        <div class="border-b border-gray-200 px-6 py-4">
-                            <h6 class="font-semibold text-gray-900 flex items-center">
-                                <i class="fas fa-history mr-2 text-blue-600"></i>
-                                Historique
-                            </h6>
-                        </div>
-                        <div class="p-6">
-                            <div class="relative pl-8 space-y-6">
-                                <!-- Item Création -->
-                                <div class="relative pb-6">
-                                    <div class="absolute left-0 top-0 h-full w-0.5 bg-gray-200" aria-hidden="true">
-                                    </div>
-                                    <div class="relative flex space-x-3">
-                                        <div
-                                            class="h-8 w-8 rounded-full bg-blue-500 flex items-center justify-center ring-8 ring-white">
-                                            <i class="fas fa-plus text-white text-sm"></i>
-                                        </div>
-                                        <div class="min-w-0 flex-1 pt-1.5">
-                                            <h6 class="text-sm font-medium text-gray-900">Création</h6>
-                                            <p class="text-sm text-gray-500">
-                                                Par {{ $testScenario->creator->name }}
-                                            </p>
-                                            <p class="text-sm text-gray-500">
-                                                {{ $testScenario->created_at->format('d/m/Y à H:i') }}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Item Modification -->
-                                <div class="relative pb-6">
-                                    <div class="absolute left-0 top-0 h-full w-0.5 bg-gray-200" aria-hidden="true">
-                                    </div>
-                                    <div class="relative flex space-x-3">
-                                        <div
-                                            class="h-8 w-8 rounded-full bg-blue-400 flex items-center justify-center ring-8 ring-white">
-                                            <i class="fas fa-edit text-white text-sm"></i>
-                                        </div>
-                                        <div class="min-w-0 flex-1 pt-1.5">
-                                            <h6 class="text-sm font-medium text-gray-900">Dernière modification</h6>
-                                            <p class="text-sm text-gray-500">
-                                                {{ $testScenario->updated_at->format('d/m/Y à H:i') }}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                @if ($testScenario->validated_at)
-                                    <!-- Item Validation/Rejet -->
-                                    <div class="relative">
-                                        <div class="relative flex space-x-3">
-                                            <div
-                                                class="h-8 w-8 rounded-full {{ $testScenario->validation_status === 'validated' ? 'bg-green-500' : 'bg-red-500' }} flex items-center justify-center ring-8 ring-white">
-                                                <i
-                                                    class="fas {{ $testScenario->validation_status === 'validated' ? 'fa-check' : 'fa-times' }} text-white text-sm"></i>
-                                            </div>
-                                            <div class="min-w-0 flex-1 pt-1.5">
-                                                <h6 class="text-sm font-medium text-gray-900">
-                                                    {{ $testScenario->validation_status === 'validated' ? 'Validation' : 'Rejet' }}
-                                                </h6>
-                                                <p class="text-sm text-gray-500">
-                                                    Par {{ $testScenario->validator->name }}
-                                                </p>
-                                                <p class="text-sm text-gray-500">
-                                                    {{ $testScenario->validated_at->format('d/m/Y à H:i') }}
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Carte des actions rapides -->
-                    <div class="bg-white rounded-xl shadow border border-gray-200 overflow-hidden">
-                        <div class="border-b border-gray-200 px-6 py-4">
-                            <h6 class="font-semibold text-gray-900 flex items-center">
-                                <i class="fas fa-bolt mr-2 text-blue-600"></i>
-                                Actions Rapides
-                            </h6>
-                        </div>
-                        <div class="p-6">
-                            <div class="space-y-2">
-                                <a href="{{ route('admin.test-cases.create', ['scenario_id' => $testScenario->id]) }}"
-                                    class="w-full flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
-                                    <i class="fas fa-plus mr-2"></i> Nouveau cas de test
-                                </a>
-                                <a href="{{ route('admin.scenarios.edit', $testScenario) }}"
-                                    class="w-full flex items-center justify-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
-                                    <i class="fas fa-edit mr-2"></i> Modifier ce scénario
-                                </a>
-                                <a href="{{ route('admin.projects.show', $testScenario->project) }}"
-                                    class="w-full flex items-center justify-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
-                                    <i class="fas fa-folder mr-2"></i> Voir le projet
-                                </a>
-
-                                <!-- Bouton de suppression avec modal -->
-                                @can('delete', $testScenario)
-                                    <div x-data="{ openDeleteModal: false }">
-                                        <button @click="openDeleteModal = true" type="button"
-                                            class="w-full flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
-                                            <i class="fas fa-trash mr-2"></i> Supprimer
-                                        </button>
-
-                                        <!-- Modal de suppression -->
-                                        <div x-show="openDeleteModal" class="fixed z-10 inset-0 overflow-y-auto"
-                                            aria-labelledby="modal-title" role="dialog" aria-modal="true">
-                                            <div
-                                                class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-                                                <!-- Fond flouté -->
-                                                <div x-show="openDeleteModal" x-transition:enter="ease-out duration-300"
-                                                    x-transition:enter-start="opacity-0"
-                                                    x-transition:enter-end="opacity-100"
-                                                    x-transition:leave="ease-in duration-200"
-                                                    x-transition:leave-start="opacity-100"
-                                                    x-transition:leave-end="opacity-0"
-                                                    class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"
-                                                    aria-hidden="true" @click="openDeleteModal = false"></div>
-
-                                                <!-- Contenu du modal -->
-                                                <div x-show="openDeleteModal" x-transition:enter="ease-out duration-300"
-                                                    x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                                                    x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
-                                                    x-transition:leave="ease-in duration-200"
-                                                    x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
-                                                    x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                                                    class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
-                                                    <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-                                                        <div class="sm:flex sm:items-start">
-                                                            <div
-                                                                class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
-                                                                <i class="fas fa-exclamation-triangle text-red-600"></i>
-                                                            </div>
-                                                            <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
-                                                                <h3 class="text-lg leading-6 font-medium text-gray-900"
-                                                                    id="modal-title">
-                                                                    Confirmer la suppression
-                                                                </h3>
-                                                                <div class="mt-2">
-                                                                    <p class="text-sm text-gray-500">
-                                                                        Êtes-vous sûr de vouloir supprimer définitivement le
-                                                                        scénario
-                                                                        <strong>"{{ $testScenario->title }}"</strong> ?
-                                                                    </p>
-                                                                    <p class="text-sm text-red-600 mt-2">
-                                                                        Cette action supprimera également tous les cas de
-                                                                        test associés.
-                                                                    </p>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-                                                        <form method="POST"
-                                                            action="{{ route('admin.scenarios.destroy', $testScenario) }}">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <button type="submit"
-                                                                class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 sm:ml-3 sm:w-auto sm:text-sm">
-                                                                <i class="fas fa-trash mr-2"></i> Supprimer
-                                                            </button>
-                                                        </form>
-                                                        <button @click="openDeleteModal = false" type="button"
-                                                            class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
-                                                            Annuler
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                @endcan
-                            </div>
-                        </div>
-                    </div>
+                <div class="px-6 py-4 bg-gray-50 flex justify-end space-x-3">
+                    <button type="button" onclick="closeRejectModal()"
+                        class="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                        Annuler
+                    </button>
+                    <button type="submit"
+                        class="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700">
+                        Rejeter
+                    </button>
                 </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- Modal de suppression --}}
+    <div id="deleteModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Supprimer le scénario</h3>
+            </div>
+            <div class="px-6 py-4">
+                <p class="text-gray-700">Êtes-vous sûr de vouloir supprimer le scénario <strong>"{{ $testScenario->title }}"</strong> ?</p>
+                <p class="text-red-600 text-sm mt-2">Cette action est irréversible.</p>
+            </div>
+            <div class="px-6 py-4 bg-gray-50 flex justify-end space-x-3">
+                <button type="button" onclick="closeDeleteModal()"
+                    class="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                    Annuler
+                </button>
+                <form action="{{ route(auth()->user()->isAdmin() ? 'admin.scenarios.destroy' : 'manager.scenarios.destroy', $testScenario) }}" 
+                      method="POST" class="inline">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit"
+                        class="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700">
+                        Supprimer
+                    </button>
+                </form>
             </div>
         </div>
     </div>
 
     @push('scripts')
-        <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+        <script>
+            function openRejectModal() {
+                document.getElementById('rejectModal').classList.remove('hidden');
+                document.getElementById('rejectModal').classList.add('flex');
+            }
+
+            function closeRejectModal() {
+                document.getElementById('rejectModal').classList.add('hidden');
+                document.getElementById('rejectModal').classList.remove('flex');
+            }
+
+            function openDeleteModal() {
+                document.getElementById('deleteModal').classList.remove('hidden');
+                document.getElementById('deleteModal').classList.add('flex');
+            }
+
+            function closeDeleteModal() {
+                document.getElementById('deleteModal').classList.add('hidden');
+                document.getElementById('deleteModal').classList.remove('flex');
+            }
+
+            // Fermer les modals avec Escape
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeRejectModal();
+                    closeDeleteModal();
+                }
+            });
+
+            // Fermer les modals en cliquant à l'extérieur
+            document.getElementById('rejectModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeRejectModal();
+                }
+            });
+
+            document.getElementById('deleteModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeDeleteModal();
+                }
+            });
+        </script>
     @endpush
 </x-app-layout>

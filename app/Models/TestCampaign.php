@@ -300,4 +300,46 @@ class TestCampaign extends Model
             'status' => self::STATUS_CANCELLED,
         ]);
     }
+    /**
+     * Assignations spécifiques testeur -> cas de test pour cette campagne
+     */
+    public function testCaseAssignments()
+    {
+        return $this->hasMany(TestCaseAssignment::class, 'campaign_id');
+    }
+
+    /**
+     * Récupérer les testeurs assignés à un cas de test spécifique
+     */
+    public function getAssignedTestersForTestCase($testCaseId)
+    {
+        return $this->testCaseAssignments()
+            ->where('test_case_id', $testCaseId)
+            ->with('user')
+            ->get()
+            ->pluck('user');
+    }
+
+    /**
+     * Récupérer les cas de test assignés à un testeur spécifique
+     */
+    public function getAssignedTestCasesForTester($userId)
+    {
+        return $this->testCaseAssignments()
+            ->where('user_id', $userId)
+            ->with('testCase')
+            ->get()
+            ->pluck('testCase');
+    }
+
+    /**
+     * Vérifier si un testeur est assigné à un cas de test
+     */
+    public function isTesterAssignedToTestCase($userId, $testCaseId): bool
+    {
+        return $this->testCaseAssignments()
+            ->where('user_id', $userId)
+            ->where('test_case_id', $testCaseId)
+            ->exists();
+    }
 }

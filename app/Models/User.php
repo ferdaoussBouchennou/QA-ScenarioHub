@@ -95,8 +95,8 @@ class User extends Authenticatable
     public function assignedCampaigns()
     {
         return $this->belongsToMany(TestCampaign::class, 'campaign_testers')
-                    ->withPivot('assigned_at', 'assigned_by')
-                    ->withTimestamps();
+            ->withPivot('assigned_at', 'assigned_by')
+            ->withTimestamps();
     }
 
     public function reportedBugs()
@@ -255,5 +255,33 @@ class User extends Authenticatable
     public function scopeAdmins($query)
     {
         return $query->where('role', self::ROLE_ADMIN);
+    }
+    /**
+     * Assignations de cas de test pour ce testeur
+     */
+    public function testCaseAssignments()
+    {
+        return $this->hasMany(TestCaseAssignment::class, 'user_id');
+    }
+
+    /**
+     * Cas de test assignés à ce testeur dans une campagne donnée
+     */
+    public function assignedTestCasesInCampaign($campaignId)
+    {
+        return $this->testCaseAssignments()
+            ->where('campaign_id', $campaignId)
+            ->with('testCase')
+            ->get()
+            ->pluck('testCase');
+    }
+
+    /**
+     * Campagnes où ce testeur a des assignations
+     */
+    public function campaignsWithAssignments()
+    {
+        return $this->belongsToMany(TestCampaign::class, 'campaign_test_case_assignments', 'user_id', 'campaign_id')
+            ->distinct();
     }
 }

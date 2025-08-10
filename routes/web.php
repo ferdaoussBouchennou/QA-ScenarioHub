@@ -2,7 +2,7 @@
 // routes/web.php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Manager\TesterController;
+use App\Http\Controllers\ChatbotController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\WelcomeController;
@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\TestCampaignController;
 use App\Http\Controllers\TestScenarioController;
 use App\Http\Controllers\TestExecutionController;
+use App\Http\Controllers\Manager\TesterController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Manager\ManagerDashboardController;
 use App\Http\Controllers\Testeur\TesteurDashboardController;
@@ -282,6 +283,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/test-executions/{execution}/export', [TestExecutionController::class, 'export'])->name('test-executions.export');
 });
 
+ // Routes du chatbot
+    Route::get('/chatbot', [App\Http\Controllers\ChatbotController::class, 'index'])->name('chatbot.index');
+    Route::post('/chatbot/ask', [App\Http\Controllers\ChatbotController::class, 'ask'])->name('chatbot.ask');
+    Route::get('/chatbot/suggestions', [App\Http\Controllers\ChatbotController::class, 'suggestions'])->name('chatbot.suggestions');
 
 // Route pour télécharger les exports
 Route::middleware(['auth', 'verified'])->get('/downloads/{file}', function ($file) {

@@ -19,6 +19,8 @@ return new class extends Migration
             $table->timestamp('executed_at');
             $table->enum('status', ['passed', 'failed', 'blocked', 'skipped']);
             $table->text('notes')->nullable();
+            $table->integer('execution_time')->nullable(); // en secondes
+            $table->text('environment_info')->nullable();
             $table->timestamps();
 
             // Index pour améliorer les performances

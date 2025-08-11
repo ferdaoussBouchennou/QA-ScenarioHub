@@ -112,7 +112,7 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
 
     // Gestion des campagnes de test
     Route::get('campaigns', [TestCampaignController::class, 'index'])->name('campaigns.index');
-    
+
     Route::get('campaigns/{campaign}/export', [TestCampaignController::class, 'export'])->name('campaigns.export');
     Route::post('campaigns/{campaign}/close', [TestCampaignController::class, 'close'])->name('campaigns.close');
     Route::post('campaigns/{campaign}/start', [TestCampaignController::class, 'start'])->name('campaigns.start');
@@ -122,13 +122,13 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
     Route::get('campaigns/{campaign}/edit', [TestCampaignController::class, 'edit'])->name('campaigns.edit');
     Route::put('campaigns/{campaign}', [TestCampaignController::class, 'update'])->name('campaigns.update');
     Route::delete('campaigns/{campaign}', [TestCampaignController::class, 'destroy'])->name('campaigns.destroy');
-    
+
     Route::get('campaigns/get-test-cases', [TestCampaignController::class, 'getProjectTestCases'])
-         ->name('campaigns.get-test-cases');
+        ->name('campaigns.get-test-cases');
     Route::post('campaigns/{campaign}/add-test-cases', [TestCampaignController::class, 'addTestCases'])->name('campaigns.add-test-cases');
     Route::delete('campaigns/{campaign}/remove-test-case/{testCase}', [TestCampaignController::class, 'removeTestCase'])
         ->name('campaigns.remove-test-case');
-    
+
 
 
     // Gestion des exécutions de test
@@ -198,22 +198,22 @@ Route::middleware(['auth', 'verified', 'role:manager'])->prefix('manager')->name
     Route::delete('test-cases/{testCase}/steps/{testStep}', [TestStepController::class, 'destroy'])->name('test-steps.destroy');
 
     // Gestion des campagnes pour les managers
-Route::get('/campaigns', [TestCampaignController::class, 'index'])->name('campaigns.index');
-Route::get('campaigns/{campaign}/export', [TestCampaignController::class, 'export'])->name('campaigns.export');
-Route::get('/campaigns/create', [TestCampaignController::class, 'create'])->name('campaigns.create');
-Route::post('/campaigns', [TestCampaignController::class, 'store'])->name('campaigns.store');
-Route::get('/campaigns/{campaign}', [TestCampaignController::class, 'show'])->name('campaigns.show');
-Route::get('/campaigns/{campaign}/edit', [TestCampaignController::class, 'edit'])->name('campaigns.edit');
-Route::put('/campaigns/{campaign}', [TestCampaignController::class, 'update'])->name('campaigns.update');
-Route::delete('/campaigns/{campaign}', [TestCampaignController::class, 'destroy'])->name('campaigns.destroy');
+    Route::get('/campaigns', [TestCampaignController::class, 'index'])->name('campaigns.index');
+    Route::get('campaigns/{campaign}/export', [TestCampaignController::class, 'export'])->name('campaigns.export');
+    Route::get('/campaigns/create', [TestCampaignController::class, 'create'])->name('campaigns.create');
+    Route::post('/campaigns', [TestCampaignController::class, 'store'])->name('campaigns.store');
+    Route::get('/campaigns/{campaign}', [TestCampaignController::class, 'show'])->name('campaigns.show');
+    Route::get('/campaigns/{campaign}/edit', [TestCampaignController::class, 'edit'])->name('campaigns.edit');
+    Route::put('/campaigns/{campaign}', [TestCampaignController::class, 'update'])->name('campaigns.update');
+    Route::delete('/campaigns/{campaign}', [TestCampaignController::class, 'destroy'])->name('campaigns.destroy');
 
-// Routes pour la gestion des assignations
-Route::post('/campaigns/{campaign}/assignments', [TestCampaignController::class, 'updateAssignments'])->name('campaigns.updateAssignments');
-Route::delete('/campaigns/{campaign}/assignments/{testCase}/users/{user}', [TestCampaignController::class, 'removeAssignment'])->name('campaigns.removeAssignment');
+    // Routes pour la gestion des assignations
+    Route::post('/campaigns/{campaign}/assignments', [TestCampaignController::class, 'updateAssignments'])->name('campaigns.updateAssignments');
+    Route::delete('/campaigns/{campaign}/assignments/{testCase}/users/{user}', [TestCampaignController::class, 'removeAssignment'])->name('campaigns.removeAssignment');
 
-// Routes pour les actions de statut des campagnes
-Route::post('/campaigns/{campaign}/start', [TestCampaignController::class, 'start'])->name('campaigns.start');
-Route::post('/campaigns/{campaign}/close', [TestCampaignController::class, 'close'])->name('campaigns.close');
+    // Routes pour les actions de statut des campagnes
+    Route::post('/campaigns/{campaign}/start', [TestCampaignController::class, 'start'])->name('campaigns.start');
+    Route::post('/campaigns/{campaign}/close', [TestCampaignController::class, 'close'])->name('campaigns.close');
 });
 
 // Routes TESTEUR
@@ -226,7 +226,7 @@ Route::middleware(['auth', 'verified', 'role:testeur_junior'])->prefix('testeur'
     Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('projects.show');
 
     // Scénarios assignés
-    
+
     Route::get('/scenarios', [TestScenarioController::class, 'index'])->name('scenarios.index');
     Route::get('/scenarios/create', [TestScenarioController::class, 'create'])->name('scenarios.create');
     Route::get('/scenarios/{scenario}', [TestScenarioController::class, 'show'])->name('scenarios.show');
@@ -239,10 +239,19 @@ Route::middleware(['auth', 'verified', 'role:testeur_junior'])->prefix('testeur'
     Route::put('test-cases/{testCase}', [TestCaseController::class, 'update'])->name('test-cases.update');
     Route::delete('test-cases/{testCase}', [TestCaseController::class, 'destroy'])->name('test-cases.destroy');
 
-    // Exécution des tests
-    Route::get('/execute', [TesteurDashboardController::class, 'executeIndex'])->name('execute.index');
-    Route::get('/execute/{scenario}', [TesteurDashboardController::class, 'executeScenario'])->name('execute.scenario');
-    Route::post('/execute/{scenario}', [TesteurDashboardController::class, 'submitExecution'])->name('execute.submit');
+    // Campagnes de test
+    Route::get('/campaigns', [TestCampaignController::class, 'index'])->name('campaigns.index');
+    Route::get('/campaigns/{campaign}', [TestCampaignController::class, 'show'])->name('campaigns.show');
+    
+    // Exécutions de tests
+    
+        Route::get('/executions', [TestExecutionController::class, 'index'])->name('executions.index');
+        Route::get('/executions/create', [TestExecutionController::class, 'create'])->name('executions.create');
+        Route::post('/executions', [TestExecutionController::class, 'store'])->name('executions.store');
+        Route::get('/executions/{execution}', [TestExecutionController::class, 'show'])->name('executions.show');
+        Route::get('/executions/{execution}/edit', [TestExecutionController::class, 'edit'])->name('executions.edit');
+        Route::put('/executions/{execution}', [TestExecutionController::class, 'update'])->name('executions.update');
+    
 
     // Résultats des tests
     Route::get('/results', [TesteurDashboardController::class, 'results'])->name('results.index');
@@ -256,12 +265,7 @@ Route::middleware(['auth', 'verified', 'role:manager,admin'])->group(function ()
     Route::delete('/projects/{project}/unassign-user', [ProjectController::class, 'unassignUser'])->name('projects.unassign-user');
 });
 
-// Routes SCÉNARIOS DE TEST (Manager + Admin)
-Route::middleware(['auth', 'verified', 'role:manager,admin'])->group(function () {
-    Route::resource('test-scenarios', TestScenarioController::class);
-    Route::post('/test-scenarios/{scenario}/duplicate', [TestScenarioController::class, 'duplicate'])->name('test-scenarios.duplicate');
-    Route::post('/test-scenarios/generate', [TestScenarioController::class, 'generate'])->name('test-scenarios.generate');
-});
+
 
 // Routes CAMPAGNES DE TEST (Manager + Admin)
 Route::middleware(['auth', 'verified', 'role:manager,admin'])->group(function () {
@@ -283,10 +287,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/test-executions/{execution}/export', [TestExecutionController::class, 'export'])->name('test-executions.export');
 });
 
- // Routes du chatbot
-    Route::get('/chatbot', [App\Http\Controllers\ChatbotController::class, 'index'])->name('chatbot.index');
-    Route::post('/chatbot/ask', [App\Http\Controllers\ChatbotController::class, 'ask'])->name('chatbot.ask');
-    Route::get('/chatbot/suggestions', [App\Http\Controllers\ChatbotController::class, 'suggestions'])->name('chatbot.suggestions');
+// Routes du chatbot
+Route::get('/chatbot', [App\Http\Controllers\ChatbotController::class, 'index'])->name('chatbot.index');
+Route::post('/chatbot/ask', [App\Http\Controllers\ChatbotController::class, 'ask'])->name('chatbot.ask');
+Route::get('/chatbot/suggestions', [App\Http\Controllers\ChatbotController::class, 'suggestions'])->name('chatbot.suggestions');
 
 // Route pour télécharger les exports
 Route::middleware(['auth', 'verified'])->get('/downloads/{file}', function ($file) {

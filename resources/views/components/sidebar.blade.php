@@ -33,7 +33,7 @@
                     <span class="text-xs text-slate-500">Gestion de projets</span>
                 </div>
             @else
-                <div class="w-11 h-11 rounded-lg bg-blue-800 flex items-center justify-center text-white text-lg">
+                <div class="w-11 h-11 rounded-lg bg-blue-700 flex items-center justify-center text-white text-lg">
                     <i class="fas fa-user-check"></i>
                 </div>
                 <div>
@@ -119,7 +119,7 @@
                         <span class="flex-1">Assistant AI</span>
                         <div class="ml-auto">
                             <span
-                                class="inline-flex items-center px-2 py-1 bg-emerald-500 text-white rounded-full text-xs font-semibold uppercase">Nouveau</span>
+                                class="inline-flex items-center px-2 py-1 bg-emerald-500 text-white rounded-full text-xs font-semibold ">Nouveau</span>
                         </div>
                     </a>
                 </li>
@@ -198,7 +198,7 @@
                         <span class="flex-1">Assistant AI</span>
                         <div class="ml-auto">
                             <span
-                                class="inline-flex items-center px-2 py-1 bg-emerald-500 text-white rounded-full text-xs font-semibold uppercase">Nouveau</span>
+                                class="inline-flex items-center px-2 py-1 bg-emerald-500 text-white rounded-full text-xs font-semibold ">Nouveau</span>
                         </div>
                     </a>
                 </li>
@@ -242,8 +242,20 @@
                     </a>
                 </li>
                 <li>
+                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 {{ request()->routeIs('testeur.campaigns.*') ? 'bg-gradient-to-r from-blue-800 to-purple-800 text-white' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}"
+                        href="{{ route('testeur.campaigns.index') }}">
+                        <div class="w-5 h-5 mr-3 flex items-center justify-center">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <span class="flex-1">Campagnes de test</span>
+                        <div class="ml-auto text-xs opacity-0 group-hover:opacity-100 transition-opacity">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </a>
+                </li>
+                <li>
                     <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 {{ request()->routeIs('testeur.execute*') ? 'bg-gradient-to-r from-blue-800 to-purple-800 text-white' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}"
-                        href="{{ route('testeur.execute.index') }}">
+                        href="{{ route('testeur.executions.index') }}">
                         <div class="w-5 h-5 mr-3 flex items-center justify-center">
                             <i class="fas fa-play-circle"></i>
                         </div>
@@ -265,20 +277,6 @@
                         </div>
                     </a>
                 </li>
-
-                <li>
-                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 text-slate-500 hover:text-slate-900 hover:bg-slate-50"
-                        href="#">
-                        <div class="w-5 h-5 mr-3 flex items-center justify-center">
-                            <i class="fas fa-bell"></i>
-                        </div>
-                        <span class="flex-1">Notifications</span>
-                        <div class="ml-auto">
-                            <span
-                                class="inline-flex items-center justify-center w-5 h-5 bg-slate-500 text-white rounded-full text-xs font-semibold"></span>
-                        </div>
-                    </a>
-                </li>
                 <li>
                     <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 {{ request()->routeIs('chatbot.index') ? 'bg-gradient-to-r from-blue-800 to-purple-800 text-white' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}"
                         
@@ -289,7 +287,7 @@
                         <span class="flex-1">Assistant AI</span>
                         <div class="ml-auto">
                             <span
-                                class="inline-flex items-center px-2 py-1 bg-emerald-500 text-white rounded-full text-xs font-semibold uppercase">Nouveau</span>
+                                class="inline-flex items-center px-2 py-1 bg-emerald-500 text-white rounded-full text-xs font-semibold ">Nouveau</span>
                         </div>
                     </a>
                 </li>

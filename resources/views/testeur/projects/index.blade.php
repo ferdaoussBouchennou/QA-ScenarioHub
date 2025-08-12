@@ -4,7 +4,7 @@
             
             {{-- Header --}}
             <div class="bg-white rounded-xl shadow-md border border-gray-200 mb-6 overflow-hidden">
-                <div class="bg-gradient-to-r from-blue-800 to-indigo-800 px-6 py-8">
+                <div class="bg-gradient-to-r from-indigo-800 to-purple-800 px-6 py-8">
                     <div class="flex flex-col md:flex-row justify-between items-start gap-4">
                         <div class="text-white">
                             <h1 class="text-2xl font-bold mb-2 flex items-center">
@@ -91,7 +91,7 @@
             <div class="bg-white rounded-lg shadow-sm border border-gray-200 mb-6">
                 <div class="p-6">
                     <div class="flex items-center mb-4">
-                        <div class="w-6 h-6 bg-blue-600 rounded-lg flex items-center justify-center mr-2">
+                        <div class="w-6 h-6 bg-indigo-600 rounded-lg flex items-center justify-center mr-2">
                             <i class="fas fa-filter text-white text-xs"></i>
                         </div>
                         <h3 class="text-base font-semibold text-gray-800">Filtres & Recherche</h3>
@@ -104,7 +104,7 @@
                                     <i class="fas fa-search text-gray-400"></i>
                                 </div>
                                 <input type="text" name="search"
-                                    class="block w-full pl-10 pr-4 py-2 bg-white border border-gray-300 rounded-lg focus:ring-1 focus:ring-blue-500 focus:border-blue-500 text-gray-900 placeholder-gray-400"
+                                    class="block w-full pl-10 pr-4 py-2 bg-white border border-gray-300 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 text-gray-900 placeholder-gray-400"
                                     placeholder="Rechercher..." 
                                     value="{{ request('search') }}">
                             </div>
@@ -112,7 +112,7 @@
 
                         <div class="md:w-48">
                             <select name="status"
-                                class="block w-full px-4 py-2 bg-white border border-gray-300 rounded-lg focus:ring-1 focus:ring-blue-500 focus:border-blue-500 text-gray-900">
+                                class="block w-full px-4 py-2 bg-white border border-gray-300 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 text-gray-900">
                                 <option value="">Tous les statuts</option>
                                 <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Actif</option>
                                 <option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>En pause</option>
@@ -122,7 +122,7 @@
 
                         <div class="flex gap-2">
                             <button type="submit"
-                                class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2 rounded-lg transition-colors flex items-center shadow-sm">
+                                class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-4 py-2 rounded-lg transition-colors flex items-center shadow-sm">
                                 <i class="fas fa-search mr-2"></i>
                                 Rechercher
                             </button>
@@ -142,11 +142,11 @@
             <div class="bg-white rounded-lg shadow-sm border border-gray-200">
                 <div class="px-6 py-4 border-b border-gray-200">
                     <h2 class="text-xl font-bold text-gray-800 flex items-center">
-                        <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center mr-3">
+                        <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center mr-3">
                             <i class="fas fa-project-diagram text-white text-sm"></i>
                         </div>
                         Mes Projets 
-                        <span class="ml-2 bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full text-xs font-medium">{{ $projects->total() }}</span>
+                        <span class="ml-2 bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full text-xs font-medium">{{ $projects->total() }}</span>
                     </h2>
                 </div>
 
@@ -157,7 +157,7 @@
                                 <div class="flex-1">
                                     <div class="flex items-start gap-4">
                                         <div class="relative">
-                                            <div class="w-12 h-12 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold shadow-sm">
+                                            <div class="w-12 h-12 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold shadow-sm">
                                                 {{ strtoupper(substr($project->name, 0, 2)) }}
                                             </div>
                                         </div>
@@ -166,7 +166,7 @@
                                             <div class="flex items-center gap-2 mb-2">
                                                 <h3 class="text-lg font-bold text-gray-800">{{ $project->name }}</h3>
                                                 @if($project->version)
-                                                    <span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full text-xs font-medium">
+                                                    <span class="bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full text-xs font-medium">
                                                         v{{ $project->version }}
                                                     </span>
                                                 @endif
@@ -186,7 +186,7 @@
                                             
                                             <div class="flex flex-wrap items-center gap-2 text-xs text-gray-600">
                                                 <span class="flex items-center bg-gray-50 rounded px-2 py-1">
-                                                    <i class="fas fa-calendar-plus mr-1 text-blue-500"></i>
+                                                    <i class="fas fa-calendar-plus mr-1 text-indigo-500"></i>
                                                     Assigné le {{ ($project->pivot && $project->pivot->joined_at) ? \Carbon\Carbon::parse($project->pivot->joined_at)->format('d/m/Y') : $project->created_at->format('d/m/Y') }}
                                                 </span>
                                                 @if($project->start_date)
@@ -221,7 +221,7 @@
 
                                     <div class="flex gap-3">
                                         <div class="text-center">
-                                            <div class="text-sm font-bold text-blue-800">{{ $project->test_scenarios_count ?? $project->testScenarios->count() }}</div>
+                                            <div class="text-sm font-bold text-indigo-800">{{ $project->test_scenarios_count ?? $project->testScenarios->count() }}</div>
                                             <div class="text-xs text-gray-500">Scénarios</div>
                                         </div>
                                         <div class="text-center">
@@ -232,12 +232,12 @@
 
                                     <div class="flex gap-2">
                                         <a href="{{ route('testeur.projects.show', $project->id) }}"
-                                            class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium flex items-center shadow-sm">
+                                            class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium flex items-center shadow-sm">
                                             <i class="fas fa-eye mr-1"></i>Détails
                                         </a>
                                         @if($project->test_scenarios_count > 0)
                                             <a href="{{ route('testeur.scenarios.index', ['project' => $project->id]) }}"
-                                                class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium flex items-center shadow-sm">
+                                                class="bg-purple-600 hover:bg-purple-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium flex items-center shadow-sm">
                                                 <i class="fas fa-tasks mr-1"></i>Scénarios
                                             </a>
                                         @endif

@@ -2,6 +2,7 @@
 // routes/web.php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\BugController;
 use App\Http\Controllers\ChatbotController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
@@ -228,6 +229,7 @@ Route::middleware(['auth', 'verified', 'role:testeur_junior'])->prefix('testeur'
     // Scénarios assignés
 
     Route::get('/scenarios', [TestScenarioController::class, 'index'])->name('scenarios.index');
+    Route::get('campaigns/{campaign}/export', [TestCampaignController::class, 'export'])->name('campaigns.export');
     Route::get('/scenarios/create', [TestScenarioController::class, 'create'])->name('scenarios.create');
     Route::get('/scenarios/{scenario}', [TestScenarioController::class, 'show'])->name('scenarios.show');
 
@@ -242,16 +244,21 @@ Route::middleware(['auth', 'verified', 'role:testeur_junior'])->prefix('testeur'
     // Campagnes de test
     Route::get('/campaigns', [TestCampaignController::class, 'index'])->name('campaigns.index');
     Route::get('/campaigns/{campaign}', [TestCampaignController::class, 'show'])->name('campaigns.show');
-    
+
     // Exécutions de tests
-    
-        Route::get('/executions', [TestExecutionController::class, 'index'])->name('executions.index');
-        Route::get('/executions/create', [TestExecutionController::class, 'create'])->name('executions.create');
-        Route::post('/executions', [TestExecutionController::class, 'store'])->name('executions.store');
-        Route::get('/executions/{execution}', [TestExecutionController::class, 'show'])->name('executions.show');
-        Route::get('/executions/{execution}/edit', [TestExecutionController::class, 'edit'])->name('executions.edit');
-        Route::put('/executions/{execution}', [TestExecutionController::class, 'update'])->name('executions.update');
-    
+
+    Route::get('/executions', [TestExecutionController::class, 'index'])->name('executions.index');
+    Route::get('executions/export', [TestExecutionController::class, 'export'])
+        ->name('executions.export');
+
+    Route::get('/executions/create', [TestExecutionController::class, 'create'])->name('executions.create');
+    Route::post('/executions', [TestExecutionController::class, 'store'])->name('executions.store');
+    Route::get('/executions/{execution}', [TestExecutionController::class, 'show'])->name('executions.show');
+    Route::get('/executions/{execution}/edit', [TestExecutionController::class, 'edit'])->name('executions.edit');
+    Route::put('/executions/{execution}', [TestExecutionController::class, 'update'])->name('executions.update');
+
+    Route::post('/bugs', [BugController::class, 'store'])->name('bugs.store');
+
 
     // Résultats des tests
     Route::get('/results', [TesteurDashboardController::class, 'results'])->name('results.index');

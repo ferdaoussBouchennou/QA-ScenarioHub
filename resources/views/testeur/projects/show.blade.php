@@ -1,422 +1,411 @@
 <x-app-layout>
-    <div class="bg-gradient-to-br from-blue-50 to-blue-100 min-h-screen p-4">
+    <div class="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 min-h-screen p-4">
         <div class="max-w-7xl mx-auto">
             
-            {{-- Breadcrumb --}}
-            <nav class="flex mb-6" aria-label="Breadcrumb">
-                <ol class="inline-flex items-center space-x-1 md:space-x-3">
-                    <li class="inline-flex items-center">
-                        <a href="{{ route('testeur.projects.index') }}" class="inline-flex items-center text-blue-700 hover:text-blue-800 font-medium">
-                            <i class="fas fa-home mr-2"></i>
-                            Mes Projets
-                        </a>
-                    </li>
-                    <li>
-                        <div class="flex items-center">
-                            <i class="fas fa-chevron-right text-blue-400 mx-2"></i>
-                            <span class="text-blue-600 font-medium">{{ $project->name }}</span>
-                        </div>
-                    </li>
-                </ol>
-            </nav>
-
-            {{-- Header du projet --}}
-            <div class="bg-white rounded-2xl shadow-xl border border-blue-200 mb-6 overflow-hidden">
-                <div class="bg-gradient-to-r from-blue-800 to-blue-600 px-6 py-8">
-                    <div class="flex flex-col lg:flex-row justify-between items-start gap-4">
-                        <div class="flex items-start gap-4 text-white">
-                            {{-- Avatar du projet --}}
-                            <div class="w-20 h-20 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-white font-bold text-2xl">
-                                {{ strtoupper(substr($project->name, 0, 2)) }}
-                            </div>
+            {{-- Header avec breadcrumb --}}
+            <div class="bg-white rounded-xl shadow-md border border-gray-200 mb-6 overflow-hidden">
+                <div class="bg-gradient-to-r from-indigo-800 to-purple-800 px-6 py-8">
+                    <div class="flex flex-col md:flex-row justify-between items-start gap-4">
+                        <div class="text-white">
+                            {{-- Breadcrumb --}}
+                            <nav class="mb-4">
+                                <ol class="flex items-center space-x-2 text-blue-200 text-sm">
+                                    <li>
+                                        <a href="{{ route('testeur.projects.index') }}" class="hover:text-white transition-colors">
+                                            <i class="fas fa-home mr-1"></i>Mes Projets
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <i class="fas fa-chevron-right text-xs"></i>
+                                    </li>
+                                    <li class="text-white font-medium">{{ $project->name }}</li>
+                                </ol>
+                            </nav>
                             
-                            <div>
-                                <div class="flex items-center gap-3 mb-2">
-                                    <h1 class="text-3xl font-bold">{{ $project->name }}</h1>
+                            <div class="flex items-center mb-3">
+                                <div class="w-16 h-16 rounded-xl bg-white/20 flex items-center justify-center mr-4 text-xl font-bold">
+                                    {{ strtoupper(substr($project->name, 0, 2)) }}
+                                </div>
+                                <div>
+                                    <h1 class="text-3xl font-bold mb-1">{{ $project->name }}</h1>
                                     @if($project->version)
                                         <span class="bg-white/20 text-white px-3 py-1 rounded-full text-sm font-medium">
-                                            v{{ $project->version }}
+                                            Version {{ $project->version }}
                                         </span>
                                     @endif
                                 </div>
-                                @if($project->description)
-                                    <p class="text-blue-100 text-lg mb-3">{{ $project->description }}</p>
-                                @endif
-                                
-                                {{-- Manager du projet --}}
-                                <div class="flex items-center gap-2">
-                                    <div class="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
-                                        <i class="fas fa-user text-white text-sm"></i>
-                                    </div>
-                                    <span class="text-blue-100">Manager: <span class="font-semibold text-white">{{ $project->creator->name }}</span></span>
-                                </div>
                             </div>
+                            
+                            @if($project->description)
+                                <p class="text-blue-100 text-base leading-relaxed max-w-3xl">
+                                    {{ $project->description }}
+                                </p>
+                            @endif
                         </div>
-
-                        {{-- Statut du projet --}}
-                        <div class="flex flex-col items-end gap-3">
+                        
+                        <div class="flex flex-col gap-3">
                             @switch($project->status)
                                 @case('active')
-                                    <span class="bg-green-500 text-white px-4 py-2 rounded-full text-sm font-medium flex items-center">
-                                        <i class="fas fa-check-circle mr-2"></i>Projet Actif
-                                    </span>
+                                    <div class="bg-green-500/20 text-green-100 px-4 py-2 rounded-lg flex items-center border border-green-400/30">
+                                        <div class="w-3 h-3 bg-green-400 rounded-full mr-2"></div>
+                                        <span class="font-medium">Projet Actif</span>
+                                    </div>
                                     @break
                                 @case('inactive')
-                                    <span class="bg-amber-500 text-white px-4 py-2 rounded-full text-sm font-medium flex items-center">
-                                        <i class="fas fa-pause-circle mr-2"></i>En Pause
-                                    </span>
+                                    <div class="bg-amber-500/20 text-amber-100 px-4 py-2 rounded-lg flex items-center border border-amber-400/30">
+                                        <i class="fas fa-pause mr-2"></i>
+                                        <span class="font-medium">En Pause</span>
+                                    </div>
                                     @break
                                 @case('archived')
-                                    <span class="bg-gray-500 text-white px-4 py-2 rounded-full text-sm font-medium flex items-center">
-                                        <i class="fas fa-archive mr-2"></i>Archivé
-                                    </span>
+                                    <div class="bg-gray-500/20 text-gray-100 px-4 py-2 rounded-lg flex items-center border border-gray-400/30">
+                                        <i class="fas fa-archive mr-2"></i>
+                                        <span class="font-medium">Archivé</span>
+                                    </div>
                                     @break
                             @endswitch
                             
-                            <span class="bg-white/20 text-white px-3 py-1 rounded-full text-sm">
-                                <i class="fas fa-calendar mr-2"></i>Assigné le {{ ($project->pivot && $project->pivot->joined_at) ? \Carbon\Carbon::parse($project->pivot->joined_at)->format('d/m/Y') : $project->created_at->format('d/m/Y') }}
-                            </span>
+                            <div class="bg-white/10 rounded-lg px-4 py-3 text-white border border-white/20">
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center mr-2">
+                                        <i class="fas fa-user-check"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-sm">Testeur Assigné</div>
+                                        <div class="text-blue-100 text-xs">Mon rôle</div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            {{-- Métriques rapides --}}
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            {{-- Statistiques du projet --}}
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                 <!-- Scénarios de test -->
-                <div class="bg-white rounded-xl p-6 shadow-lg border border-blue-200">
+                <div class="bg-white rounded-lg p-4 shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
                     <div class="flex items-center justify-between">
                         <div>
-                            <p class="text-blue-600 text-sm font-medium uppercase tracking-wide">Scénarios</p>
-                            <p class="text-3xl font-bold text-blue-800 mt-2">{{ $project->testScenarios->count() }}</p>
+                            <p class="text-gray-600 text-xs font-medium uppercase tracking-wider mb-1">Scénarios</p>
+                            <p class="text-2xl font-bold text-blue-800">{{ $project->testScenarios->count() }}</p>
+                            <p class="text-xs text-gray-500 mt-1">À tester</p>
                         </div>
-                        <div class="w-12 h-12 bg-gradient-to-r from-blue-800 to-blue-600 rounded-xl flex items-center justify-center">
-                            <i class="fas fa-list-check text-white text-xl"></i>
+                        <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-tasks text-blue-600 text-lg"></i>
                         </div>
                     </div>
                 </div>
 
                 <!-- Modules -->
-                <div class="bg-white rounded-xl p-6 shadow-lg border border-blue-200">
+                <div class="bg-white rounded-lg p-4 shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
                     <div class="flex items-center justify-between">
                         <div>
-                            <p class="text-blue-600 text-sm font-medium uppercase tracking-wide">Modules</p>
-                            <p class="text-3xl font-bold text-blue-300 mt-2">{{ $project->modules->count() }}</p>
+                            <p class="text-gray-600 text-xs font-medium uppercase tracking-wider mb-1">Modules</p>
+                            <p class="text-2xl font-bold text-indigo-600">{{ $project->modules->count() }}</p>
+                            <p class="text-xs text-gray-500 mt-1">Composants</p>
                         </div>
-                        <div class="w-12 h-12 bg-gradient-to-r from-blue-300 to-blue-500 rounded-xl flex items-center justify-center">
-                            <i class="fas fa-cube text-white text-xl"></i>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Équipe de testeurs -->
-                <div class="bg-white rounded-xl p-6 shadow-lg border border-blue-200">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-blue-600 text-sm font-medium uppercase tracking-wide">Testeurs</p>
-                            <p class="text-3xl font-bold text-green-600 mt-2">{{ $project->testers->count() }}</p>
-                        </div>
-                        <div class="w-12 h-12 bg-gradient-to-r from-green-500 to-emerald-500 rounded-xl flex items-center justify-center">
-                            <i class="fas fa-users text-white text-xl"></i>
+                        <div class="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-puzzle-piece text-indigo-600 text-lg"></i>
                         </div>
                     </div>
                 </div>
 
                 <!-- Campagnes -->
-                <div class="bg-white rounded-xl p-6 shadow-lg border border-blue-200">
+                <div class="bg-white rounded-lg p-4 shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
                     <div class="flex items-center justify-between">
                         <div>
-                            <p class="text-blue-600 text-sm font-medium uppercase tracking-wide">Campagnes</p>
-                            <p class="text-3xl font-bold text-purple-600 mt-2">{{ $project->campaigns->count() }}</p>
+                            <p class="text-gray-600 text-xs font-medium uppercase tracking-wider mb-1">Campagnes</p>
+                            <p class="text-2xl font-bold text-purple-600">{{ $project->campaigns->count() }}</p>
+                            <p class="text-xs text-gray-500 mt-1">Tests lancées</p>
                         </div>
-                        <div class="w-12 h-12 bg-gradient-to-r from-purple-500 to-purple-600 rounded-xl flex items-center justify-center">
-                            <i class="fas fa-rocket text-white text-xl"></i>
+                        <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-rocket text-purple-600 text-lg"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Durée -->
+                <div class="bg-white rounded-lg p-4 shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-xs font-medium uppercase tracking-wider mb-1">Durée</p>
+                            @if($project->start_date && $project->end_date)
+                                <p class="text-2xl font-bold text-emerald-600">
+                                    {{ \Carbon\Carbon::parse($project->start_date)->diffInDays(\Carbon\Carbon::parse($project->end_date)) }}j
+                                </p>
+                                <p class="text-xs text-gray-500 mt-1">Planifiée</p>
+                            @else
+                                <p class="text-lg font-bold text-gray-400">Non définie</p>
+                                <p class="text-xs text-gray-500 mt-1">À planifier</p>
+                            @endif
+                        </div>
+                        <div class="w-12 h-12 bg-emerald-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-calendar-alt text-emerald-600 text-lg"></i>
                         </div>
                     </div>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                
-                {{-- Informations du projet --}}
+                {{-- Colonne principale --}}
                 <div class="lg:col-span-2 space-y-6">
                     
-                    {{-- Détails du projet --}}
-                    <div class="bg-white rounded-xl shadow-lg border border-blue-200">
-                        <div class="px-6 py-4 border-b border-blue-200">
-                            <h3 class="text-lg font-semibold text-blue-800 flex items-center">
-                                <i class="fas fa-info-circle mr-3 text-blue-600"></i>
-                                Informations du Projet
+                    {{-- Actions rapides --}}
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h3 class="text-lg font-semibold text-gray-800 flex items-center">
+                                <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center mr-3">
+                                    <i class="fas fa-bolt text-white text-sm"></i>
+                                </div>
+                                Actions Rapides
                             </h3>
                         </div>
                         <div class="p-6">
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                @if($project->start_date)
-                                    <div class="flex items-center gap-3">
-                                        <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                                            <i class="fas fa-play text-blue-600"></i>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                @if($project->testScenarios->count() > 0)
+                                    <a href="{{ route('testeur.scenarios.index', ['project' => $project->id]) }}"
+                                        class="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white p-4 rounded-lg transition-all transform hover:scale-105 shadow-sm">
+                                        <div class="flex items-center">
+                                            <div class="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center mr-3">
+                                                <i class="fas fa-tasks"></i>
+                                            </div>
+                                            <div>
+                                                <div class="font-semibold">Voir Scénarios</div>
+                                                <div class="text-blue-100 text-sm">{{ $project->testScenarios->count() }} scénarios</div>
+                                            </div>
                                         </div>
-                                        <div>
-                                            <p class="text-sm text-blue-600">Date de début</p>
-                                            <p class="font-semibold text-blue-800">{{ \Carbon\Carbon::parse($project->start_date)->format('d/m/Y') }}</p>
-                                        </div>
-                                    </div>
+                                    </a>
                                 @endif
-
-                                @if($project->end_date)
-                                    <div class="flex items-center gap-3">
-                                        <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                                            <i class="fas fa-flag-checkered text-blue-600"></i>
+                                
+                                @if($project->campaigns->count() > 0)
+                                    <a href="{{ route('testeur.campaigns.index', ['project' => $project->id]) }}"
+                                        class="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white p-4 rounded-lg transition-all transform hover:scale-105 shadow-sm">
+                                        <div class="flex items-center">
+                                            <div class="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center mr-3">
+                                                <i class="fas fa-rocket"></i>
+                                            </div>
+                                            <div>
+                                                <div class="font-semibold">Campagnes</div>
+                                                <div class="text-purple-100 text-sm">{{ $project->campaigns->count() }} campagnes</div>
+                                            </div>
                                         </div>
-                                        <div>
-                                            <p class="text-sm text-blue-600">Date de fin prévue</p>
-                                            <p class="font-semibold text-blue-800">{{ \Carbon\Carbon::parse($project->end_date)->format('d/m/Y') }}</p>
-                                        </div>
-                                    </div>
+                                    </a>
                                 @endif
-
-                                <div class="flex items-center gap-3">
-                                    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                                        <i class="fas fa-calendar-plus text-blue-600"></i>
-                                    </div>
-                                    <div>
-                                        <p class="text-sm text-blue-600">Créé le</p>
-                                        <p class="font-semibold text-blue-800">{{ $project->created_at->format('d/m/Y à H:i') }}</p>
-                                    </div>
-                                </div>
-
-                                <div class="flex items-center gap-3">
-                                    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                                        <i class="fas fa-sync text-blue-600"></i>
-                                    </div>
-                                    <div>
-                                        <p class="text-sm text-blue-600">Dernière mise à jour</p>
-                                        <p class="font-semibold text-blue-800">{{ $project->updated_at->format('d/m/Y à H:i') }}</p>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
 
-                    {{-- Modules du projet --}}
-                    @if($project->modules->count() > 0)
-                        <div class="bg-white rounded-xl shadow-lg border border-blue-200">
-                            <div class="px-6 py-4 border-b border-blue-200">
-                                <h3 class="text-lg font-semibold text-blue-800 flex items-center">
-                                    <i class="fas fa-cubes mr-3 text-blue-600"></i>
-                                    Modules ({{ $project->modules->count() }})
-                                </h3>
-                            </div>
-                            <div class="p-6">
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                    @foreach($project->modules as $module)
-                                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 hover:bg-blue-100 transition-colors duration-200">
-                                            <div class="flex items-center gap-3">
-                                                <div class="w-8 h-8 bg-blue-300 rounded-lg flex items-center justify-center">
-                                                    <i class="fas fa-cube text-blue-800 text-sm"></i>
-                                                </div>
-                                                <span class="font-medium text-blue-800">{{ $module->name }}</span>
-                                            </div>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                        </div>
-                    @endif
-
-                    {{-- Scénarios de test --}}
+                    {{-- Scénarios de test récents --}}
                     @if($project->testScenarios->count() > 0)
-                        <div class="bg-white rounded-xl shadow-lg border border-blue-200">
-                            <div class="px-6 py-4 border-b border-blue-200 flex justify-between items-center">
-                                <h3 class="text-lg font-semibold text-blue-800 flex items-center">
-                                    <i class="fas fa-list-check mr-3 text-blue-600"></i>
-                                    Scénarios de Test ({{ $project->testScenarios->count() }})
-                                </h3>
-                                <a href="{{ route('testeur.scenarios.index', ['project' => $project->id]) }}"
-                                    class="bg-blue-800 hover:bg-blue-900 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200">
-                                    <i class="fas fa-eye mr-2"></i>Voir tous
-                                </a>
-                            </div>
-                            <div class="p-6">
-                                <div class="space-y-3">
-                                    @foreach($project->testScenarios->take(5) as $scenario)
-                                        <div class="bg-gradient-to-r from-blue-50 to-blue-100 border border-blue-200 rounded-lg p-4 hover:shadow-md transition-all duration-200">
-                                            <div class="flex justify-between items-start">
-                                                <div class="flex-1">
-                                                    <h4 class="font-semibold text-blue-800 mb-1">{{ $scenario->name }}</h4>
-                                                    @if($scenario->description)
-                                                        <p class="text-blue-600 text-sm mb-2 line-clamp-2">{{ $scenario->description }}</p>
-                                                    @endif
-                                                    <div class="flex items-center gap-4 text-xs text-blue-500">
-                                                        <span class="flex items-center">
-                                                            <i class="fas fa-layer-group mr-1"></i>
-                                                            {{ $scenario->module->name ?? 'Aucun module' }}
-                                                        </span>
-                                                       
-                                                    </div>
-                                                </div>
-                                                <div class="flex items-center gap-2">
-                                                    @switch($scenario->status)
-                                                        @case('draft')
-                                                            <span class="bg-gray-100 text-gray-600 px-2 py-1 rounded-full text-xs">Brouillon</span>
-                                                            @break
-                                                        @case('active')
-                                                            <span class="bg-green-100 text-green-600 px-2 py-1 rounded-full text-xs">Actif</span>
-                                                            @break
-                                                        @case('archived')
-                                                            <span class="bg-blue-100 text-blue-600 px-2 py-1 rounded-full text-xs">Archivé</span>
-                                                            @break
-                                                    @endswitch
-                                                    <a href="{{ route('testeur.scenarios.show', $scenario->id) }}"
-                                                        class="bg-blue-300 hover:bg-blue-400 text-blue-800 px-3 py-1 rounded-lg text-xs font-medium transition-colors duration-200">
-                                                        <i class="fas fa-eye mr-1"></i>Voir
-                                                    </a>
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+                        <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                            <h3 class="text-lg font-semibold text-gray-800 flex items-center">
+                                <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center mr-3">
+                                    <i class="fas fa-list-check text-white text-sm"></i>
+                                </div>
+                                Scénarios de Test
+                            </h3>
+                            <a href="{{ route('testeur.scenarios.index', ['project' => $project->id]) }}"
+                                class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                                Voir tout <i class="fas fa-arrow-right ml-1"></i>
+                            </a>
+                        </div>
+                        <div class="p-6">
+                            <div class="space-y-3">
+                                @foreach($project->testScenarios->take(5) as $scenario)
+                                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                                        <div class="flex items-center">
+                                            <div class="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center mr-3">
+                                                <i class="fas fa-play text-indigo-600 text-xs"></i>
+                                            </div>
+                                            <div>
+                                                <div class="font-medium text-gray-800">{{ $scenario->name }}</div>
+                                                <div class="text-sm text-gray-500">
+                                                    {{ $scenario->testCases->count() }} cas de test
                                                 </div>
                                             </div>
                                         </div>
-                                    @endforeach
-                                    
-                                    @if($project->testScenarios->count() > 5)
-                                        <div class="text-center pt-4">
-                                            <a href="{{ route('testeur.scenarios.index', ['project' => $project->id]) }}"
-                                                class="text-blue-600 hover:text-blue-800 font-medium text-sm">
-                                                <i class="fas fa-plus mr-2"></i>Voir {{ $project->testScenarios->count() - 5 }} scénarios de plus
+                                        <div class="flex items-center gap-2">
+                                            <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs">
+                                                {{ ucfirst($scenario->priority) }}
+                                            </span>
+                                            <a href="{{ route('testeur.scenarios.show', $scenario->id) }}"
+                                                class="text-blue-600 hover:text-blue-800">
+                                                <i class="fas fa-eye"></i>
                                             </a>
                                         </div>
-                                    @endif
-                                </div>
+                                    </div>
+                                @endforeach
                             </div>
                         </div>
+                    </div>
+                    @endif
+
+                    {{-- Modules du projet --}}
+                    @if($project->modules->count() > 0)
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h3 class="text-lg font-semibold text-gray-800 flex items-center">
+                                <div class="w-8 h-8 bg-emerald-600 rounded-lg flex items-center justify-center mr-3">
+                                    <i class="fas fa-puzzle-piece text-white text-sm"></i>
+                                </div>
+                                Modules du Projet
+                            </h3>
+                        </div>
+                        <div class="p-6">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                @foreach($project->modules as $module)
+                                    <div class="flex items-center p-3 bg-emerald-50 rounded-lg border border-emerald-200">
+                                        <div class="w-8 h-8 bg-emerald-100 rounded-lg flex items-center justify-center mr-3">
+                                            <i class="fas fa-cube text-emerald-600 text-sm"></i>
+                                        </div>
+                                        <div class="font-medium text-gray-800">{{ $module->name }}</div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
                     @endif
                 </div>
 
                 {{-- Sidebar --}}
                 <div class="space-y-6">
-                    
-                    {{-- Actions rapides --}}
-                    <div class="bg-white rounded-xl shadow-lg border border-blue-200">
-                        <div class="px-6 py-4 border-b border-blue-200">
-                            <h3 class="text-lg font-semibold text-blue-800 flex items-center">
-                                <i class="fas fa-bolt mr-3 text-blue-600"></i>
-                                Actions Rapides
+                    {{-- Informations projet --}}
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h3 class="text-lg font-semibold text-gray-800 flex items-center">
+                                <div class="w-8 h-8 bg-gray-600 rounded-lg flex items-center justify-center mr-3">
+                                    <i class="fas fa-info-circle text-white text-sm"></i>
+                                </div>
+                                Informations
                             </h3>
                         </div>
-                        <div class="p-6 space-y-3">
-                            @if($project->testScenarios->count() > 0)
-                                <a href="{{ route('testeur.scenarios.index', ['project' => $project->id]) }}"
-                                    class="w-full bg-blue-800 hover:bg-blue-900 text-white px-4 py-3 rounded-lg transition-colors duration-200 flex items-center justify-center font-medium">
-                                    <i class="fas fa-list-check mr-2"></i>
-                                    Voir les Scénarios
-                                </a>
-                                
-                                <a href="{{ route('testeur.execute.index', ['project' => $project->id]) }}"
-                                    class="w-full bg-blue-300 hover:bg-blue-400 text-blue-800 px-4 py-3 rounded-lg transition-colors duration-200 flex items-center justify-center font-medium">
-                                    <i class="fas fa-play mr-2"></i>
-                                    Exécuter des Tests
-                                </a>
+                        <div class="p-6 space-y-4">
+                            <div>
+                                <label class="text-xs font-medium text-gray-500 uppercase tracking-wider">Manager</label>
+                                <div class="flex items-center mt-2">
+                                    <div class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
+                                        <i class="fas fa-user text-purple-600 text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-gray-800">{{ $project->creator->name }}</div>
+                                        <div class="text-sm text-gray-500">{{ $project->creator->email }}</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            @if($project->start_date)
+                            <div>
+                                <label class="text-xs font-medium text-gray-500 uppercase tracking-wider">Date de début</label>
+                                <div class="flex items-center mt-2">
+                                    <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center mr-3">
+                                        <i class="fas fa-play text-green-600 text-sm"></i>
+                                    </div>
+                                    <div class="font-medium text-gray-800">
+                                        {{ \Carbon\Carbon::parse($project->start_date)->format('d/m/Y') }}
+                                    </div>
+                                </div>
+                            </div>
                             @endif
-                            
-                            <a href="{{ route('testeur.results.index', ['project' => $project->id]) }}"
-                                class="w-full bg-blue-100 hover:bg-blue-200 text-blue-800 px-4 py-3 rounded-lg transition-colors duration-200 flex items-center justify-center font-medium">
-                                <i class="fas fa-chart-bar mr-2"></i>
-                                Mes Résultats
-                            </a>
+
+                            @if($project->end_date)
+                            <div>
+                                <label class="text-xs font-medium text-gray-500 uppercase tracking-wider">Date de fin</label>
+                                <div class="flex items-center mt-2">
+                                    <div class="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center mr-3">
+                                        <i class="fas fa-stop text-red-600 text-sm"></i>
+                                    </div>
+                                    <div class="font-medium text-gray-800">
+                                        {{ \Carbon\Carbon::parse($project->end_date)->format('d/m/Y') }}
+                                    </div>
+                                </div>
+                            </div>
+                            @endif
+
+                            <div>
+                                <label class="text-xs font-medium text-gray-500 uppercase tracking-wider">Assigné le</label>
+                                <div class="flex items-center mt-2">
+                                    <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                                        <i class="fas fa-calendar-plus text-blue-600 text-sm"></i>
+                                    </div>
+                                    <div class="font-medium text-gray-800">
+                                        {{ $project->created_at->format('d/m/Y à H:i') }}
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    {{-- Équipe de testeurs --}}
+                    {{-- Équipe --}}
                     @if($project->testers->count() > 0)
-                        <div class="bg-white rounded-xl shadow-lg border border-blue-200">
-                            <div class="px-6 py-4 border-b border-blue-200">
-                                <h3 class="text-lg font-semibold text-blue-800 flex items-center">
-                                    <i class="fas fa-users mr-3 text-blue-600"></i>
-                                    Équipe ({{ $project->testers->count() }})
-                                </h3>
-                            </div>
-                            <div class="p-6">
-                                <div class="space-y-3">
-                                    @foreach($project->testers as $tester)
-                                        <div class="flex items-center gap-3 p-3 bg-blue-50 rounded-lg border border-blue-200">
-                                            <div class="w-10 h-10 bg-blue-300 rounded-full flex items-center justify-center">
-                                                <i class="fas fa-user text-blue-800"></i>
-                                            </div>
-                                            <div class="flex-1">
-                                                <p class="font-medium text-blue-800">{{ $tester->name }}</p>
-                                                <p class="text-xs text-blue-600">{{ $tester->email }}</p>
-                                            </div>
-                                            @if($tester->id === auth()->id())
-                                                <span class="bg-blue-300 text-blue-800 px-2 py-1 rounded-full text-xs font-medium">Vous</span>
-                                            @endif
-                                        </div>
-                                    @endforeach
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h3 class="text-lg font-semibold text-gray-800 flex items-center">
+                                <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center mr-3">
+                                    <i class="fas fa-users text-white text-sm"></i>
                                 </div>
-                            </div>
-                        </div>
-                    @endif
-
-                    {{-- Campagnes récentes --}}
-                    @if($project->campaigns->count() > 0)
-                        <div class="bg-white rounded-xl shadow-lg border border-blue-200">
-                            <div class="px-6 py-4 border-b border-blue-200">
-                                <h3 class="text-lg font-semibold text-blue-800 flex items-center">
-                                    <i class="fas fa-rocket mr-3 text-blue-600"></i>
-                                    Campagnes Récentes
-                                </h3>
-                            </div>
-                            <div class="p-6">
-                                <div class="space-y-3">
-                                    @foreach($project->campaigns->take(3) as $campaign)
-                                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                                            <div class="flex justify-between items-start mb-2">
-                                                <h4 class="font-medium text-blue-800 text-sm">{{ $campaign->name }}</h4>
-                                                @switch($campaign->status)
-                                                    @case('active')
-                                                        <span class="bg-green-100 text-green-600 px-2 py-1 rounded-full text-xs">Active</span>
-                                                        @break
-                                                    @case('completed')
-                                                        <span class="bg-blue-100 text-blue-600 px-2 py-1 rounded-full text-xs">Terminée</span>
-                                                        @break
-                                                    @case('paused')
-                                                        <span class="bg-amber-100 text-amber-600 px-2 py-1 rounded-full text-xs">En pause</span>
-                                                        @break
-                                                @endswitch
-                                            </div>
-                                            <p class="text-xs text-blue-600">{{ $campaign->created_at->format('d/m/Y') }}</p>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                        </div>
-                    @endif
-
-                    {{-- Statistiques personnelles --}}
-                    <div class="bg-white rounded-xl shadow-lg border border-blue-200">
-                        <div class="px-6 py-4 border-b border-blue-200">
-                            <h3 class="text-lg font-semibold text-blue-800 flex items-center">
-                                <i class="fas fa-chart-line mr-3 text-blue-600"></i>
-                                Mes Statistiques
+                                Équipe de Test
                             </h3>
                         </div>
                         <div class="p-6">
-                            <div class="space-y-4">
-                                <div class="flex justify-between items-center">
-                                    <span class="text-blue-600 text-sm">Tests exécutés</span>
-                                    <span class="font-bold text-blue-800">--</span>
-                                </div>
-                                <div class="flex justify-between items-center">
-                                    <span class="text-blue-600 text-sm">Tests réussis</span>
-                                    <span class="font-bold text-green-600">--</span>
-                                </div>
-                                <div class="flex justify-between items-center">
-                                    <span class="text-blue-600 text-sm">Tests échoués</span>
-                                    <span class="font-bold text-red-500">--</span>
-                                </div>
-                                <div class="pt-2 border-t border-blue-200">
-                                    <div class="flex justify-between items-center">
-                                        <span class="text-blue-600 text-sm">Taux de réussite</span>
-                                        <span class="font-bold text-blue-800">--%</span>
+                            <div class="space-y-3">
+                                @foreach($project->testers as $tester)
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center">
+                                            <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                                                <i class="fas fa-user text-blue-600 text-sm"></i>
+                                            </div>
+                                            <div>
+                                                <div class="font-medium text-gray-800">{{ $tester->name }}</div>
+                                                <div class="text-sm text-gray-500">{{ $tester->email }}</div>
+                                            </div>
+                                        </div>
+                                        @if($tester->id === auth()->id())
+                                            <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">
+                                                <i class="fas fa-check mr-1"></i>Vous
+                                            </span>
+                                        @endif
                                     </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+                    @endif
+
+                    {{-- Navigation rapide --}}
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h3 class="text-lg font-semibold text-gray-800 flex items-center">
+                                <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center mr-3">
+                                    <i class="fas fa-compass text-white text-sm"></i>
                                 </div>
+                                Navigation
+                            </h3>
+                        </div>
+                        <div class="p-6">
+                            <div class="space-y-2">
+                                <a href="{{ route('testeur.projects.index') }}"
+                                    class="flex items-center p-2 text-gray-700 hover:bg-gray-50 rounded-lg transition-colors">
+                                    <i class="fas fa-arrow-left mr-3 text-blue-600"></i>
+                                    <span>Retour aux projets</span>
+                                </a>
+                                
+                                @if($project->testScenarios->count() > 0)
+                                <a href="{{ route('testeur.scenarios.index', ['project' => $project->id]) }}"
+                                    class="flex items-center p-2 text-gray-700 hover:bg-gray-50 rounded-lg transition-colors">
+                                    <i class="fas fa-tasks mr-3 text-indigo-600"></i>
+                                    <span>Tous les scénarios</span>
+                                </a>
+                                @endif
+                                
+                                @if($project->campaigns->count() > 0)
+                                <a href="{{ route('testeur.campaigns.index', ['project' => $project->id]) }}"
+                                    class="flex items-center p-2 text-gray-700 hover:bg-gray-50 rounded-lg transition-colors">
+                                    <i class="fas fa-rocket mr-3 text-purple-600"></i>
+                                    <span>Campagnes de test</span>
+                                </a>
+                                @endif
                             </div>
                         </div>
                     </div>

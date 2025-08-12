@@ -822,12 +822,7 @@ class TestExecutionController extends Controller
         return response()->stream($callback, 200, $headers);
     }
 
-    private function exportToExcel($data, string $filename)
-    {
-        // Implémentation avec une librairie comme PhpSpreadsheet
-        // Pour l'exemple, on retourne du CSV
-        return $this->exportToCsv($data, $filename);
-    }
+    
 
     private function exportToPdf($data, string $filename)
     {

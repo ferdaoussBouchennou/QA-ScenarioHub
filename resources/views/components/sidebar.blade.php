@@ -33,7 +33,7 @@
                     <span class="text-xs text-slate-500">Gestion de projets</span>
                 </div>
             @else
-                <div class="w-11 h-11 rounded-lg bg-blue-700 flex items-center justify-center text-white text-lg">
+                <div class="w-11 h-11 rounded-lg bg-indigo-700 flex items-center justify-center text-white text-lg">
                     <i class="fas fa-user-check"></i>
                 </div>
                 <div>
@@ -254,24 +254,12 @@
                     </a>
                 </li>
                 <li>
-                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 {{ request()->routeIs('testeur.execute*') ? 'bg-gradient-to-r from-blue-800 to-purple-800 text-white' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}"
+                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 {{ request()->routeIs('testeur.executions*') ? 'bg-gradient-to-r from-blue-800 to-purple-800 text-white' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}"
                         href="{{ route('testeur.executions.index') }}">
                         <div class="w-5 h-5 mr-3 flex items-center justify-center">
                             <i class="fas fa-play-circle"></i>
                         </div>
-                        <span class="flex-1">Exécuter un test</span>
-                        <div class="ml-auto text-xs opacity-0 group-hover:opacity-100 transition-opacity">
-                            <i class="fas fa-chevron-right"></i>
-                        </div>
-                    </a>
-                </li>
-                <li>
-                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 {{ request()->routeIs('testeur.results*') ? 'bg-gradient-to-r from-blue-800 to-purple-800 text-white' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}"
-                        href="{{ route('testeur.results.index') }}">
-                        <div class="w-5 h-5 mr-3 flex items-center justify-center">
-                            <i class="fas fa-chart-bar"></i>
-                        </div>
-                        <span class="flex-1">Résultats</span>
+                        <span class="flex-1">Exécutions de Tests</span>
                         <div class="ml-auto text-xs opacity-0 group-hover:opacity-100 transition-opacity">
                             <i class="fas fa-chevron-right"></i>
                         </div>

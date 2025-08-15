@@ -550,14 +550,6 @@
                     </div>
 
                     <div class="p-6">
-                        {{-- Debug info pour les bugs --}}
-                        @if (config('app.debug'))
-                            <div class="mb-4 p-2 bg-yellow-100 rounded text-xs">
-                                <strong>Debug bugs:</strong>
-                                <pre>{{ json_encode($execution->bugs->pluck(['id', 'title', 'severity', 'status']), JSON_PRETTY_PRINT) }}</pre>
-                            </div>
-                        @endif
-
                         <div class="space-y-4">
                             @forelse ($execution->bugs as $bug)
                                 <div class="border border-red-200 rounded-lg p-4 bg-red-50">

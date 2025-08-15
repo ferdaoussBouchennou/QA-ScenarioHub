@@ -45,11 +45,11 @@ class TestExecutionController extends Controller
             });
         } elseif ($user->isTesteurJunior()) {
             // Testeur voit ses exécutions et celles des projets où il est assigné
-            $query->where(function($q) use ($user) {
+            $query->where(function ($q) use ($user) {
                 $q->where('executed_by', $user->id)
-                  ->orWhereHas('testCase.scenario.project.testers', function ($subQ) use ($user) {
-                      $subQ->where('user_id', $user->id);
-                  });
+                    ->orWhereHas('testCase.scenario.project.testers', function ($subQ) use ($user) {
+                        $subQ->where('user_id', $user->id);
+                    });
             });
         }
 
@@ -60,12 +60,12 @@ class TestExecutionController extends Controller
                 $q->whereHas('testCase', function ($subQ) use ($search) {
                     $subQ->where('title', 'like', "%$search%");
                 })
-                ->orWhereHas('testCase.scenario', function ($subQ) use ($search) {
-                    $subQ->where('title', 'like', "%$search%");
-                })
-                ->orWhereHas('executor', function ($subQ) use ($search) {
-                    $subQ->where('name', 'like', "%$search%");
-                });
+                    ->orWhereHas('testCase.scenario', function ($subQ) use ($search) {
+                        $subQ->where('title', 'like', "%$search%");
+                    })
+                    ->orWhereHas('executor', function ($subQ) use ($search) {
+                        $subQ->where('name', 'like', "%$search%");
+                    });
             });
         }
 
@@ -141,12 +141,12 @@ class TestExecutionController extends Controller
 
         $execution->load([
             'testCase.scenario.project.creator',
-            'testCase.steps' => function($query) {
+            'testCase.steps' => function ($query) {
                 $query->orderBy('step_number');
             },
             'campaign.project',
             'executor',
-            'stepExecutions' => function($query) {
+            'stepExecutions' => function ($query) {
                 $query->orderBy('step_number');
             },
             'bugs.reporter'
@@ -180,8 +180,8 @@ class TestExecutionController extends Controller
         }
 
         $testCase = TestCase::with([
-            'scenario.project', 
-            'steps' => function($query) {
+            'scenario.project',
+            'steps' => function ($query) {
                 $query->orderBy('step_number');
             }
         ])->findOrFail($testCaseId);
@@ -222,12 +222,25 @@ class TestExecutionController extends Controller
             'notes' => 'nullable|string',
             'execution_time' => 'nullable|integer|min:0',
             'environment_info' => 'nullable|string',
+
+            // Validation des exécutions d'étapes
             'step_executions' => 'nullable|array',
             'step_executions.*.step_number' => 'required|integer|min:1',
             'step_executions.*.status' => 'required|in:passed,failed,blocked,skipped',
             'step_executions.*.actual_result' => 'nullable|string',
             'step_executions.*.notes' => 'nullable|string',
             'step_executions.*.execution_time' => 'nullable|integer|min:0',
+            'step_executions.*.issues' => 'nullable|string',
+            'step_executions.*.attachments' => 'nullable|array',
+            'step_executions.*.attachments.*' => 'file|image|max:5120', // 5MB max
+
+            // ⭐ AJOUT : Validation des bugs
+            'bugs' => 'nullable|array',
+            'bugs.*.title' => 'nullable|string|max:255',
+            'bugs.*.description' => 'nullable|string',
+            'bugs.*.severity' => 'nullable|in:low,medium,high,critical',
+            'bugs.*.priority' => 'nullable|in:low,medium,high,urgent',
+            'bugs.*.step_number' => 'nullable|integer|min:1',
         ]);
 
         $testCase = TestCase::findOrFail($request->test_case_id);
@@ -258,32 +271,60 @@ class TestExecutionController extends Controller
 
             // Créer les exécutions d'étapes si fournies
             if ($request->has('step_executions') && is_array($request->step_executions)) {
-            foreach ($request->step_executions as $index => $stepData) {
-                $attachments = [];
-                
-                // Traiter les fichiers uploadés
-                if ($request->hasFile("step_executions.{$index}.attachments")) {
-                    foreach ($request->file("step_executions.{$index}.attachments") as $file) {
-                        $path = $file->store('test-executions/attachments', 'public');
-                        $attachments[] = $path;
+                foreach ($request->step_executions as $index => $stepData) {
+                    $attachments = [];
+
+                    // Traiter les fichiers uploadés
+                    if ($request->hasFile("step_executions.{$index}.attachments")) {
+                        foreach ($request->file("step_executions.{$index}.attachments") as $file) {
+                            $path = $file->store('test-executions/attachments', 'public');
+                            $attachments[] = $path;
+                        }
+                    }
+
+                    $execution->stepExecutions()->create([
+                        'step_number' => $stepData['step_number'],
+                        'status' => $stepData['status'],
+                        'actual_result' => $stepData['actual_result'] ?? null,
+                        'notes' => $stepData['notes'] ?? null,
+                        'execution_time' => $stepData['execution_time'] ?? null,
+                        'attachments' => !empty($attachments) ? $attachments : null,
+                    ]);
+                }
+            }
+
+            // ⭐ AJOUT : Traiter les bugs signalés
+            if ($request->has('bugs') && is_array($request->bugs)) {
+                foreach ($request->bugs as $stepIndex => $bugData) {
+                    // Vérifier si les données de bug sont complètes
+                    if (!empty($bugData['title']) && !empty($bugData['description'])) {
+                        // Récupérer le numéro d'étape correspondant
+                        $stepNumber = $request->step_executions[$stepIndex]['step_number'] ?? null;
+
+                        Bug::create([
+                            'title' => $bugData['title'],
+                            'description' => $bugData['description'],
+                            'severity' => $bugData['severity'] ?? 'medium',
+                            'priority' => $bugData['priority'] ?? 'medium',
+                            'status' => 'open',
+                            'test_case_id' => $execution->test_case_id,
+                            'test_execution_id' => $execution->id,
+                            'campaign_id' => $execution->campaign_id,
+                            'scenario_id' => $execution->testCase->scenario_id,
+                            'reported_by' => $user->id,
+                            'environment_info' => $request->environment_info,
+                            'steps_to_reproduce' => "Étape {$stepNumber}: " . ($request->step_executions[$stepIndex]['actual_result'] ?? ''),
+                            'expected_behavior' => $execution->testCase->expected_result,
+                            'actual_behavior' => $request->step_executions[$stepIndex]['actual_result'] ?? '',
+                        ]);
                     }
                 }
-                
-                $execution->stepExecutions()->create([
-                    'step_number' => $stepData['step_number'],
-                    'status' => $stepData['status'],
-                    'actual_result' => $stepData['actual_result'] ?? null,
-                    'notes' => $stepData['notes'] ?? null,
-                    'execution_time' => $stepData['execution_time'] ?? null,
-                    'attachments' => !empty($attachments) ? $attachments : null,
-                ]);
             }
-            
-            $execution->updateOverallStatus();
-        }
-    });
 
-        $routeName = match($user->role) {
+            $execution->updateOverallStatus();
+        });
+
+        $routeName = match ($user->role) {
             'admin' => 'admin.executions.index',
             'manager' => 'manager.executions.index',
             'testeur_junior' => 'testeur.executions.index',
@@ -306,11 +347,11 @@ class TestExecutionController extends Controller
 
         $execution->load([
             'testCase.scenario.project',
-            'testCase.steps' => function($query) {
+            'testCase.steps' => function ($query) {
                 $query->orderBy('step_number');
             },
             'campaign',
-            'stepExecutions' => function($query) {
+            'stepExecutions' => function ($query) {
                 $query->orderBy('step_number');
             }
         ]);
@@ -362,7 +403,7 @@ class TestExecutionController extends Controller
             if ($request->has('step_executions') && is_array($request->step_executions)) {
                 // Supprimer les exécutions d'étapes existantes
                 $execution->stepExecutions()->delete();
-                
+
                 // Créer les nouvelles exécutions d'étapes
                 foreach ($request->step_executions as $stepData) {
                     $execution->stepExecutions()->create([
@@ -373,7 +414,7 @@ class TestExecutionController extends Controller
                         'execution_time' => $stepData['execution_time'] ?? null,
                     ]);
                 }
-                
+
                 // Recalculer le statut global
                 $execution->updateOverallStatus();
             }
@@ -398,7 +439,7 @@ class TestExecutionController extends Controller
         $testCaseTitle = $execution->testCase->title;
         $execution->delete();
 
-        $routeName = match($user->role) {
+        $routeName = match ($user->role) {
             'admin' => 'admin.executions.index',
             'manager' => 'manager.executions.index',
             'testeur_junior' => 'testeur.executions.index',
@@ -502,10 +543,10 @@ class TestExecutionController extends Controller
                 'blocked' => $executions->where('status', 'blocked')->count(),
                 'skipped' => $executions->where('status', 'skipped')->count(),
             ],
-            'success_rate' => $executions->count() > 0 
+            'success_rate' => $executions->count() > 0
                 ? round(($executions->where('status', 'passed')->count() / $executions->count()) * 100, 2)
                 : 0,
-            'daily_executions' => $executions->groupBy(function($execution) {
+            'daily_executions' => $executions->groupBy(function ($execution) {
                 return $execution->executed_at->format('Y-m-d');
             })->map->count()->take(30),
         ];
@@ -527,7 +568,7 @@ class TestExecutionController extends Controller
 
         $campaignId = $request->get('campaign_id');
         $lastExecution = $testCase->executions()
-            ->when($campaignId, function($query, $campaignId) {
+            ->when($campaignId, function ($query, $campaignId) {
                 return $query->where('campaign_id', $campaignId);
             })
             ->latest('executed_at')
@@ -704,7 +745,7 @@ class TestExecutionController extends Controller
 
         if ($user->isTesteurJunior()) {
             return $execution->executed_by === $user->id ||
-                   $execution->testCase->scenario->project->testers()->where('user_id', $user->id)->exists();
+                $execution->testCase->scenario->project->testers()->where('user_id', $user->id)->exists();
         }
 
         return false;
@@ -771,7 +812,7 @@ class TestExecutionController extends Controller
 
         if ($user->isTesteurJunior()) {
             return $campaign->project->testers()->where('user_id', $user->id)->exists() ||
-                   $campaign->testers()->where('user_id', $user->id)->exists();
+                $campaign->testers()->where('user_id', $user->id)->exists();
         }
 
         return false;
@@ -813,9 +854,9 @@ class TestExecutionController extends Controller
             'Content-Disposition' => "attachment; filename=\"{$filename}\"",
         ];
 
-        $callback = function() use ($data) {
+        $callback = function () use ($data) {
             $file = fopen('php://output', 'w');
-            
+
             // En-têtes CSV
             if ($data->isNotEmpty()) {
                 fputcsv($file, array_keys($data->first()));
@@ -832,7 +873,7 @@ class TestExecutionController extends Controller
         return response()->stream($callback, 200, $headers);
     }
 
-    
+
 
     private function exportToPdf($data, string $filename)
     {

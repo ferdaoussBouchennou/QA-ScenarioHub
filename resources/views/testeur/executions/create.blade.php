@@ -402,6 +402,7 @@
                                         </div>
 
                                         {{-- Bug reporting section --}}
+                                        {{-- Bug reporting section - Version corrigée --}}
                                         <div class="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg bug-section"
                                             x-show="status === 'failed'" x-transition>
                                             <h6 class="text-base font-bold text-red-800 mb-3 flex items-center">
@@ -417,7 +418,7 @@
                                                         class="w-full bg-white border border-red-300 rounded-lg px-3 py-2 text-gray-700 focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm">
                                                         <option value="">-- Sélectionner --</option>
                                                         <option value="low">Faible</option>
-                                                        <option value="medium">Moyenne</option>
+                                                        <option value="medium" selected>Moyenne</option>
                                                         <option value="high">Élevée</option>
                                                         <option value="critical">Critique</option>
                                                     </select>
@@ -430,7 +431,7 @@
                                                         class="w-full bg-white border border-red-300 rounded-lg px-3 py-2 text-gray-700 focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm">
                                                         <option value="">-- Sélectionner --</option>
                                                         <option value="low">Faible</option>
-                                                        <option value="medium">Moyenne</option>
+                                                        <option value="medium" selected>Moyenne</option>
                                                         <option value="high">Élevée</option>
                                                         <option value="urgent">Urgente</option>
                                                     </select>
@@ -442,7 +443,8 @@
                                                     *</label>
                                                 <input type="text" name="bugs[{{ $loop->index }}][title]"
                                                     class="w-full bg-white border border-red-300 rounded-lg px-3 py-2 text-gray-700 focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm"
-                                                    placeholder="Titre du bug">
+                                                    placeholder="Ex: Bouton non cliquable sur l'étape {{ $step->step_number }}">
+                                                <!-- IMPORTANT : Ajouter le step_number pour le lien -->
                                                 <input type="hidden" name="bugs[{{ $loop->index }}][step_number]"
                                                     value="{{ $step->step_number }}">
                                             </div>
@@ -452,7 +454,15 @@
                                                     *</label>
                                                 <textarea name="bugs[{{ $loop->index }}][description]"
                                                     class="w-full bg-white border border-red-300 rounded-lg px-3 py-2 text-gray-700 focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm"
-                                                    rows="3" placeholder="Décrivez le problème..."></textarea>
+                                                    rows="3" placeholder="Décrivez précisément le problème rencontré..."></textarea>
+                                            </div>
+
+                                            <!-- Message d'aide -->
+                                            <div
+                                                class="bg-red-100 border border-red-200 rounded p-2 text-xs text-red-700">
+                                                <i class="fas fa-info-circle mr-1"></i>
+                                                <strong>Astuce :</strong> Plus votre description est précise, plus il
+                                                sera facile de reproduire et corriger le bug.
                                             </div>
                                         </div>
                                         <div class="mb-4">

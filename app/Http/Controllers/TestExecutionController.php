@@ -436,7 +436,7 @@ class TestExecutionController extends Controller
             abort(403, 'Vous n\'avez pas les permissions pour supprimer cette exécution');
         }
 
-        $testCaseTitle = $execution->testCase->title;
+        
         $execution->delete();
 
         $routeName = match ($user->role) {
@@ -446,7 +446,7 @@ class TestExecutionController extends Controller
         };
 
         return redirect()->route($routeName)
-            ->with('success', "L'exécution du cas de test '{$testCaseTitle}' a été supprimée avec succès!");
+            ->with('success', "L'exécution du cas de test  a été supprimée avec succès!");
     }
 
     /**

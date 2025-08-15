@@ -78,6 +78,10 @@ class TestStepExecution extends Model
             default => 'dark'
         };
     }
+    public function setAttachmentsAttribute($value)
+{
+    $this->attributes['attachments'] = json_encode($value);
+}
 
     public function getExecutionTimeFormattedAttribute(): string
     {

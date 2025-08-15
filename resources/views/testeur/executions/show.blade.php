@@ -479,16 +479,6 @@
                                                     Captures d'écran ({{ $stepExecution->attachments_count }})
                                                 </h4>
 
-                                                {{-- Debug info (à supprimer en production) --}}
-                                                @if (config('app.debug'))
-                                                    <div class="mb-2 p-2 bg-yellow-100 rounded text-xs">
-                                                        <strong>Debug attachments:</strong>
-                                                        <pre>{{ json_encode($stepExecution->attachments, JSON_PRETTY_PRINT) }}</pre>
-                                                        <strong>URLs:</strong>
-                                                        <pre>{{ json_encode($stepExecution->attachment_urls, JSON_PRETTY_PRINT) }}</pre>
-                                                    </div>
-                                                @endif
-
                                                 {{-- CORRECTIF: Vérifier si attachment_urls n'est pas vide --}}
                                                 @if (count($stepExecution->attachment_urls) > 0)
                                                     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">

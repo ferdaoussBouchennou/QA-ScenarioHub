@@ -7,11 +7,10 @@ use App\Models\User;
 use App\Models\TestCase;
 use App\Models\TestStep;
 use App\Models\TestCampaign;
-use Illuminate\Http\Request;
 use App\Models\TestExecution;
+use Illuminate\Http\Request;
 use App\Models\TestStepExecution;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 
@@ -132,65 +131,81 @@ class TestExecutionController extends Controller
      * Afficher les détails d'une exécution
      */
     public function show(TestExecution $execution)
-{
-    /** @var User $user */
-    $user = Auth::user();
+    {
+        /** @var User $user */
+        $user = Auth::user();
 
-    if (!$this->canViewExecution($user, $execution)) {
-        abort(403, 'Vous n\'avez pas accès à cette exécution');
-    }
-
-    // CORRECTIF: Charger toutes les relations nécessaires
-    $execution->load([
-        'testCase.scenario.project.creator',
-        'testCase.steps' => function($query) {
-            $query->orderBy('step_number');
-        },
-        'campaign.project',
-        'executor',
-        'stepExecutions' => function($query) {
-            $query->orderBy('step_number');
-        },
-        // CRUCIAL: Charger les bugs avec leurs relations
-        'bugs' => function($query) {
-            $query->with(['reporter', 'assignee'])
-                  ->orderBy('created_at', 'desc');
+        if (!$this->canViewExecution($user, $execution)) {
+            abort(403, 'Vous n\'avez pas accès à cette exécution');
         }
-    ]);
 
-    // DÉBOGAGE: Ajouter des logs temporaires pour vérifier les données
-    if (config('app.debug')) {
-        Log::info('TestExecution Debug:', [
-            'execution_id' => $execution->id,
-            'step_executions_count' => $execution->stepExecutions->count(),
-            'bugs_count' => $execution->bugs->count(),
-            'step_executions_with_attachments' => $execution->stepExecutions->filter(function($step) {
-                return $step->hasAttachments();
-            })->count(),
+        $execution->load([
+            'testCase.scenario.project.creator',
+            'testCase.steps' => function($query) {
+                $query->orderBy('step_number');
+            },
+            'campaign.project',
+            'executor',
+            'stepExecutions' => function($query) {
+                $query->orderBy('step_number');
+            },
+            'bugs.reporter'
         ]);
 
-        // Log des attachments pour chaque étape
-        foreach ($execution->stepExecutions as $stepExecution) {
-            Log::info("Step {$stepExecution->step_number} attachments:", [
-                'raw_attachments' => $stepExecution->attachments,
-                'has_attachments' => $stepExecution->hasAttachments(),
-                'attachments_count' => $stepExecution->attachments_count,
-                'attachment_urls' => $stepExecution->attachment_urls,
-            ]);
+        // Vue selon le rôle
+        if ($user->isAdmin()) {
+            return view('admin.executions.show', compact('execution'));
+        } elseif ($user->isManager()) {
+            return view('manager.executions.show', compact('execution'));
+        } elseif ($user->isTesteurJunior()) {
+            return view('testeur.executions.show', compact('execution'));
         }
+
+        abort(403, 'Accès non autorisé');
     }
 
-    // Vue selon le rôle
-    if ($user->isAdmin()) {
-        return view('admin.executions.show', compact('execution'));
-    } elseif ($user->isManager()) {
-        return view('manager.executions.show', compact('execution'));
-    } elseif ($user->isTesteurJunior()) {
-        return view('testeur.executions.show', compact('execution'));
-    }
+    /**
+     * Formulaire d'exécution d'un cas de test
+     */
+    public function create(Request $request)
+    {
+        /** @var User $user */
+        $user = Auth::user();
 
-    abort(403, 'Accès non autorisé');
-}
+        $testCaseId = $request->get('test_case_id');
+        $campaignId = $request->get('campaign_id');
+
+        if (!$testCaseId) {
+            abort(400, 'Cas de test requis');
+        }
+
+        $testCase = TestCase::with([
+            'scenario.project', 
+            'steps' => function($query) {
+                $query->orderBy('step_number');
+            }
+        ])->findOrFail($testCaseId);
+
+        if (!$this->canExecuteTestCase($user, $testCase)) {
+            abort(403, 'Vous n\'avez pas les permissions pour exécuter ce cas de test');
+        }
+
+        $campaign = null;
+        if ($campaignId) {
+            $campaign = TestCampaign::findOrFail($campaignId);
+            if (!$this->canAccessCampaign($user, $campaign)) {
+                abort(403, 'Vous n\'avez pas accès à cette campagne');
+            }
+        }
+
+        if ($user->isAdmin() || $user->isManager()) {
+            return view('admin.executions.create', compact('testCase', 'campaign'));
+        } elseif ($user->isTesteurJunior()) {
+            return view('testeur.executions.create', compact('testCase', 'campaign'));
+        }
+
+        abort(403, 'Accès non autorisé');
+    }
 
     /**
      * Enregistrer une nouvelle exécution
@@ -243,20 +258,30 @@ class TestExecutionController extends Controller
 
             // Créer les exécutions d'étapes si fournies
             if ($request->has('step_executions') && is_array($request->step_executions)) {
-                foreach ($request->step_executions as $stepData) {
-                    $execution->stepExecutions()->create([
-                        'step_number' => $stepData['step_number'],
-                        'status' => $stepData['status'],
-                        'actual_result' => $stepData['actual_result'] ?? null,
-                        'notes' => $stepData['notes'] ?? null,
-                        'execution_time' => $stepData['execution_time'] ?? null,
-                    ]);
+            foreach ($request->step_executions as $index => $stepData) {
+                $attachments = [];
+                
+                // Traiter les fichiers uploadés
+                if ($request->hasFile("step_executions.{$index}.attachments")) {
+                    foreach ($request->file("step_executions.{$index}.attachments") as $file) {
+                        $path = $file->store('test-executions/attachments', 'public');
+                        $attachments[] = $path;
+                    }
                 }
                 
-                // Recalculer le statut global basé sur les étapes
-                $execution->updateOverallStatus();
+                $execution->stepExecutions()->create([
+                    'step_number' => $stepData['step_number'],
+                    'status' => $stepData['status'],
+                    'actual_result' => $stepData['actual_result'] ?? null,
+                    'notes' => $stepData['notes'] ?? null,
+                    'execution_time' => $stepData['execution_time'] ?? null,
+                    'attachments' => !empty($attachments) ? $attachments : null,
+                ]);
             }
-        });
+            
+            $execution->updateOverallStatus();
+        }
+    });
 
         $routeName = match($user->role) {
             'admin' => 'admin.executions.index',

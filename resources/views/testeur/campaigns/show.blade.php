@@ -773,38 +773,4 @@
 
         </div>
     </div>
-
-    {{-- JavaScript pour les interactions --}}
-    <script>
-        // Animation de la barre de progression au chargement de la page
-        document.addEventListener('DOMContentLoaded', function() {
-            // Animer les barres de progression
-            const progressBars = document.querySelectorAll('[style*="width:"]');
-            progressBars.forEach(bar => {
-                const width = bar.style.width;
-                bar.style.width = '0%';
-                setTimeout(() => {
-                    bar.style.width = width;
-                }, 100);
-            });
-            
-            // Tooltip pour les barres de résultats
-            const resultBars = document.querySelectorAll('[title]');
-            resultBars.forEach(bar => {
-                bar.addEventListener('mouseenter', function(e) {
-                    // Code pour afficher un tooltip personnalisé si nécessaire
-                });
-            });
-        });
-        
-        // Fonction pour actualiser la page (si nécessaire)
-        function refreshCampaignData() {
-            window.location.reload();
-        }
-        
-        // Auto-refresh toutes les 5 minutes pour les campagnes en cours
-        @if($campaign->status === 'in_progress')
-            setInterval(refreshCampaignData, 5 * 60 * 1000); // 5 minutes
-        @endif
-    </script>
 </x-app-layout>

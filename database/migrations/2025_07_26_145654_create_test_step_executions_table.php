@@ -18,7 +18,9 @@ return new class extends Migration
             $table->enum('status', ['passed', 'failed', 'blocked', 'skipped']);
             $table->text('actual_result')->nullable();
             $table->text('notes')->nullable();
-            $table->integer('execution_time')->nullable(); // en secondes
+            $table->integer('execution_time')->nullable();
+            $table->text('issues')->nullable();
+            $table->json('attachments')->nullable();
             $table->timestamps();
 
             // Index pour améliorer les performances

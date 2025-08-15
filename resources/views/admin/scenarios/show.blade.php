@@ -13,7 +13,7 @@
     <div class="max-w-7xl mx-auto space-y-6">
         {{-- Boutons de navigation --}}
         <div class="flex gap-2 justify-end mb-6">
-            <a href="{{ route('test-campaigns.index') }}"
+            <a href="{{ route('admin.scenarios.index') }}"
                 class="flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50">
                 <i class="fas fa-arrow-left mr-2"></i>
                 Retour à la liste

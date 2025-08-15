@@ -93,6 +93,7 @@ class TestScenario extends Model
         return $this->belongsTo(User::class, 'validated_by');
     }
     
+    
     // Scopes utiles pour l'admin
     public function scopePending($query)
     {

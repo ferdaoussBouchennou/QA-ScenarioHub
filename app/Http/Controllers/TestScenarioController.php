@@ -99,6 +99,9 @@ class TestScenarioController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
+        // Charger explicitement la relation project AVANT la vérification
+        $testScenario->load('project');
+
         if (!$this->canViewScenario($user, $testScenario)) {
             abort(403, 'Vous n\'avez pas accès à ce scénario');
         }
@@ -203,7 +206,7 @@ class TestScenarioController extends Controller
             }
         }
 
-         // Déterminer le statut de validation
+        // Déterminer le statut de validation
         $validationStatus = TestScenario::VALIDATION_PENDING;
         $validatedBy = null;
         $validatedAt = null;
@@ -324,8 +327,7 @@ class TestScenarioController extends Controller
         $testScenario->update($updateData);
 
         // Redirection appropriée selon le rôle
-        $routeName = $user->isAdmin() ? 'admin.scenarios.show' : 
-                    ($user->isManager() ? 'manager.scenarios.show' : 'testeur.scenarios.show');
+        $routeName = $user->isAdmin() ? 'admin.scenarios.show' : ($user->isManager() ? 'manager.scenarios.show' : 'testeur.scenarios.show');
 
         return redirect()->route($routeName, $testScenario)
             ->with('success', 'Scénario mis à jour avec succès!');
@@ -449,8 +451,9 @@ class TestScenarioController extends Controller
                             continue;
                         }
 
-                        if (($validated['action'] === 'validate' || $validated['action'] === 'reject') && 
-                            !$this->canValidateScenario($user, $scenario)) {
+                        if (($validated['action'] === 'validate' || $validated['action'] === 'reject') &&
+                            !$this->canValidateScenario($user, $scenario)
+                        ) {
                             $errors[] = "Vous n'avez pas les permissions pour valider/rejeter le scénario '{$scenario->title}'.";
                             continue;
                         }
@@ -526,22 +529,36 @@ class TestScenarioController extends Controller
 
     // Méthodes de vérification des permissions
 
-    private function canViewScenario(User $user, TestScenario $testScenario): bool
-    {
-        if ($user->isAdmin()) {
-            return true; // Admin voit tout
-        }
+   private function canViewScenario(User $user, TestScenario $testScenario): bool
+{
+    // 1. Les admins voient tout
+    if ($user->isAdmin()) {
+        return true;
+    }
 
-        if ($user->isManager()) {
-            return $testScenario->project->created_by === $user->id;
-        }
-
-        if ($user->isTesteurJunior()) {
-            return $testScenario->project->testers()->where('user_id', $user->id)->exists();
-        }
-
+    // 2. Vérifier que le projet existe
+    if (!$testScenario->project) {
         return false;
     }
+
+    // 3. Charger explicitement les testers si pas déjà fait
+    if (!$testScenario->project->relationLoaded('testers')) {
+        $testScenario->project->load('testers');
+    }
+
+    // 4. Pour les managers : projet créé par eux OU assigné comme manager
+    if ($user->isManager()) {
+        return $testScenario->project->created_by === $user->id || 
+               $testScenario->project->testers->contains($user->id);
+    }
+
+    // 5. Pour les testeurs : vérifier l'assignation au projet
+    if ($user->isTesteurJunior()) {
+        return $testScenario->project->testers->contains($user->id);
+    }
+
+    return false;
+}
 
     private function canEditScenario(User $user, TestScenario $testScenario): bool
     {
@@ -575,8 +592,8 @@ class TestScenarioController extends Controller
             // 1. Ses propres scénarios
             // 2. Les scénarios des testeurs juniors dans ses projets
             return ($testScenario->created_by === $user->id) ||
-                   ($testScenario->creator && 
-                    $testScenario->creator->isTesteurJunior() && 
+                ($testScenario->creator &&
+                    $testScenario->creator->isTesteurJunior() &&
                     $testScenario->project->created_by === $user->id);
         }
 
@@ -598,9 +615,9 @@ class TestScenarioController extends Controller
 
         if ($user->isManager()) {
             // Manager peut valider/rejeter les scénarios des testeurs juniors dans ses projets
-            return $testScenario->creator && 
-                   $testScenario->creator->isTesteurJunior() && 
-                   $testScenario->project->created_by === $user->id;
+            return $testScenario->creator &&
+                $testScenario->creator->isTesteurJunior() &&
+                $testScenario->project->created_by === $user->id;
         }
 
         return false;

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 
 class TestStepExecution extends Model
 {
@@ -23,10 +24,13 @@ class TestStepExecution extends Model
         'actual_result',
         'notes',
         'execution_time',
+        'issues',
+        'attachments',
     ];
 
     protected $casts = [
-        'execution_time' => 'integer', // en secondes
+        'execution_time' => 'integer',
+        'attachments' => 'array', // CRUCIAL : Cast JSON en array
     ];
 
     /**
@@ -92,6 +96,60 @@ class TestStepExecution extends Model
     }
 
     /**
+     * Accessors pour les attachments - AJOUTS CRUCIAUX
+     */
+    public function hasAttachments(): bool
+    {
+        return !empty($this->attachments) && is_array($this->attachments) && count($this->attachments) > 0;
+    }
+
+    public function getAttachmentsCountAttribute(): int
+    {
+        return $this->hasAttachments() ? count($this->attachments) : 0;
+    }
+
+    public function getAttachmentUrlsAttribute(): array
+    {
+        if (!$this->hasAttachments()) {
+            return [];
+        }
+
+        return collect($this->attachments)->map(function ($attachment) {
+            // Vérifier si c'est déjà une URL complète
+            if (filter_var($attachment, FILTER_VALIDATE_URL)) {
+                return $attachment;
+            }
+            
+            // Sinon, générer l'URL depuis le storage
+            return Storage::url($attachment);
+        })->filter()->toArray(); // Filter pour supprimer les null/false
+    }
+
+    public function getFormattedAttachmentsAttribute(): array
+    {
+        if (!$this->hasAttachments()) {
+            return [];
+        }
+
+        return collect($this->attachments)->map(function ($attachment, $index) {
+            $path = is_string($attachment) ? $attachment : null;
+            
+            if (!$path) {
+                return null;
+            }
+
+            return [
+                'name' => basename($path),
+                'path' => $path,
+                'url' => filter_var($path, FILTER_VALIDATE_URL) ? $path : Storage::url($path),
+                'size' => Storage::exists($path) ? Storage::size($path) : 0,
+                'type' => pathinfo($path, PATHINFO_EXTENSION),
+                'index' => $index + 1,
+            ];
+        })->filter()->values()->toArray();
+    }
+
+    /**
      * Scopes
      */
     public function scopeByStatus($query, string $status)
@@ -102,6 +160,13 @@ class TestStepExecution extends Model
     public function scopeByExecution($query, int $executionId)
     {
         return $query->where('test_execution_id', $executionId);
+    }
+
+    public function scopeWithAttachments($query)
+    {
+        return $query->whereNotNull('attachments')
+                    ->where('attachments', '!=', '[]')
+                    ->where('attachments', '!=', 'null');
     }
 
     /**
@@ -135,5 +200,25 @@ class TestStepExecution extends Model
         return $this->testExecution->testCase->steps()
                     ->where('step_number', $this->step_number)
                     ->first();
+    }
+
+    /**
+     * Ajouter un attachment
+     */
+    public function addAttachment(string $filePath): void
+    {
+        $attachments = $this->attachments ?? [];
+        $attachments[] = $filePath;
+        $this->update(['attachments' => $attachments]);
+    }
+
+    /**
+     * Supprimer un attachment
+     */
+    public function removeAttachment(string $filePath): void
+    {
+        $attachments = $this->attachments ?? [];
+        $attachments = array_filter($attachments, fn($attachment) => $attachment !== $filePath);
+        $this->update(['attachments' => array_values($attachments)]);
     }
 }

@@ -134,11 +134,7 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
 
     // Gestion des exécutions de test
     Route::get('executions', [TestExecutionController::class, 'index'])->name('executions.index');
-    Route::get('executions/create', [TestExecutionController::class, 'create'])->name('executions.create');
-    Route::post('executions', [TestExecutionController::class, 'store'])->name('executions.store');
     Route::get('executions/{testExecution}', [TestExecutionController::class, 'show'])->name('executions.show');
-    Route::get('executions/{testExecution}/edit', [TestExecutionController::class, 'edit'])->name('executions.edit');
-    Route::put('executions/{testExecution}', [TestExecutionController::class, 'update'])->name('executions.update');
     Route::delete('executions/{testExecution}', [TestExecutionController::class, 'destroy'])->name('executions.destroy');
 
     // Exécution rapide depuis un cas de test ou une campagne
@@ -229,6 +225,7 @@ Route::middleware(['auth', 'verified', 'role:testeur_junior'])->prefix('testeur'
     // Scénarios assignés
 
     Route::get('/scenarios', [TestScenarioController::class, 'index'])->name('scenarios.index');
+    Route::post('/scenarios', [TestScenarioController::class, 'store'])->name('scenarios.store');
     Route::get('campaigns/{campaign}/export', [TestCampaignController::class, 'export'])->name('campaigns.export');
     Route::get('/scenarios/create', [TestScenarioController::class, 'create'])->name('scenarios.create');
     Route::get('/scenarios/{scenario}', [TestScenarioController::class, 'show'])->name('scenarios.show');
@@ -254,6 +251,7 @@ Route::middleware(['auth', 'verified', 'role:testeur_junior'])->prefix('testeur'
     Route::get('/executions/create', [TestExecutionController::class, 'create'])->name('executions.create');
     Route::post('/executions', [TestExecutionController::class, 'store'])->name('executions.store');
     Route::get('/executions/{execution}', [TestExecutionController::class, 'show'])->name('executions.show');
+    Route::get('/scenarios/{testScenario}/edit', [TestScenarioController::class, 'edit'])->name('scenarios.edit');
     Route::get('/executions/{execution}/edit', [TestExecutionController::class, 'edit'])->name('executions.edit');
     Route::put('/executions/{execution}', [TestExecutionController::class, 'update'])->name('executions.update');
 

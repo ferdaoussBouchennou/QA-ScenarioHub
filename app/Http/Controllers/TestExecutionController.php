@@ -172,7 +172,7 @@ class TestExecutionController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
-        $testCaseId = $request->get('test_case_id');
+        $testCaseId = $request->get('test_case');
         $campaignId = $request->get('campaign_id');
 
         if (!$testCaseId) {

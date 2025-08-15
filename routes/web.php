@@ -134,17 +134,17 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
 
     // Gestion des exécutions de test
     Route::get('executions', [TestExecutionController::class, 'index'])->name('executions.index');
-    Route::get('executions/{testExecution}/edit', [TestExecutionController::class, 'edit'])->name('executions.edit');
     Route::get('executions/{testExecution}', [TestExecutionController::class, 'show'])->name('executions.show');
+    Route::get('executions/{testExecution}/edit', [TestExecutionController::class, 'edit'])->name('executions.edit');
     Route::put('executions/{testExecution}', [TestExecutionController::class, 'update'])->name('executions.update');
     Route::delete('executions/{execution}', [TestExecutionController::class, 'destroy'])->name('executions.destroy');
-    Route::get('/executions/export', [TestExecutionController::class, 'export'])->name('executions.export');
+    Route::get('executions/export', [TestExecutionController::class, 'export'])->name('executions.export');
 
     // Exécution rapide depuis un cas de test ou une campagne
     Route::get('test-cases/{testCase}/execute', [TestExecutionController::class, 'create'])->name('test-cases.execute');
     Route::get('campaigns/{campaign}/execute/{testCase}', [TestExecutionController::class, 'create'])->name('campaigns.execute-test');
 });
-Route::get('executions/{testExecution}', [TestExecutionController::class, 'edit'])->name('executions.clone');
+Route::get('executions/{testExecution}/clone', [TestExecutionController::class, 'edit'])->name('executions.clone');
 
 // Routes MANAGER
 Route::middleware(['auth', 'verified', 'role:manager'])->prefix('manager')->name('manager.')->group(function () {
@@ -277,9 +277,24 @@ Route::middleware(['auth', 'verified', 'role:manager,admin'])->group(function ()
 
 
 // Routes CAMPAGNES DE TEST (Manager + Admin)
+Route::middleware(['auth', 'verified', 'role:manager,admin'])->group(function () {
+    Route::resource('test-campaigns', TestCampaignController::class);
+    Route::post('/test-campaigns/{campaign}/start', [TestCampaignController::class, 'start'])->name('test-campaigns.start');
+    Route::post('/test-campaigns/{campaign}/stop', [TestCampaignController::class, 'stop'])->name('test-campaigns.stop');
+    Route::get('/test-campaigns/{campaign}/export', [TestCampaignController::class, 'export'])->name('test-campaigns.export');
+});
 
+// Routes CAS DE TEST (Manager + Admin)
+Route::middleware(['auth', 'verified', 'role:manager,admin'])->group(function () {
+    Route::resource('test-cases', TestCaseController::class);
+    Route::post('/test-cases/{testCase}/duplicate', [TestCaseController::class, 'duplicate'])->name('test-cases.duplicate');
+});
 
-
+// Routes EXÉCUTIONS DE TEST (Tous les rôles authentifiés)
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::resource('test-executions', TestExecutionController::class)->except(['create', 'store', 'edit', 'update', 'destroy']);
+    Route::get('/test-executions/{execution}/export', [TestExecutionController::class, 'export'])->name('test-executions.export');
+});
 
 // Routes du chatbot
 Route::get('/chatbot', [App\Http\Controllers\ChatbotController::class, 'index'])->name('chatbot.index');

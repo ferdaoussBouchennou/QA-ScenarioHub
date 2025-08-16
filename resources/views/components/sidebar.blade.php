@@ -201,6 +201,18 @@
                     </a>
                 </li>
                 <li>
+                    <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 {{ request()->routeIs('manager.executions*') ? 'bg-gradient-to-r from-blue-800 to-purple-800 text-white' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}"
+                        href="{{ route('manager.executions.index') }}">
+                        <div class="w-5 h-5 mr-3 flex items-center justify-center">
+                            <i class="fas fa-play-circle"></i>
+                        </div>
+                        <span class="flex-1">Exécutions et Resultats</span>
+                        <div class="ml-auto text-xs opacity-0 group-hover:opacity-100 transition-opacity">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </a>
+                </li>
+                <li>
                     <a class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 {{ request()->routeIs('chatbot.index') ? 'bg-gradient-to-r from-blue-800 to-purple-800 text-white' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}"
                         
                         href="{{ route('chatbot.index') }}">

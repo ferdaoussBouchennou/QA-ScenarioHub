@@ -217,6 +217,20 @@ Route::middleware(['auth', 'verified', 'role:manager'])->prefix('manager')->name
     // Routes pour les actions de statut des campagnes
     Route::post('/campaigns/{campaign}/start', [TestCampaignController::class, 'start'])->name('campaigns.start');
     Route::post('/campaigns/{campaign}/close', [TestCampaignController::class, 'close'])->name('campaigns.close');
+
+    // Gestion des exécutions de test
+    Route::get('executions', [TestExecutionController::class, 'index'])->name('executions.index');
+    Route::get('executions/create', [TestExecutionController::class, 'create'])->name('executions.create');
+    Route::get('executions/{execution}', [TestExecutionController::class, 'show'])->name('executions.show');
+    Route::get('executions/{execution}/edit', [TestExecutionController::class, 'edit'])->name('executions.edit');
+    Route::put('executions/{execution}', [TestExecutionController::class, 'update'])->name('executions.update');
+    Route::delete('executions/{execution}', [TestExecutionController::class, 'destroy'])->name('executions.destroy');
+    
+    Route::get('executions/export', [TestExecutionController::class, 'export'])->name('executions.export');
+
+    // Exécution rapide depuis un cas de test ou une campagne
+    Route::get('test-cases/{testCase}/execute', [TestExecutionController::class, 'create'])->name('test-cases.execute');
+    Route::get('campaigns/{campaign}/execute/{testCase}', [TestExecutionController::class, 'create'])->name('campaigns.execute-test');
 });
 
 // Routes TESTEUR

@@ -36,10 +36,13 @@ class TestExecution extends Model
     /**
      * Relations
      */
-    public function testCase(): BelongsTo
-    {
-        return $this->belongsTo(TestCase::class);
-    }
+    public function testCase()
+{
+    return $this->belongsTo(TestCase::class)->withDefault([
+        'title' => 'Cas de test supprimé',
+        'scenario' => new TestScenario(['title' => 'Scénario supprimé'])
+    ]);
+}
 
     public function campaign(): BelongsTo
     {

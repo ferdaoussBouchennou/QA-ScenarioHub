@@ -134,17 +134,19 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
 
     // Gestion des exécutions de test
     Route::get('executions', [TestExecutionController::class, 'index'])->name('executions.index');
-    Route::get('executions/{testExecution}', [TestExecutionController::class, 'show'])->name('executions.show');
-    Route::get('executions/{testExecution}/edit', [TestExecutionController::class, 'edit'])->name('executions.edit');
-    Route::put('executions/{testExecution}', [TestExecutionController::class, 'update'])->name('executions.update');
+    Route::get('executions/create', [TestExecutionController::class, 'create'])->name('executions.create');
+    Route::get('executions/{execution}', [TestExecutionController::class, 'show'])->name('executions.show');
+    Route::get('executions/{execution}/edit', [TestExecutionController::class, 'edit'])->name('executions.edit');
+    Route::put('executions/{execution}', [TestExecutionController::class, 'update'])->name('executions.update');
     Route::delete('executions/{execution}', [TestExecutionController::class, 'destroy'])->name('executions.destroy');
+    
     Route::get('executions/export', [TestExecutionController::class, 'export'])->name('executions.export');
 
     // Exécution rapide depuis un cas de test ou une campagne
     Route::get('test-cases/{testCase}/execute', [TestExecutionController::class, 'create'])->name('test-cases.execute');
     Route::get('campaigns/{campaign}/execute/{testCase}', [TestExecutionController::class, 'create'])->name('campaigns.execute-test');
 });
-Route::get('executions/{testExecution}/clone', [TestExecutionController::class, 'edit'])->name('executions.clone');
+Route::get('executions/{execution}/clone', [TestExecutionController::class, 'edit'])->name('executions.clone');
 
 // Routes MANAGER
 Route::middleware(['auth', 'verified', 'role:manager'])->prefix('manager')->name('manager.')->group(function () {

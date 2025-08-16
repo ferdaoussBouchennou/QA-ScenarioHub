@@ -140,17 +140,22 @@ class TestExecutionController extends Controller
         }
 
         $execution->load([
-            'testCase.scenario.project.creator',
-            'testCase.steps' => function ($query) {
-                $query->orderBy('step_number');
-            },
-            'campaign.project',
-            'executor',
-            'stepExecutions' => function ($query) {
-                $query->orderBy('step_number');
-            },
-            'bugs.reporter'
-        ]);
+        'testCase.scenario.project',  // Charge le cas de test, son scénario et le projet
+        'testCase.steps' => function ($query) {
+            $query->orderBy('step_number');
+        },
+        'campaign.project',
+        'executor',
+        'stepExecutions' => function ($query) {
+            $query->orderBy('step_number');
+        },
+        'bugs.reporter'
+    ]);
+
+    // Vérifier si les relations existent
+    if (!$execution->testCase || !$execution->testCase->scenario) {
+        abort(404, 'Cas de test ou scénario associé introuvable');
+    }
 
         // Vue selon le rôle
         if ($user->isAdmin()) {

@@ -146,7 +146,7 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
     Route::get('test-cases/{testCase}/execute', [TestExecutionController::class, 'create'])->name('test-cases.execute');
     Route::get('campaigns/{campaign}/execute/{testCase}', [TestExecutionController::class, 'create'])->name('campaigns.execute-test');
 });
-Route::get('executions/{execution}/clone', [TestExecutionController::class, 'edit'])->name('executions.clone');
+
 
 // Routes MANAGER
 Route::middleware(['auth', 'verified', 'role:manager'])->prefix('manager')->name('manager.')->group(function () {

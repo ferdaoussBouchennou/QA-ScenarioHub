@@ -324,11 +324,7 @@
                                                 <i class="fas fa-pencil-alt text-xs"></i>
                                             </a>
 
-                                            <a href="{{ route('executions.clone', $execution) }}"
-                                               class="inline-flex items-center justify-center w-7 h-7 text-xs bg-green-100 hover:bg-green-200 text-green-800 rounded-full transition-all duration-200 shadow-sm hover:shadow-md"
-                                               title="Cloner">
-                                                <i class="fas fa-copy text-xs"></i>
-                                            </a>
+                                            
 
                                             <button onclick="confirmDelete('{{ $execution->id }}','{{ $execution->testCase->title }}')"
                                                     class="inline-flex items-center justify-center w-7 h-7 text-xs bg-red-100 hover:bg-red-200 text-red-800 rounded-full transition-all duration-200 shadow-sm hover:shadow-md"

@@ -203,10 +203,12 @@ class TestExecutionController extends Controller
             }
         }
 
-        if ($user->isAdmin() || $user->isManager()) {
+        if ($user->isAdmin()  ) {
             return view('admin.executions.create', compact('testCase', 'campaign'));
         } elseif ($user->isTesteurJunior()) {
             return view('testeur.executions.create', compact('testCase', 'campaign'));
+        }elseif($user->isManager()){
+            return view('manager.executions.create', compact('testCase', 'campaign'));
         }
 
         abort(403, 'Accès non autorisé');
@@ -586,48 +588,7 @@ class TestExecutionController extends Controller
         ]);
     }
 
-    /**
-     * Cloner une exécution (pour re-test)
-     */
-    public function clone(TestExecution $execution, Request $request)
-    {
-        /** @var User $user */
-        $user = Auth::user();
-
-        if (!$this->canExecuteTestCase($user, $execution->testCase)) {
-            abort(403, 'Vous n\'avez pas les permissions pour cloner cette exécution');
-        }
-
-        $request->validate([
-            'notes' => 'nullable|string',
-        ]);
-
-        DB::transaction(function () use ($execution, $request, $user) {
-            // Créer la nouvelle exécution
-            $newExecution = TestExecution::create([
-                'test_case_id' => $execution->test_case_id,
-                'campaign_id' => $execution->campaign_id,
-                'executed_by' => $user->id,
-                'executed_at' => now(),
-                'status' => 'skipped', // Statut initial
-                'notes' => $request->notes ?? "Clonée depuis l'exécution #{$execution->id}",
-                'environment_info' => $execution->environment_info,
-            ]);
-
-            // Cloner les exécutions d'étapes avec statut réinitialisé
-            foreach ($execution->stepExecutions as $stepExecution) {
-                $newExecution->stepExecutions()->create([
-                    'step_number' => $stepExecution->step_number,
-                    'status' => 'skipped',
-                    'actual_result' => null,
-                    'notes' => 'À réexécuter',
-                ]);
-            }
-        });
-
-        return back()->with('success', 'Exécution clonée avec succès! Vous pouvez maintenant la modifier.');
-    }
-
+    
     /**
      * Marquer une exécution comme favorite (pour les testeurs)
      */

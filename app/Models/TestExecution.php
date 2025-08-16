@@ -37,16 +37,16 @@ class TestExecution extends Model
      * Relations
      */
     public function testCase()
-{
-    return $this->belongsTo(TestCase::class)->withDefault([
-        'title' => 'Cas de test supprimé',
-        'scenario' => new TestScenario(['title' => 'Scénario supprimé'])
-    ]);
-}
+    {
+        return $this->belongsTo(TestCase::class)->withDefault([
+            'title' => 'Cas de test supprimé',
+            'scenario' => new TestScenario(['title' => 'Scénario supprimé'])
+        ]);
+    }
 
     public function campaign(): BelongsTo
     {
-        return $this->belongsTo(TestCampaign::class);
+        return $this->belongsTo(TestCampaign::class, 'campaign_id');
     }
 
     public function executor(): BelongsTo
@@ -69,7 +69,7 @@ class TestExecution extends Model
      */
     public function getStatusNameAttribute(): string
     {
-        return match($this->status) {
+        return match ($this->status) {
             self::STATUS_PASSED => 'Réussi',
             self::STATUS_FAILED => 'Échoué',
             self::STATUS_BLOCKED => 'Bloqué',
@@ -80,7 +80,7 @@ class TestExecution extends Model
 
     public function getStatusColorAttribute(): string
     {
-        return match($this->status) {
+        return match ($this->status) {
             self::STATUS_PASSED => 'success',
             self::STATUS_FAILED => 'danger',
             self::STATUS_BLOCKED => 'warning',
@@ -130,7 +130,7 @@ class TestExecution extends Model
 
     public function scopeForProject($query, int $projectId)
     {
-        return $query->whereHas('testCase.scenario', function($q) use ($projectId) {
+        return $query->whereHas('testCase.scenario', function ($q) use ($projectId) {
             $q->where('project_id', $projectId);
         });
     }
@@ -191,7 +191,7 @@ class TestExecution extends Model
     {
         $totalSteps = $this->testCase->steps()->count();
         $executedSteps = $this->stepExecutions()->count();
-        
+
         return $totalSteps === $executedSteps;
     }
 
@@ -201,7 +201,7 @@ class TestExecution extends Model
     public function calculateOverallStatus(): string
     {
         $stepExecutions = $this->stepExecutions;
-        
+
         if ($stepExecutions->isEmpty()) {
             return self::STATUS_SKIPPED;
         }
@@ -271,7 +271,7 @@ class TestExecution extends Model
             'failed' => $executions->where('status', self::STATUS_FAILED)->count(),
             'blocked' => $executions->where('status', self::STATUS_BLOCKED)->count(),
             'skipped' => $executions->where('status', self::STATUS_SKIPPED)->count(),
-            'success_rate' => $executions->count() > 0 
+            'success_rate' => $executions->count() > 0
                 ? round(($executions->where('status', self::STATUS_PASSED)->count() / $executions->count()) * 100, 2)
                 : 0,
             'avg_execution_time' => $executions->where('execution_time', '>', 0)->avg('execution_time') ?? 0,
@@ -293,7 +293,7 @@ class TestExecution extends Model
             'skipped' => $executions->where('status', self::STATUS_SKIPPED)->count(),
         ];
 
-        $stats['success_rate'] = $stats['total'] > 0 
+        $stats['success_rate'] = $stats['total'] > 0
             ? round(($stats['passed'] / $stats['total']) * 100, 2)
             : 0;
 

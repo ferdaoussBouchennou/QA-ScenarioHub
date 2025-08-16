@@ -438,7 +438,7 @@
                                                         @endif
                                                         
                                                         @if($campaign->status === 'in_progress')
-                                                            <a href="{{ route('testeur.executions.create', ['campaign' => $campaign->id, 'test_case' => $testCase->id]) }}"
+                                                            <a href="{{ route('testeur.executions.create', ['test_case' => $testCase->id, 'campaign_id' => $campaign->id]) }}"
                                                                 class="text-indigo-600 hover:text-indigo-700 font-medium text-xs flex items-center">
                                                                 <i class="fas fa-play mr-1"></i>Exécuter
                                                             </a>

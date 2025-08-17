@@ -60,6 +60,10 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
 
 
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard/realtime', [AdminDashboardController::class, 'realtime'])
+     ->name('dashboard.realtime');
+    Route::post('/dashboard/export', [AdminDashboardController::class, 'export'])
+    ->name('dashboard.export');
 
     //Gestion des utilisateurs
     Route::get('/users', [UserController::class, 'index'])->name('users.index');

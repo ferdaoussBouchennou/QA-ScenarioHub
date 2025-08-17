@@ -682,7 +682,7 @@
                     <div class="p-6">
                         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                             {{-- Ré-exécuter --}}
-                            <a href="{{ route('testeur.executions.create', ['test_case_id' => $execution->test_case_id, 'campaign_id' => $execution->campaign_id]) }}"
+                            <a href="{{ route('testeur.executions.create', ['test_case' => $execution->test_case_id, 'campaign_id' => $execution->campaign_id]) }}"
                                 class="bg-green-600 hover:bg-green-700 text-white font-medium px-4 py-3 rounded-lg transition-colors flex items-center justify-center shadow-sm">
                                 <i class="fas fa-redo mr-2"></i>
                                 Ré-exécuter

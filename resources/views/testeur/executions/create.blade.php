@@ -193,9 +193,7 @@
                 @csrf
                 <input type="hidden" name="test_case_id" value="{{ $testCase->id }}">
                 @if ($campaign)
-                    
                     <input type="hidden" name="campaign_id" value="{{ $campaign->id }}">
-                
                 @endif
 
                 {{-- Étapes d'exécution --}}

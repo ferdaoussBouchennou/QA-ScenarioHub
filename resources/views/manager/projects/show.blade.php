@@ -386,14 +386,7 @@
                                 <i class="fas fa-rocket mr-2"></i>
                                 Nouvelle campagne
                             </a>
-                            <a href="#" class="w-full inline-flex items-center justify-center px-4 py-2.5 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors">
-                                <i class="fas fa-file-pdf mr-2"></i>
-                                Générer rapport
-                            </a>
-                            <a href="#" class="w-full inline-flex items-center justify-center px-4 py-2.5 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors">
-                                <i class="fas fa-download mr-2"></i>
-                                Exporter données
-                            </a>
+                            
                         </div>
                     </div>
                 </div>

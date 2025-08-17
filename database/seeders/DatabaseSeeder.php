@@ -94,14 +94,6 @@ class DatabaseSeeder extends Seeder
             'email_verified_at' => now(),
         ]);
 
-        User::create([
-            'name' => 'Manager 3 - Mohamed Alami',
-            'email' => 'manager3@test.com',
-            'password' => Hash::make('password'),
-            'role' => 'manager',
-            'is_active' => true,
-            'email_verified_at' => now(),
-        ]);
 
         // Testeurs Junior
         User::create([
@@ -149,15 +141,6 @@ class DatabaseSeeder extends Seeder
             'email_verified_at' => now(),
         ]);
 
-        // Testeur inactif pour les tests
-        User::create([
-            'name' => 'Testeur Inactif - Karim Fassi',
-            'email' => 'testeur.inactif@test.com',
-            'password' => Hash::make('password'),
-            'role' => 'testeur_junior',
-            'is_active' => false,
-            'email_verified_at' => now(),
-        ]);
     }
 
     private function createProjects(): void

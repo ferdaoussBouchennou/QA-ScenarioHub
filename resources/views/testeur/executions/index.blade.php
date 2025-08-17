@@ -385,7 +385,7 @@
                                             </a>
                                         @endif
                                         
-                                        <a href="{{ route('testeur.executions.create', ['test_case_id' => $execution->test_case_id, 'campaign_id' => $execution->campaign_id]) }}"
+                                        <a href="{{ route('testeur.executions.create', ['test_case' => $execution->test_case_id, 'campaign_id' => $execution->campaign_id]) }}"
                                             class="bg-green-600 hover:bg-green-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium flex items-center shadow-sm">
                                             <i class="fas fa-redo mr-1"></i>Ré-exécuter
                                         </a>

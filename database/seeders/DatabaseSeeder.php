@@ -44,8 +44,7 @@ class DatabaseSeeder extends Seeder
         // 7. Créer les campagnes de test
         $this->createTestCampaigns();
         
-        // 8. Assigner les cas de test aux campagnes
-        $this->assignTestCasesToCampaigns();
+    
         
         // 9. Assigner les testeurs aux projets
         $this->assignTestersToProjects();
@@ -94,6 +93,14 @@ class DatabaseSeeder extends Seeder
             'email_verified_at' => now(),
         ]);
 
+        User::create([
+            'name' => 'Manager 3 - Mohamed Alami',
+            'email' => 'manager3@test.com',
+            'password' => Hash::make('password'),
+            'role' => 'manager',
+            'is_active' => true,
+            'email_verified_at' => now(),
+        ]);
 
         // Testeurs Junior
         User::create([
@@ -141,6 +148,15 @@ class DatabaseSeeder extends Seeder
             'email_verified_at' => now(),
         ]);
 
+        // Testeur inactif pour les tests
+        User::create([
+            'name' => 'Testeur Inactif - Karim Fassi',
+            'email' => 'testeur.inactif@test.com',
+            'password' => Hash::make('password'),
+            'role' => 'testeur_junior',
+            'is_active' => false,
+            'email_verified_at' => now(),
+        ]);
     }
 
     private function createProjects(): void
@@ -786,156 +802,7 @@ class DatabaseSeeder extends Seeder
         ]);
     }
 
-    private function assignTestCasesToCampaigns(): void
-    {
-        // Campagne 1 - Tests de Régression Module Comptes (Cas 1, 2, 3)
-        $campaign1 = TestCampaign::find(1);
-        $campaign1->testCases()->attach([
-            1 => [
-                'execution_status' => 'passed',
-                'executed_by' => 5, // Sara
-                'executed_at' => now()->subDays(22),
-                'notes' => 'Test réussi sans problème. Toutes les validations fonctionnent correctement.'
-            ],
-            2 => [
-                'execution_status' => 'passed',
-                'executed_by' => 6, // Youssef
-                'executed_at' => now()->subDays(21),
-                'notes' => 'Validation des champs obligatoires OK. Messages d\'erreur appropriés.'
-            ],
-            3 => [
-                'execution_status' => 'failed',
-                'executed_by' => 5, // Sara
-                'executed_at' => now()->subDays(20),
-                'notes' => 'Problème dans la génération du numéro de compte. Doublons détectés dans certains cas. Bug #001 créé.'
-            ]
-        ]);
-
-        // Campagne 2 - Tests d\'Intégration Transactions (Cas 12, 13)
-        $campaign2 = TestCampaign::find(2);
-        $campaign2->testCases()->attach([
-            12 => [
-                'execution_status' => 'passed',
-                'executed_by' => 6, // Youssef
-                'executed_at' => now()->subDays(8),
-                'notes' => 'Virement avec solde suffisant fonctionne parfaitement.'
-            ],
-            13 => [
-                'execution_status' => 'passed',
-                'executed_by' => 5, // Sara
-                'executed_at' => now()->subDays(7),
-                'notes' => 'Validation du solde insuffisant OK, message d\'erreur approprié.'
-            ]
-        ]);
-
-        // Campagne 3 - Tests E2E Processus Commande (Cas 4, 5)
-        $campaign3 = TestCampaign::find(3);
-        $campaign3->testCases()->attach([4, 5]); // Pas encore exécutés
-
-        // Campagne 4 - Tests Performance Black Friday (Cas 4, 5)
-        $campaign4 = TestCampaign::find(4);
-        $campaign4->testCases()->attach([
-            4 => [
-                'execution_status' => 'passed',
-                'executed_by' => 7, // Aicha
-                'executed_at' => now()->subDays(6),
-                'notes' => 'Ajout au panier testé sous charge, performance acceptable.'
-            ],
-            5 => [
-                'execution_status' => 'blocked',
-                'executed_by' => 6, // Youssef
-                'executed_at' => now()->subDays(5),
-                'notes' => 'Test bloqué - problème avec l\'environnement de paiement de test.'
-            ]
-        ]);
-
-        // Campagne 5 - Tests Fonctionnels Téléconsultation (Cas 14, 15)
-        $campaign5 = TestCampaign::find(5);
-        $campaign5->testCases()->attach([14, 15]); // Pas encore exécutés
-
-        // Campagne 6 - Tests de Sécurité RGPD (Cas 6, 7)
-        $campaign6 = TestCampaign::find(6);
-        $campaign6->testCases()->attach([
-            6 => [
-                'execution_status' => 'passed',
-                'executed_by' => 7, // Aicha
-                'executed_at' => now()->subDays(32),
-                'notes' => 'Conformité RGPD validée pour la recherche de créneaux.'
-            ],
-            7 => [
-                'execution_status' => 'passed',
-                'executed_by' => 8, // Omar
-                'executed_at' => now()->subDays(31),
-                'notes' => 'Chiffrement des données de confirmation OK.'
-            ]
-        ]);
-
-        // Campagne 7 - Tests Module Paie (Cas 8, 9)
-        $campaign7 = TestCampaign::find(7);
-        $campaign7->testCases()->attach([
-            8 => [
-                'execution_status' => 'passed',
-                'executed_by' => 8, // Omar
-                'executed_at' => now()->subDays(3),
-                'notes' => 'Calcul des salaires de base correct pour décembre.'
-            ],
-            9 => [
-                'execution_status' => 'failed',
-                'executed_by' => 9, // Laila
-                'executed_at' => now()->subDays(2),
-                'notes' => 'Erreur dans le calcul des cotisations CNSS. Bug #002 créé.'
-            ]
-        ]);
-
-        // Campagne 8 - Tests d\'Intégration CRM-Comptabilité
-        $campaign8 = TestCampaign::find(8);
-        $campaign8->testCases()->attach([8, 9]); // Pas encore exécutés
-
-        // Campagne 9 - Tests Plateforme Mobile (Cas 10, 11)
-        $campaign9 = TestCampaign::find(9);
-        $campaign9->testCases()->attach([
-            10 => [
-                'execution_status' => 'passed',
-                'executed_by' => 5, // Sara
-                'executed_at' => now()->subDays(27),
-                'notes' => 'Upload vidéo fonctionne bien sur mobile. Interface adaptée.'
-            ],
-            11 => [
-                'execution_status' => 'passed',
-                'executed_by' => 9, // Laila
-                'executed_at' => now()->subDays(26),
-                'notes' => 'Configuration des paramètres OK sur tablette et smartphone.'
-            ]
-        ]);
-
-        // Campagne 10 - Tests Système Évaluation (Cas 10, 11)
-        $campaign10 = TestCampaign::find(10);
-        $campaign10->testCases()->attach([
-            10 => [
-                'execution_status' => 'passed',
-                'executed_by' => 9, // Laila
-                'executed_at' => now()->subDays(5),
-                'notes' => 'Système d\'évaluation multimedia validé.'
-            ],
-            11 => [
-                'execution_status' => 'skipped',
-                'executed_by' => 5, // Sara
-                'executed_at' => now()->subDays(4),
-                'notes' => 'Test sauté - fonctionnalité non encore implémentée.'
-            ]
-        ]);
-
-        // Campagne 11 - Tests Finaux Projet Hôtelier
-        $campaign11 = TestCampaign::find(11);
-        $campaign11->testCases()->attach([
-            1 => [
-                'execution_status' => 'passed',
-                'executed_by' => 6, // Youssef
-                'executed_at' => now()->subDays(57),
-                'notes' => 'Tests finaux réussis avant fermeture du projet.'
-            ]
-        ]);
-    }
+    
 
     private function assignTestersToProjects(): void
     {

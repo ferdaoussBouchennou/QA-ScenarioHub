@@ -296,7 +296,7 @@
                             <div class="stat-icon">
                                 <i class="fas fa-clock"></i>
                             </div>
-                            <div class="stat-number">24/24</div>
+                            <div class="stat-number">24/7</div>
                             <div class="stat-label">Support disponible</div>
                         </div>
                     </div>

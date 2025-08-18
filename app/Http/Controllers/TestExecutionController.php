@@ -300,7 +300,7 @@ class TestExecutionController extends Controller
                 }
             }
 
-            // ⭐ AJOUT : Traiter les bugs signalés
+            // AJOUT : Traiter les bugs signalés
             if ($request->has('bugs') && is_array($request->bugs)) {
                 foreach ($request->bugs as $stepIndex => $bugData) {
                     // Vérifier si les données de bug sont complètes
